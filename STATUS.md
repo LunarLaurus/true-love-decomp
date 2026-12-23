@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 34, 387 bytes of at most 134,749 (0.29 percent).
+Matched functions: 37, 465 bytes of at most 134,749 (0.35 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 34, 387 bytes (0.29 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 34, 387 bytes (0.34 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 37, 465 bytes (0.35 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 37, 465 bytes (0.40 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -29,7 +29,9 @@ Count a function only when the Reddington x86 gate printed `SAME` for it, every 
 against the original and no byte masked.
 
 - 1262 functions is Ghidra's count (`ghidra_functions.txt`).
-- The 34 matched functions come from earlier work by the maintainer, rewritten without padding arrays, address
+- 0x0041de0f, 0x0041c7b0 and 0x00405410 are new (`37 functions: 37 SAME, 0 DIFFERENT, 0 refused, 0 compile failed,
+  13 resolved references, 0 masked` with them); `Node` and `Pool` are guessed names.
+- The other 34 matched functions come from earlier work by the maintainer, rewritten without padding arrays, address
   constants or stubs and re-gated: `34 functions: 34 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 11 resolved
   references, 0 masked`. Their names (`fn_<address>`, `S`, `g_<address>`) are placeholders, and the types of the
   `g_` globals are guesses. Each header declares the size in `tables/functions.csv`; the gate leaves out the NOPs

@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 37, 465 bytes of at most 134,749 (0.35 percent).
+Matched functions: 39, 482 bytes of at most 134,749 (0.36 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 37, 465 bytes (0.35 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 37, 465 bytes (0.40 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 39, 482 bytes (0.36 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 39, 482 bytes (0.42 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -29,6 +29,9 @@ Count a function only when the Reddington x86 gate printed `SAME` for it, every 
 against the original and no byte masked.
 
 - 1262 functions is Ghidra's count (`ghidra_functions.txt`).
+- 0x004055c0 and 0x004244c4 are written by `reddington-x86gate seeds` from their instructions alone (a field getter and a
+  setter; the members of `S` are named by their offsets): `39 functions: 39 SAME, 0 DIFFERENT, 0 refused, 0 compile
+  failed, 13 resolved references, 0 masked`.
 - 0x0041de0f, 0x0041c7b0 and 0x00405410 are new (`37 functions: 37 SAME, 0 DIFFERENT, 0 refused, 0 compile failed,
   13 resolved references, 0 masked` with them); `Node` and `Pool` are guessed names.
 - The other 34 matched functions come from earlier work by the maintainer, rewritten without padding arrays, address
@@ -38,7 +41,7 @@ against the original and no byte masked.
   the compiler pads a function with after its last `ret`.
 - Held back from the same work, though the gate printed `SAME`: 0x0041885b and 0x00418878 (run-time library code),
   0x00415fb3 and 0x0042509e (not function starts in `tables/functions.csv`). Nine more were `DIFFERENT` once their
-  padding arrays were removed.
+  padding arrays were removed; 0x004055c0 and 0x004244c4 of them now match as seeds.
 
 ## Next
 

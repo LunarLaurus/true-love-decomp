@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 31, 349 bytes of at most 134,749 (0.26 percent).
+Matched functions: 34, 387 bytes of at most 134,749 (0.29 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 31, 349 bytes (0.26 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 31, 349 bytes (0.30 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 34, 387 bytes (0.29 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 34, 387 bytes (0.34 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -29,14 +29,14 @@ Count a function only when the Reddington x86 gate printed `SAME` for it, every 
 against the original and no byte masked.
 
 - 1262 functions is Ghidra's count (`ghidra_functions.txt`).
-- The 31 matched functions come from earlier work by the maintainer, rewritten without padding arrays, address
-  constants or stubs and re-gated: `31 functions: 31 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 11 resolved
+- The 34 matched functions come from earlier work by the maintainer, rewritten without padding arrays, address
+  constants or stubs and re-gated: `34 functions: 34 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 11 resolved
   references, 0 masked`. Their names (`fn_<address>`, `S`, `g_<address>`) are placeholders, and the types of the
-  `g_` globals are guesses.
-- Held back from the same work, though the gate printed `SAME`: 0x004054b0, 0x00407150 and 0x0040d620 (the gate's
-  size counts the compiler's trailing NOPs, so it is larger than the size in `tables/functions.csv`; a rule for this
-  is open), 0x0041885b and 0x00418878 (run-time library code), 0x00415fb3 and 0x0042509e (not function starts in
-  `tables/functions.csv`). Nine more were `DIFFERENT` once their padding arrays were removed.
+  `g_` globals are guesses. Each header declares the size in `tables/functions.csv`; the gate leaves out the NOPs
+  the compiler pads a function with after its last `ret`.
+- Held back from the same work, though the gate printed `SAME`: 0x0041885b and 0x00418878 (run-time library code),
+  0x00415fb3 and 0x0042509e (not function starts in `tables/functions.csv`). Nine more were `DIFFERENT` once their
+  padding arrays were removed.
 
 ## Next
 

@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 44, 539 bytes of at most 134,749 (0.40 percent).
+Matched functions: 61, 807 bytes of at most 134,749 (0.60 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 44, 539 bytes (0.40 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 44, 539 bytes (0.47 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 61, 807 bytes (0.60 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 61, 807 bytes (0.70 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -29,6 +29,9 @@ Count a function only when the Reddington x86 gate printed `SAME` for it, every 
 against the original and no byte masked.
 
 - 1262 functions is Ghidra's count (`ghidra_functions.txt`).
+- 17 more wrappers are member calls with `this` in `ecx` (Reddington PR #86): a method of a global object, of a global
+  pointer or of a parameter, on a struct `S` whose method is named by its address. `61 functions: 61 SAME, 0 DIFFERENT,
+  0 refused, 0 compile failed, 52 resolved references, 0 masked`.
 - 0x00401b20, 0x00415f26, 0x00415f2f, 0x00416fe5 and 0x0041de52 are wrappers written by `reddington-x86gate seeds` (the
   `call` kind, Reddington PR #85): one call with pushed constants, globals or parameters. `44 functions: 44 SAME, 0
   DIFFERENT, 0 refused, 0 compile failed, 18 resolved references, 0 masked`.

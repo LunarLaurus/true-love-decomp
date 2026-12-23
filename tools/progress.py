@@ -120,7 +120,7 @@ class CodeMap(NamedTuple):
 PARTS = {
     "program": "The program's own code",
     "mfc": "Microsoft's MFC library",
-    "runtime": "Borland run-time library",
+    "runtime": "The compiler's run-time library",
     "imports": "Import thunks",
 }
 MADE = "of the program's own code: inline functions and those that the compiler writes"

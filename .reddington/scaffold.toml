@@ -1,0 +1,15 @@
+# The values reddington-x86gate scaffold filled into the template. "reddington-x86gate scaffold --refresh" writes the
+# template's own files (site/, tools/progress.py and the others) again from them; to change one of those files for this
+# project, change a value here and refresh. Every other file belongs to the project.
+
+id = 'true-love-decomp'
+title = 'True Love'
+publisher = 'JAST USA'
+build = 'Windows 95 build'
+rights = 'Software House Parsley and JAST USA'
+owner = 'LunarLaurus'
+prefix = 'tl'
+flags = '/O2'
+compiler = 'msvc-6.0-8168'
+exe = 'T_LOVE95.EXE'
+code_end = '0x428000'

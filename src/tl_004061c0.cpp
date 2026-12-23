@@ -1,0 +1,16 @@
+// 0x004061c0 MATCH flags=/O2 size=30
+extern void fn_0041de52(void*);
+
+struct S
+{
+    void fn_004061e0();
+    S* fn_004061c0(unsigned int);
+};
+
+S* S::fn_004061c0(unsigned int p0)
+{
+    fn_004061e0();
+    if (p0 & 1)
+        fn_0041de52(this);
+    return this;
+}

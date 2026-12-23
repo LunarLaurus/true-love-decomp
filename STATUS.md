@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 96, 1,436 bytes of at most 134,749 (1.07 percent).
+Matched functions: 134, 2,512 bytes of at most 134,749 (1.86 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 96, 1,436 bytes (1.07 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 96, 1,436 bytes (1.25 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 134, 2,512 bytes (1.86 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 134, 2,512 bytes (2.18 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -29,6 +29,9 @@ Count a function only when the Reddington x86 gate printed `SAME` for it, every 
 against the original and no byte masked.
 
 - 1262 functions is Ghidra's count (`ghidra_functions.txt`).
+- 38 (1,076 bytes) are scalar deleting destructors written by `reddington-x86gate seeds` (the `dtor` kind,
+  Reddington v0.42.0): 28 under `/O2`, 10 under `/O1`. `134 functions: 134 SAME, 0 DIFFERENT, 0 refused, 0 compile
+  failed, 195 resolved references, 0 masked`.
 - 24 (292 bytes) are wrappers that pass a function by its address, nearly all `atexit` of the static destructor that
   follows (Reddington v0.38.0). `96 functions: 96 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 119 resolved
   references, 0 masked`.

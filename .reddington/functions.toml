@@ -2,6 +2,14 @@
 # Addresses, sizes and compiler switches only: no bytes.
 
 [[function]]
+name = "tl_00401b20"
+source = "src/tl_00401b20.cpp"
+address = "0x00401b20"
+size = 14
+flags = "/O2"
+symbol = "fn_00401b20"
+
+[[function]]
 name = "tl_00402d30"
 source = "src/tl_00402d30.cpp"
 address = "0x00402d30"
@@ -167,6 +175,30 @@ flags = "/O1"
 symbol = "fn_0041525f"
 
 [[function]]
+name = "tl_00415f26"
+source = "src/tl_00415f26.cpp"
+address = "0x00415f26"
+size = 9
+flags = "/O1"
+symbol = "fn_00415f26"
+
+[[function]]
+name = "tl_00415f2f"
+source = "src/tl_00415f2f.cpp"
+address = "0x00415f2f"
+size = 9
+flags = "/O1"
+symbol = "fn_00415f2f"
+
+[[function]]
+name = "tl_00416fe5"
+source = "src/tl_00416fe5.cpp"
+address = "0x00416fe5"
+size = 14
+flags = "/O1"
+symbol = "fn_00416fe5"
+
+[[function]]
 name = "tl_0041c66a"
 source = "src/tl_0041c66a.cpp"
 address = "0x0041c66a"
@@ -203,6 +235,14 @@ address = "0x0041de17"
 size = 18
 flags = "/O1"
 symbol = "fn_0041de17"
+
+[[function]]
+name = "tl_0041de52"
+source = "src/tl_0041de52.cpp"
+address = "0x0041de52"
+size = 11
+flags = "/O1"
+symbol = "fn_0041de52"
 
 [[function]]
 name = "tl_0041e607"

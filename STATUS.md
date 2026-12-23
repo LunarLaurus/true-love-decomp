@@ -32,4 +32,6 @@ against the original and no byte masked.
 
 ## Next
 
-1. Match the program's functions, smallest first.
+1. Name the rest of the run-time library by whole objects: a library object found at one address places all its
+   functions, so the small and ambiguous ones are named too.
+2. Match the program's functions, smallest first.

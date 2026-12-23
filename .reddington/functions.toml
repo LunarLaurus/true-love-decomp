@@ -1,0 +1,8 @@
+# The functions of T_LOVE95.EXE that the Reddington gate has judged SAME. One entry per function, for example:
+#
+# [[function]]
+# name = "tl_00401000"
+# source = "src/tl_00401000.cpp"
+# address = "0x00401000"
+# size = 16
+# flags = "/O2"

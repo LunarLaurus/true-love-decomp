@@ -1,0 +1,24 @@
+# The modules of this game, written by "reddington-x86gate survey" from the game's folder. Do not edit the facts by
+# hand: they are read from each file again on every survey. A person owns "kind" once "confirmed = true", and owns
+# "compiler", "tables" and "sources"; the survey keeps those as they are.
+
+target = 'T_LOVE95.EXE'
+
+[[module]]
+file = 'T_LOVE95.EXE'
+format = 'pe'
+kind = 'game'
+confirmed = false
+why = "the game's program"
+maker = 'PARSLEY'
+product = '   '
+description = '   '
+version = '1, 0, 0, 1'
+linker = '6.00'
+date = '1999-02-16'
+code_bytes = 158750
+uses = []
+notices = ['MFC', 'Microsoft C run-time library']
+compiler = 'msvc-6.0-8168'
+tables = 'tables'
+sources = 'src/tl_*.cpp'

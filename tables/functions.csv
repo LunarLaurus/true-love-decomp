@@ -410,193 +410,193 @@ address,end,size,kind,name,name_from,detail,called_by,calls,imports,in_ghidra_li
 0x00415405,0x0041542e,41,program,fn_00415405,address,,1,0x00415de8 0x00421687,,yes,ghidra
 0x0041542e,0x0041544a,28,program,fn_0041542e,address,,0,0x0041544a 0x0041de52,,yes,ghidra
 0x0041544a,0x00415476,44,program,fn_0041544a,address,,1,0x00415de8 0x0041d9d6,,yes,ghidra
-0x00415476,0x00415483,13,program,fn_00415476,address,,1,0x004174a8,,yes,ghidra
-0x00415483,0x004154a5,34,program,fn_00415483,address,,7,0x004174a8,,yes,ghidra
-0x004154a5,0x004154d2,45,program,fn_004154a5,address,,1,,,yes,ghidra
+0x00415476,0x00415483,13,rtl,_srand,library symbol,,1,0x004174a8,,yes,ghidra
+0x00415483,0x004154a5,34,rtl,_rand,library symbol,,7,0x004174a8,,yes,ghidra
+0x004154a5,0x004154d2,45,rtl,?_JumpToContinuation@@YGXPAXPAUEHRegistrationNode@@@Z,library symbol,,1,,,yes,ghidra
 0x004154d9,0x004154e0,7,program,fn_004154d9,address,,2,,,yes,ghidra
 0x004154e0,0x004154e7,7,program,fn_004154e0,address,,1,,,yes,ghidra
-0x004154e7,0x00415536,79,program,fn_004154e7,address,,2,0x0041c41a,,yes,ghidra
-0x00415536,0x0041556c,54,program,fn_00415536,address,,0,0x0041750f,,yes,ghidra
-0x0041556c,0x004155c0,84,program,fn_0041556c,address,,1,0x00417d30,,yes,ghidra
-0x004155c0,0x004155e5,37,program,fn_004155c0,address,,0,0x0041750f,,yes,ghidra
-0x004155e5,0x0041569b,182,program,fn_004155e5,address,,1,0x004174a8,,yes,ghidra
-0x0041569b,0x00415710,117,program,fn_0041569b,address,,0,0x0041750f 0x004154e7,,yes,ghidra
-0x00415710,0x0041578b,123,program,fn_00415710,address,,2,0x00417ddd,,yes,ghidra
-0x0041578c,0x004157ac,32,program,fn_0041578c,address,,0,0x0041c41a,,yes,ghidra
-0x004157ce,0x00415836,104,program,fn_004157ce,address,,1,0x00415862,,yes,ghidra
-0x00415836,0x00415859,35,program,fn_00415836,address,,1,,,yes,ghidra
-0x00415859,0x00415862,9,program,fn_00415859,address,,1,,,yes,ghidra
-0x00415862,0x0041587a,24,program,fn_00415862,address,,1,,,yes,ghidra
-0x0041587a,0x004158f8,126,program,fn_0041587a,address,,1,0x00415f26 0x00416b27 0x00416978 0x00415f2f,,yes,ghidra
-0x004158f8,0x0041590a,18,program,fn_004158f8,address,,23,0x0041587a,,yes,ghidra
-0x00415939,0x004159e8,175,program,fn_00415939,address,,1,0x00417ee0 0x00417e5c 0x00417ebd,,yes,ghidra
-0x004159f0,0x00415a28,56,program,fn_004159f0,address,,2,,,yes,ghidra
-0x00415a28,0x00415a7a,82,program,fn_00415a28,address,,3,0x0041807c 0x00417f64,,yes,ghidra
-0x00415a80,0x00415b7e,254,program,fn_00415a80,address,,4,,,yes,ghidra
-0x00415b7e,0x00415bc6,72,program,fn_00415b7e,address,,14,0x00417e5c 0x00418900 0x0041892b 0x00417ebd,KERNEL32.dll!HeapFree,yes,ghidra
-0x00415bc6,0x00415bd8,18,program,fn_00415bc6,address,,16,0x00415bd8,,yes,ghidra
-0x00415bd8,0x00415c04,44,program,fn_00415bd8,address,,1,0x00415c04 0x00419401,,yes,ghidra
-0x00415c04,0x00415c52,78,program,fn_00415c04,address,,1,0x00417e5c 0x00418c56 0x00417ebd,KERNEL32.dll!HeapAlloc,yes,ghidra
-0x00415c52,0x00415d4f,253,program,fn_00415c52,address,,0,0x00418886 0x00415d7f 0x00417441 0x00419a24 0x004198f2 0x004196a5 0x004195ec 0x00415e32 0x00419594 0x0041c444 0x00415e5f 0x0041941c,KERNEL32.dll!GetVersion KERNEL32.dll!GetCommandLineA KERNEL32.dll!GetStartupInfoA KERNEL32.dll!GetModuleHandleA,yes,ghidra
-0x00415d5a,0x00415d7f,37,program,fn_00415d5a,address,,7,0x00419cc0 0x00419cf9,,yes,ghidra
-0x00415d7f,0x00415da3,36,program,fn_00415d7f,address,,1,0x00419cc0 0x00419cf9,KERNEL32.dll!ExitProcess,yes,ghidra
-0x00415da3,0x00415dcc,41,program,fn_00415da3,address,,1,0x00417e5c 0x00415b7e 0x00417ebd,,yes,ghidra
+0x004154e7,0x00415536,79,rtl,?_UnwindNestedFrames@@YGXPAUEHRegistrationNode@@PAUEHExceptionRecord@@@Z,library symbol,,2,0x0041c41a,,yes,ghidra
+0x00415536,0x0041556c,54,rtl,___CxxFrameHandler,library symbol,,0,0x0041750f,,yes,ghidra
+0x0041556c,0x004155c0,84,rtl,?_CallCatchBlock2@@YAPAXPAUEHRegistrationNode@@PBU_s_FuncInfo@@PAXHK@Z,library symbol,,1,0x00417d30,,yes,ghidra
+0x004155c0,0x004155e5,37,rtl,?CatchGuardHandler@@YA?AW4_EXCEPTION_DISPOSITION@@PAUEHExceptionRecord@@PAUCatchGuardRN@@PAX2@Z,library symbol,,0,0x0041750f,,yes,ghidra
+0x004155e5,0x0041569b,182,rtl,?_CallSETranslator@@YAHPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAX2PBU_s_FuncInfo@@H1@Z,library symbol,,1,0x004174a8,,yes,ghidra
+0x0041569b,0x00415710,117,rtl,?TranslatorGuardHandler@@YA?AW4_EXCEPTION_DISPOSITION@@PAUEHExceptionRecord@@PAUTranslatorGuardRN@@PAX2@Z,library symbol,,0,0x0041750f 0x004154e7,,yes,ghidra
+0x00415710,0x0041578b,123,rtl,?_GetRangeOfTrysToCheck@@YAPBU_s_TryBlockMapEntry@@PBU_s_FuncInfo@@HHPAI1@Z,library symbol,,2,0x00417ddd,,yes,ghidra
+0x0041578c,0x004157ac,32,rtl,__global_unwind2,library symbol,,0,0x0041c41a,,yes,ghidra
+0x004157ce,0x00415836,104,rtl,__local_unwind2,library symbol,,1,0x00415862,,yes,ghidra
+0x00415836,0x00415859,35,rtl,__abnormal_termination,library symbol,,1,,,yes,ghidra
+0x00415859,0x00415862,9,rtl,__NLG_Notify1,library symbol,,1,,,yes,ghidra
+0x00415862,0x0041587a,24,rtl,__NLG_Notify,library symbol,,1,,,yes,ghidra
+0x0041587a,0x004158f8,126,rtl,__onexit,library symbol,,1,0x00415f26 0x00416b27 0x00416978 0x00415f2f,,yes,ghidra
+0x004158f8,0x0041590a,18,rtl,_atexit,library symbol,,23,0x0041587a,,yes,ghidra
+0x00415939,0x004159e8,175,rtl,__mbscmp,library symbol,,1,0x00417ee0 0x00417e5c 0x00417ebd,,yes,ghidra
+0x004159f0,0x00415a28,56,rtl,_strncmp,library symbol,,2,,,yes,ghidra
+0x00415a28,0x00415a7a,82,rtl,_sprintf,library symbol,,3,0x0041807c 0x00417f64,,yes,ghidra
+0x00415a80,0x00415b7e,254,rtl,_strncpy,library symbol,,4,,,yes,ghidra
+0x00415b7e,0x00415bc6,72,rtl,_free,library symbol,,14,0x00417e5c 0x00418900 0x0041892b 0x00417ebd,KERNEL32.dll!HeapFree,yes,ghidra
+0x00415bc6,0x00415bd8,18,rtl,_malloc,library symbol,,16,0x00415bd8,,yes,ghidra
+0x00415bd8,0x00415c04,44,rtl,__nh_malloc,library symbol,,1,0x00415c04 0x00419401,,yes,ghidra
+0x00415c04,0x00415c52,78,rtl,__heap_alloc,library symbol,,1,0x00417e5c 0x00418c56 0x00417ebd,KERNEL32.dll!HeapAlloc,yes,ghidra
+0x00415c52,0x00415d4f,253,rtl,_WinMainCRTStartup,library symbol,,0,0x00418886 0x00415d7f 0x00417441 0x00419a24 0x004198f2 0x004196a5 0x004195ec 0x00415e32 0x00419594 0x0041c444 0x00415e5f 0x0041941c,KERNEL32.dll!GetVersion KERNEL32.dll!GetCommandLineA KERNEL32.dll!GetStartupInfoA KERNEL32.dll!GetModuleHandleA,yes,ghidra
+0x00415d5a,0x00415d7f,37,rtl,__amsg_exit,library symbol,,7,0x00419cc0 0x00419cf9,,yes,ghidra
+0x00415d7f,0x00415da3,36,rtl,_fast_error_exit,library symbol,,1,0x00419cc0 0x00419cf9,KERNEL32.dll!ExitProcess,yes,ghidra
+0x00415da3,0x00415dcc,41,rtl,??1type_info@@UAE@XZ,library symbol,,1,0x00417e5c 0x00415b7e 0x00417ebd,,yes,ghidra
 0x00415dcc,0x00415de8,28,program,fn_00415dcc,address,,0,0x00415da3 0x0041de52,,yes,ghidra
-0x00415de8,0x00415e07,31,program,fn_00415de8,address,,61,,,yes,ghidra
-0x00415e07,0x00415e32,43,program,fn_00415e07,address,,3,0x00419f40 0x00415bc6 0x00419e50,,yes,ghidra
-0x00415e32,0x00415e5f,45,program,fn_00415e32,address,,1,0x00415f38,,yes,ghidra
-0x00415e5f,0x00415e70,17,program,fn_00415e5f,address,,1,0x00415e81,,yes,ghidra
-0x00415e70,0x00415e81,17,program,fn_00415e70,address,,2,0x00415e81,,yes,ghidra
-0x00415e81,0x00415f26,165,program,fn_00415e81,address,,2,0x00415f26 0x00415f38 0x00415f2f,KERNEL32.dll!GetCurrentProcess KERNEL32.dll!TerminateProcess KERNEL32.dll!ExitProcess,yes,ghidra
+0x00415de8,0x00415e07,31,rtl,__EH_prolog,library symbol,,61,,,yes,ghidra
+0x00415e07,0x00415e32,43,rtl,__strdup,library symbol,,3,0x00419f40 0x00415bc6 0x00419e50,,yes,ghidra
+0x00415e32,0x00415e5f,45,rtl,__cinit,library symbol,,1,0x00415f38,,yes,ghidra
+0x00415e5f,0x00415e70,17,rtl,_exit,library symbol,,1,0x00415e81,,yes,ghidra
+0x00415e70,0x00415e81,17,rtl,__exit,library symbol,,2,0x00415e81,,yes,ghidra
+0x00415e81,0x00415f26,165,rtl,_doexit,library symbol,,2,0x00415f26 0x00415f38 0x00415f2f,KERNEL32.dll!GetCurrentProcess KERNEL32.dll!TerminateProcess KERNEL32.dll!ExitProcess,yes,ghidra
 0x00415f26,0x00415f2f,9,program,fn_00415f26,address,,2,0x00417e5c,,yes,ghidra
 0x00415f2f,0x00415f38,9,program,fn_00415f2f,address,,2,0x00417ebd,,yes,ghidra
-0x00415f38,0x00415f52,26,program,fn_00415f38,address,,2,,,yes,ghidra
-0x00415f60,0x00415fb8,88,program,fn_00415f60,address,,13,,,yes,ghidra
-0x00415fc0,0x0041606c,172,program,fn_00415fc0,address,,1,,,yes,ghidra
+0x00415f38,0x00415f52,26,rtl,__initterm,library symbol,,2,,,yes,ghidra
+0x00415f60,0x00415fb8,88,rtl,_memset,library symbol,,13,,,yes,ghidra
+0x00415fc0,0x0041606c,172,rtl,_memcmp,library symbol,,1,,,yes,ghidra
 0x00416070,0x004163a5,821,program,fn_00416070,address,,9,,,yes,ghidra
-0x004163a5,0x0041643c,151,program,fn_004163a5,address,,4,0x0041a060 0x00417e5c 0x00417ebd,,yes,ghidra
-0x0041643c,0x00416476,58,program,fn_0041643c,address,,9,,KERNEL32.dll!RaiseException,yes,ghidra
-0x00416480,0x004164af,47,program,fn_00416480,address,,3,,,yes,ghidra
-0x004164af,0x004164c6,23,program,fn_004164af,address,,3,,,yes,ghidra
+0x004163a5,0x0041643c,151,rtl,__mbschr,library symbol,,4,0x0041a060 0x00417e5c 0x00417ebd,,yes,ghidra
+0x0041643c,0x00416476,58,rtl,__CxxThrowException@8,library symbol,,9,,KERNEL32.dll!RaiseException,yes,ghidra
+0x00416480,0x004164af,47,rtl,__alloca_probe,library symbol,,3,,,yes,ghidra
+0x004164af,0x004164c6,23,rtl,__mbsinc,library symbol,,3,,,yes,ghidra
 0x004164d0,0x00416805,821,program,fn_004164d0,address,,3,,,yes,ghidra
-0x00416805,0x0041687b,118,program,fn_00416805,address,,1,0x0041a420 0x00419f40 0x004164af,,yes,ghidra
-0x0041687b,0x004168ed,114,program,fn_0041687b,address,,1,0x0041a520 0x00417e5c 0x00417ebd,,yes,ghidra
-0x004168ed,0x00416978,139,program,fn_004168ed,address,,1,0x0041a547,,yes,ghidra
-0x00416978,0x00416ab0,312,program,fn_00416978,address,,2,0x00415bc6 0x00415b7e 0x00417e5c 0x00418900 0x0041910b 0x00418c56 0x00416070 0x0041892b 0x00417ebd 0x00419401,KERNEL32.dll!HeapAlloc KERNEL32.dll!HeapReAlloc,yes,ghidra
-0x00416ab0,0x00416b27,119,program,fn_00416ab0,address,,0,0x00417e5c 0x00418900 0x0041910b 0x00417ebd,KERNEL32.dll!HeapReAlloc,yes,ghidra
-0x00416b27,0x00416b6c,69,program,fn_00416b27,address,,2,0x00417e5c 0x00418900 0x00417ebd,KERNEL32.dll!HeapSize,yes,ghidra
-0x00416b6c,0x00416d19,429,program,fn_00416b6c,address,,2,0x00417e5c 0x00416d19 0x00416d63 0x00416d96 0x00416dbf 0x00417ebd,KERNEL32.dll!GetCPInfo,yes,ghidra
-0x00416d19,0x00416d63,74,program,fn_00416d19,address,,1,,KERNEL32.dll!GetOEMCP KERNEL32.dll!GetACP,yes,ghidra
-0x00416d63,0x00416d96,51,program,fn_00416d63,address,,1,,,yes,ghidra
-0x00416d96,0x00416dbf,41,program,fn_00416d96,address,,1,,,yes,ghidra
-0x00416dbf,0x00416f44,389,program,fn_00416dbf,address,,1,0x0041a5bc 0x0041a15a,KERNEL32.dll!GetCPInfo,yes,ghidra
-0x00416f44,0x00416f60,28,program,fn_00416f44,address,,3,0x00416b6c,,yes,ghidra
-0x00416f60,0x00416fd3,115,program,fn_00416f60,address,,3,0x00416fdc 0x00416fd3,,yes,ghidra
-0x00416fd3,0x00416fdc,9,program,fn_00416fd3,address,,10,0x004174a8,,yes,ghidra
-0x00416fdc,0x00416fe5,9,program,fn_00416fdc,address,,8,0x004174a8,,yes,ghidra
+0x00416805,0x0041687b,118,rtl,__mbsstr,library symbol,,1,0x0041a420 0x00419f40 0x004164af,,yes,ghidra
+0x0041687b,0x004168ed,114,rtl,__mbsrchr,library symbol,,1,0x0041a520 0x00417e5c 0x00417ebd,,yes,ghidra
+0x004168ed,0x00416978,139,rtl,_atol,library symbol,,1,0x0041a547,,yes,ghidra
+0x00416978,0x00416ab0,312,rtl,_realloc,library symbol,,2,0x00415bc6 0x00415b7e 0x00417e5c 0x00418900 0x0041910b 0x00418c56 0x00416070 0x0041892b 0x00417ebd 0x00419401,KERNEL32.dll!HeapAlloc KERNEL32.dll!HeapReAlloc,yes,ghidra
+0x00416ab0,0x00416b27,119,rtl,__expand,library symbol,,0,0x00417e5c 0x00418900 0x0041910b 0x00417ebd,KERNEL32.dll!HeapReAlloc,yes,ghidra
+0x00416b27,0x00416b6c,69,rtl,__msize,library symbol,,2,0x00417e5c 0x00418900 0x00417ebd,KERNEL32.dll!HeapSize,yes,ghidra
+0x00416b6c,0x00416d19,429,rtl,__setmbcp,library symbol,,2,0x00417e5c 0x00416d19 0x00416d63 0x00416d96 0x00416dbf 0x00417ebd,KERNEL32.dll!GetCPInfo,yes,ghidra
+0x00416d19,0x00416d63,74,rtl,_getSystemCP,library symbol,,1,,KERNEL32.dll!GetOEMCP KERNEL32.dll!GetACP,yes,ghidra
+0x00416d63,0x00416d96,51,rtl,_CPtoLCID,library symbol,,1,,,yes,ghidra
+0x00416d96,0x00416dbf,41,rtl,_setSBCS,library symbol,,1,,,yes,ghidra
+0x00416dbf,0x00416f44,389,rtl,_setSBUpLow,library symbol,,1,0x0041a5bc 0x0041a15a,KERNEL32.dll!GetCPInfo,yes,ghidra
+0x00416f44,0x00416f60,28,rtl,___initmbctable,library symbol,,3,0x00416b6c,,yes,ghidra
+0x00416f60,0x00416fd3,115,rtl,__dosmaperr,library symbol,,3,0x00416fdc 0x00416fd3,,yes,ghidra
+0x00416fd3,0x00416fdc,9,rtl,__errno,library symbol,,10,0x004174a8,,yes,ghidra
+0x00416fdc,0x00416fe5,9,rtl,___doserrno,library symbol,,8,0x004174a8,,yes,ghidra
 0x00416fe5,0x00416ff3,14,program,fn_00416fe5,address,,1,0x00416ff3,,yes,ghidra
-0x00416ff3,0x004171d7,484,program,fn_00416ff3,address,,1,0x0041a744 0x004172e1 0x004171d7,,yes,ghidra
-0x004171d7,0x004172e1,266,program,fn_004171d7,address,,2,0x004174a8 0x00415bc6,,yes,ghidra
-0x004172e1,0x00417441,352,program,fn_004172e1,address,,1,0x0041a744 0x004171d7 0x0041a9f9,,yes,ghidra
-0x00417441,0x00417495,84,program,fn_00417441,address,,1,0x00417e33 0x00419fbb 0x00417495,KERNEL32.dll!TlsAlloc KERNEL32.dll!TlsSetValue KERNEL32.dll!GetCurrentThreadId,yes,ghidra
-0x00417495,0x004174a8,19,program,fn_00417495,address,,2,,,yes,ghidra
-0x004174a8,0x0041750f,103,program,fn_004174a8,address,,13,0x00419fbb 0x00417495 0x00415d5a,KERNEL32.dll!GetLastError KERNEL32.dll!TlsGetValue KERNEL32.dll!TlsSetValue KERNEL32.dll!GetCurrentThreadId KERNEL32.dll!SetLastError,yes,ghidra
-0x0041750f,0x004175aa,155,program,fn_0041750f,address,,3,0x00417ddd 0x00417864 0x004175aa,,yes,ghidra
-0x004175aa,0x0041775d,435,program,fn_004175aa,address,,1,0x00417ddd 0x004174a8 0x0041ade0 0x00415710 0x00417807 0x00417918 0x00417c9c 0x0041775d,,yes,ghidra
-0x0041775d,0x00417807,170,program,fn_0041775d,address,,1,0x004174a8 0x004155e5 0x00415710 0x00417918,,yes,ghidra
-0x00417807,0x00417864,93,program,fn_00417807,address,,1,0x00417ee0,,yes,ghidra
-0x00417864,0x00417902,158,program,fn_00417864,address,,2,0x00417ddd 0x00417d30,,yes,ghidra
-0x00417918,0x00417993,123,program,fn_00417918,address,,2,0x00417ad8 0x004154e7 0x00417864 0x00417993 0x004154a5,,yes,ghidra
-0x00417993,0x00417a38,165,program,fn_00417993,address,,1,0x004174a8 0x0041556c 0x00417a60,,yes,ghidra
+0x00416ff3,0x004171d7,484,rtl,__make_time_t,library symbol,,1,0x0041a744 0x004172e1 0x004171d7,,yes,ghidra
+0x004171d7,0x004172e1,266,rtl,_gmtime,library symbol,,2,0x004174a8 0x00415bc6,,yes,ghidra
+0x004172e1,0x00417441,352,rtl,_localtime,library symbol,,1,0x0041a744 0x004171d7 0x0041a9f9,,yes,ghidra
+0x00417441,0x00417495,84,rtl,__mtinit,library symbol,,1,0x00417e33 0x00419fbb 0x00417495,KERNEL32.dll!TlsAlloc KERNEL32.dll!TlsSetValue KERNEL32.dll!GetCurrentThreadId,yes,ghidra
+0x00417495,0x004174a8,19,rtl,__initptd,library symbol,,2,,,yes,ghidra
+0x004174a8,0x0041750f,103,rtl,__getptd,library symbol,,13,0x00419fbb 0x00417495 0x00415d5a,KERNEL32.dll!GetLastError KERNEL32.dll!TlsGetValue KERNEL32.dll!TlsSetValue KERNEL32.dll!GetCurrentThreadId KERNEL32.dll!SetLastError,yes,ghidra
+0x0041750f,0x004175aa,155,rtl,___InternalCxxFrameHandler,library symbol,,3,0x00417ddd 0x00417864 0x004175aa,,yes,ghidra
+0x004175aa,0x0041775d,435,rtl,?FindHandler@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAU_CONTEXT@@PAXPBU_s_FuncInfo@@EH1@Z,library symbol,,1,0x00417ddd 0x004174a8 0x0041ade0 0x00415710 0x00417807 0x00417918 0x00417c9c 0x0041775d,,yes,ghidra
+0x0041775d,0x00417807,170,rtl,?FindHandlerForForeignException@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAU_CONTEXT@@PAXPBU_s_FuncInfo@@HH1@Z,library symbol,,1,0x004174a8 0x004155e5 0x00415710 0x00417918,,yes,ghidra
+0x00417807,0x00417864,93,rtl,?TypeMatch@@YAHPBU_s_HandlerType@@PBU_s_CatchableType@@PBU_s_ThrowInfo@@@Z,library symbol,,1,0x00417ee0,,yes,ghidra
+0x00417864,0x00417902,158,rtl,___FrameUnwindToState,library symbol,,2,0x00417ddd 0x00417d30,,yes,ghidra
+0x00417918,0x00417993,123,rtl,?CatchIt@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAU_CONTEXT@@PAXPBU_s_FuncInfo@@PBU_s_HandlerType@@PBU_s_CatchableType@@PBU_s_TryBlockMapEntry@@H1E@Z,library symbol,,2,0x00417ad8 0x004154e7 0x00417864 0x00417993 0x004154a5,,yes,ghidra
+0x00417993,0x00417a38,165,rtl,?CallCatchBlock@@YAPAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAU_CONTEXT@@PBU_s_FuncInfo@@PAXHK@Z,library symbol,,1,0x004174a8 0x0041556c 0x00417a60,,yes,ghidra
 0x00417a60,0x00417aae,78,program,fn_00417a60,address,,1,0x004174a8 0x00415836 0x00417c9c,,yes,ghidra
-0x00417ad8,0x00417c90,440,program,fn_00417ad8,address,,1,0x0041ade0 0x0041adfc 0x00417d03 0x004164d0 0x0041ae18 0x004154e0 0x004154d9 0x00417ddd,,yes,ghidra
-0x00417c9c,0x00417cf2,86,program,fn_00417c9c,address,,2,0x004154d9,,yes,ghidra
-0x00417d03,0x00417d26,35,program,fn_00417d03,address,,1,,,yes,ghidra
-0x00417d30,0x00417d7c,76,program,fn_00417d30,address,,2,0x00415859,,yes,ghidra
-0x00417d7c,0x00417dd8,92,program,fn_00417d7c,address,,0,0x004174a8 0x00417dd8,,yes,ghidra
+0x00417ad8,0x00417c90,440,rtl,?BuildCatchObject@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PBU_s_HandlerType@@PBU_s_CatchableType@@@Z,library symbol,,1,0x0041ade0 0x0041adfc 0x00417d03 0x004164d0 0x0041ae18 0x004154e0 0x004154d9 0x00417ddd,,yes,ghidra
+0x00417c9c,0x00417cf2,86,rtl,?_DestructExceptionObject@@YAXPAUEHExceptionRecord@@E@Z,library symbol,,2,0x004154d9,,yes,ghidra
+0x00417d03,0x00417d26,35,rtl,?AdjustPointer@@YAPAXPAXABUPMD@@@Z,library symbol,,1,,,yes,ghidra
+0x00417d30,0x00417d7c,76,rtl,__CallSettingFrame@12,library symbol,,2,0x00415859,,yes,ghidra
+0x00417d7c,0x00417dd8,92,rtl,?terminate@@YAXXZ,library symbol,,0,0x004174a8 0x00417dd8,,yes,ghidra
 0x00417dd8,0x00417ddd,5,program,fn_00417dd8,address,only a jump to 0x0041ae30,1,,,no,call
-0x00417ddd,0x00417e2e,81,program,fn_00417ddd,address,,5,0x00417e2e,,yes,ghidra
+0x00417ddd,0x00417e2e,81,rtl,?_inconsistency@@YAXXZ,library symbol,,5,0x00417e2e,,yes,ghidra
 0x00417e2e,0x00417e33,5,program,fn_00417e2e,address,only a jump to 0x00417d7c,1,,,no,call
-0x00417e33,0x00417e5c,41,program,fn_00417e33,address,,1,,,yes,ghidra
-0x00417e5c,0x00417ebd,97,program,fn_00417e5c,address,,24,0x00415bc6 0x00415d5a 0x00417e5c 0x00415b7e 0x00417ebd,KERNEL32.dll!InitializeCriticalSection KERNEL32.dll!EnterCriticalSection,yes,ghidra
-0x00417ebd,0x00417ed2,21,program,fn_00417ebd,address,,24,,KERNEL32.dll!LeaveCriticalSection,yes,ghidra
-0x00417ee0,0x00417f64,132,program,fn_00417ee0,address,,3,,,yes,ghidra
-0x00417f64,0x0041807c,280,program,fn_00417f64,address,,2,0x0041b153 0x0041b10f 0x0041af1f 0x0041ae47,,yes,ghidra
-0x0041807c,0x004187bd,1857,program,fn_0041807c,address,,1,0x0041885b 0x004187bd 0x00418878 0x0041b2dc 0x00419f40 0x00418868 0x0041b410 0x0041b3a0 0x004187f2 0x00418823,,yes,ghidra
-0x004187bd,0x004187f2,53,program,fn_004187bd,address,,3,0x00417f64,,yes,ghidra
-0x004187f2,0x00418823,49,program,fn_004187f2,address,,1,0x004187bd,,yes,ghidra
-0x00418823,0x0041885b,56,program,fn_00418823,address,,1,0x004187bd,,yes,ghidra
-0x0041885b,0x00418868,13,program,fn_0041885b,address,,1,,,yes,ghidra
-0x00418868,0x00418878,16,program,fn_00418868,address,,1,,,yes,ghidra
-0x00418878,0x00418886,14,program,fn_00418878,address,,1,,,yes,ghidra
-0x00418886,0x004188c2,60,program,fn_00418886,address,,1,0x004188c2,KERNEL32.dll!HeapCreate KERNEL32.dll!HeapDestroy,yes,ghidra
-0x004188c2,0x00418900,62,program,fn_004188c2,address,,1,,KERNEL32.dll!HeapAlloc,yes,ghidra
-0x00418900,0x0041892b,43,program,fn_00418900,address,,4,,,yes,ghidra
-0x0041892b,0x00418c56,811,program,fn_0041892b,address,,2,0x004164d0,KERNEL32.dll!HeapFree,yes,ghidra
-0x00418c56,0x00418f5f,777,program,fn_00418c56,address,,3,0x00418f5f 0x00419010,,yes,ghidra
-0x00418f5f,0x00419010,177,program,fn_00418f5f,address,,1,,KERNEL32.dll!HeapReAlloc KERNEL32.dll!HeapAlloc KERNEL32.dll!VirtualAlloc KERNEL32.dll!HeapFree,yes,ghidra
-0x00419010,0x0041910b,251,program,fn_00419010,address,,1,,KERNEL32.dll!VirtualAlloc,yes,ghidra
-0x0041910b,0x00419401,758,program,fn_0041910b,address,,2,,,yes,ghidra
-0x00419401,0x0041941c,27,program,fn_00419401,address,,3,,,yes,ghidra
-0x0041941c,0x0041955a,318,program,fn_0041941c,address,,1,0x004174a8 0x0041955a,KERNEL32.dll!UnhandledExceptionFilter,yes,ghidra
-0x0041955a,0x00419594,58,program,fn_0041955a,address,,1,,,yes,ghidra
-0x00419594,0x004195ec,88,program,fn_00419594,address,,1,0x00416f44 0x0041b485,,yes,ghidra
-0x004195ec,0x004196a5,185,program,fn_004195ec,address,,1,0x00416f44 0x00419f40 0x00415bc6 0x00415d5a 0x00419e50 0x00415b7e,,yes,ghidra
-0x004196a5,0x0041973e,153,program,fn_004196a5,address,,1,0x00416f44 0x0041973e 0x00415bc6 0x00415d5a,KERNEL32.dll!GetModuleFileNameA,yes,ghidra
-0x0041973e,0x004198f2,436,program,fn_0041973e,address,,1,,,yes,ghidra
-0x004198f2,0x00419a24,306,program,fn_004198f2,address,,1,0x00415bc6 0x00415b7e 0x00416070,KERNEL32.dll!GetEnvironmentStrings KERNEL32.dll!FreeEnvironmentStringsW KERNEL32.dll!FreeEnvironmentStringsA,yes,ghidra
-0x00419a24,0x00419be0,444,program,fn_00419a24,address,,1,0x00415bc6 0x00415d5a,KERNEL32.dll!GetStartupInfoA KERNEL32.dll!GetFileType KERNEL32.dll!GetStdHandle KERNEL32.dll!SetHandleCount,yes,ghidra
-0x00419ca5,0x00419cc0,27,program,fn_00419ca5,address,,0,0x004157ce,,yes,ghidra
-0x00419cc0,0x00419cf9,57,program,fn_00419cc0,address,,2,0x00419cf9,,yes,ghidra
-0x00419cf9,0x00419e4c,339,program,fn_00419cf9,address,,4,0x00419e50 0x00419f40 0x00415a80 0x00419e60 0x0041b4c7,KERNEL32.dll!GetModuleFileNameA KERNEL32.dll!GetStdHandle KERNEL32.dll!WriteFile,yes,ghidra
-0x00419e50,0x00419e57,7,program,fn_00419e50,address,,5,,,yes,ghidra
-0x00419e60,0x00419f40,224,program,fn_00419e60,address,,1,,,yes,ghidra
-0x00419f40,0x00419fbb,123,program,fn_00419f40,address,,8,,,yes,ghidra
-0x00419fbb,0x0041a048,141,program,fn_00419fbb,address,,2,0x00417e5c 0x00418c56 0x00417ebd 0x00419401 0x00415f60,KERNEL32.dll!HeapAlloc,yes,ghidra
+0x00417e33,0x00417e5c,41,rtl,__mtinitlocks,library symbol,,1,,,yes,ghidra
+0x00417e5c,0x00417ebd,97,rtl,__lock,library symbol,,24,0x00415bc6 0x00415d5a 0x00417e5c 0x00415b7e 0x00417ebd,KERNEL32.dll!InitializeCriticalSection KERNEL32.dll!EnterCriticalSection,yes,ghidra
+0x00417ebd,0x00417ed2,21,rtl,__unlock,library symbol,,24,,KERNEL32.dll!LeaveCriticalSection,yes,ghidra
+0x00417ee0,0x00417f64,132,rtl,_strcmp,library symbol,,3,,,yes,ghidra
+0x00417f64,0x0041807c,280,rtl,__flsbuf,library symbol,,2,0x0041b153 0x0041b10f 0x0041af1f 0x0041ae47,,yes,ghidra
+0x0041807c,0x004187bd,1857,rtl,__output,library symbol,,1,0x0041885b 0x004187bd 0x00418878 0x0041b2dc 0x00419f40 0x00418868 0x0041b410 0x0041b3a0 0x004187f2 0x00418823,,yes,ghidra
+0x004187bd,0x004187f2,53,rtl,_write_char,library symbol,,3,0x00417f64,,yes,ghidra
+0x004187f2,0x00418823,49,rtl,_write_multi_char,library symbol,,1,0x004187bd,,yes,ghidra
+0x00418823,0x0041885b,56,rtl,_write_string,library symbol,,1,0x004187bd,,yes,ghidra
+0x0041885b,0x00418868,13,rtl,_get_int_arg,library symbol,,1,,,yes,ghidra
+0x00418868,0x00418878,16,rtl,_get_int64_arg,library symbol,,1,,,yes,ghidra
+0x00418878,0x00418886,14,rtl,_get_short_arg,library symbol,,1,,,yes,ghidra
+0x00418886,0x004188c2,60,rtl,__heap_init,library symbol,,1,0x004188c2,KERNEL32.dll!HeapCreate KERNEL32.dll!HeapDestroy,yes,ghidra
+0x004188c2,0x00418900,62,rtl,___sbh_heap_init,library symbol,,1,,KERNEL32.dll!HeapAlloc,yes,ghidra
+0x00418900,0x0041892b,43,rtl,___sbh_find_block,library symbol,,4,,,yes,ghidra
+0x0041892b,0x00418c56,811,rtl,___sbh_free_block,library symbol,,2,0x004164d0,KERNEL32.dll!HeapFree,yes,ghidra
+0x00418c56,0x00418f5f,777,rtl,___sbh_alloc_block,library symbol,,3,0x00418f5f 0x00419010,,yes,ghidra
+0x00418f5f,0x00419010,177,rtl,___sbh_alloc_new_region,library symbol,,1,,KERNEL32.dll!HeapReAlloc KERNEL32.dll!HeapAlloc KERNEL32.dll!VirtualAlloc KERNEL32.dll!HeapFree,yes,ghidra
+0x00419010,0x0041910b,251,rtl,___sbh_alloc_new_group,library symbol,,1,,KERNEL32.dll!VirtualAlloc,yes,ghidra
+0x0041910b,0x00419401,758,rtl,___sbh_resize_block,library symbol,,2,,,yes,ghidra
+0x00419401,0x0041941c,27,rtl,__callnewh,library symbol,,3,,,yes,ghidra
+0x0041941c,0x0041955a,318,rtl,__XcptFilter,library symbol,,1,0x004174a8 0x0041955a,KERNEL32.dll!UnhandledExceptionFilter,yes,ghidra
+0x0041955a,0x00419594,58,rtl,_xcptlookup,library symbol,,1,,,yes,ghidra
+0x00419594,0x004195ec,88,rtl,__wincmdln,library symbol,,1,0x00416f44 0x0041b485,,yes,ghidra
+0x004195ec,0x004196a5,185,rtl,__setenvp,library symbol,,1,0x00416f44 0x00419f40 0x00415bc6 0x00415d5a 0x00419e50 0x00415b7e,,yes,ghidra
+0x004196a5,0x0041973e,153,rtl,__setargv,library symbol,,1,0x00416f44 0x0041973e 0x00415bc6 0x00415d5a,KERNEL32.dll!GetModuleFileNameA,yes,ghidra
+0x0041973e,0x004198f2,436,rtl,_parse_cmdline,library symbol,,1,,,yes,ghidra
+0x004198f2,0x00419a24,306,rtl,___crtGetEnvironmentStringsA,library symbol,,1,0x00415bc6 0x00415b7e 0x00416070,KERNEL32.dll!GetEnvironmentStrings KERNEL32.dll!FreeEnvironmentStringsW KERNEL32.dll!FreeEnvironmentStringsA,yes,ghidra
+0x00419a24,0x00419be0,444,rtl,__ioinit,library symbol,,1,0x00415bc6 0x00415d5a,KERNEL32.dll!GetStartupInfoA KERNEL32.dll!GetFileType KERNEL32.dll!GetStdHandle KERNEL32.dll!SetHandleCount,yes,ghidra
+0x00419ca5,0x00419cc0,27,rtl,__seh_longjmp_unwind@4,library symbol,,0,0x004157ce,,yes,ghidra
+0x00419cc0,0x00419cf9,57,rtl,__FF_MSGBANNER,library symbol,,2,0x00419cf9,,yes,ghidra
+0x00419cf9,0x00419e4c,339,rtl,__NMSG_WRITE,library symbol,,4,0x00419e50 0x00419f40 0x00415a80 0x00419e60 0x0041b4c7,KERNEL32.dll!GetModuleFileNameA KERNEL32.dll!GetStdHandle KERNEL32.dll!WriteFile,yes,ghidra
+0x00419e50,0x00419e57,7,rtl,_strcpy,library symbol,,5,,,yes,ghidra
+0x00419e60,0x00419f40,224,rtl,_strcat,library symbol,,1,,,yes,ghidra
+0x00419f40,0x00419fbb,123,rtl,_strlen,library symbol,,8,,,yes,ghidra
+0x00419fbb,0x0041a048,141,rtl,_calloc,library symbol,,2,0x00417e5c 0x00418c56 0x00417ebd 0x00419401 0x00415f60,KERNEL32.dll!HeapAlloc,yes,ghidra
 0x0041a060,0x0041a11c,188,program,fn_0041a060,address,,1,,,yes,ghidra
-0x0041a120,0x0041a15a,58,program,fn_0041a120,address,,0,,,yes,ghidra
-0x0041a15a,0x0041a37e,548,program,fn_0041a15a,address,,2,0x0041c09e 0x00416480,KERNEL32.dll!LCMapStringW KERNEL32.dll!LCMapStringA KERNEL32.dll!MultiByteToWideChar KERNEL32.dll!WideCharToMultiByte,yes,ghidra
-0x0041a380,0x0041a3b0,48,program,fn_0041a380,address,,0,,,yes,ghidra
-0x0041a3b0,0x0041a3f6,70,program,fn_0041a3b0,address,,0,0x0041ae18,,yes,ghidra
-0x0041a420,0x0041a4a0,128,program,fn_0041a420,address,,1,,,yes,ghidra
-0x0041a4a0,0x0041a4de,62,program,fn_0041a4a0,address,,0,,,yes,ghidra
-0x0041a4e0,0x0041a51e,62,program,fn_0041a4e0,address,,0,,,yes,ghidra
-0x0041a520,0x0041a547,39,program,fn_0041a520,address,,1,,,yes,ghidra
-0x0041a547,0x0041a5bc,117,program,fn_0041a547,address,,2,0x0041a5bc,,yes,ghidra
-0x0041a5bc,0x0041a705,329,program,fn_0041a5bc,address,,2,0x00416480 0x00415f60,KERNEL32.dll!GetStringTypeW KERNEL32.dll!GetStringTypeA KERNEL32.dll!MultiByteToWideChar,yes,ghidra
-0x0041a744,0x0041a772,46,program,fn_0041a744,address,,2,0x00417e5c 0x0041a772 0x00417ebd,,yes,ghidra
-0x0041a772,0x0041a9f9,647,program,fn_0041a772,address,,1,0x00417e5c 0x0041b550 0x00417ebd 0x00417ee0 0x00415b7e 0x00419f40 0x00415bc6 0x00419e50 0x00415a80 0x004168ed,KERNEL32.dll!GetTimeZoneInformation,yes,ghidra
-0x0041a9f9,0x0041aa1a,33,program,fn_0041a9f9,address,,1,0x00417e5c 0x0041aa1a 0x00417ebd,,yes,ghidra
-0x0041aa1a,0x0041abc6,428,program,fn_0041aa1a,address,,1,0x0041abc6,,yes,ghidra
-0x0041abc6,0x0041ad06,320,program,fn_0041abc6,address,,1,,,yes,ghidra
+0x0041a120,0x0041a15a,58,rtl,_strpbrk,library symbol,,0,,,yes,ghidra
+0x0041a15a,0x0041a37e,548,rtl,___crtLCMapStringA,library symbol,,2,0x0041c09e 0x00416480,KERNEL32.dll!LCMapStringW KERNEL32.dll!LCMapStringA KERNEL32.dll!MultiByteToWideChar KERNEL32.dll!WideCharToMultiByte,yes,ghidra
+0x0041a380,0x0041a3b0,48,rtl,__strrev,library symbol,,0,,,yes,ghidra
+0x0041a3b0,0x0041a3f6,70,rtl,?__CxxUnhandledExceptionFilter@@YGJPAU_EXCEPTION_POINTERS@@@Z,library symbol,,0,0x0041ae18,,yes,ghidra
+0x0041a420,0x0041a4a0,128,rtl,_strstr,library symbol,,1,,,yes,ghidra
+0x0041a4a0,0x0041a4de,62,rtl,_strspn,library symbol,,0,,,yes,ghidra
+0x0041a4e0,0x0041a51e,62,rtl,_strcspn,library symbol,,0,,,yes,ghidra
+0x0041a520,0x0041a547,39,rtl,_strrchr,library symbol,,1,,,yes,ghidra
+0x0041a547,0x0041a5bc,117,rtl,__isctype,library symbol,,2,0x0041a5bc,,yes,ghidra
+0x0041a5bc,0x0041a705,329,rtl,___crtGetStringTypeA,library symbol,,2,0x00416480 0x00415f60,KERNEL32.dll!GetStringTypeW KERNEL32.dll!GetStringTypeA KERNEL32.dll!MultiByteToWideChar,yes,ghidra
+0x0041a744,0x0041a772,46,rtl,___tzset,library symbol,,2,0x00417e5c 0x0041a772 0x00417ebd,,yes,ghidra
+0x0041a772,0x0041a9f9,647,rtl,__tzset_lk,library symbol,,1,0x00417e5c 0x0041b550 0x00417ebd 0x00417ee0 0x00415b7e 0x00419f40 0x00415bc6 0x00419e50 0x00415a80 0x004168ed,KERNEL32.dll!GetTimeZoneInformation,yes,ghidra
+0x0041a9f9,0x0041aa1a,33,rtl,__isindst,library symbol,,1,0x00417e5c 0x0041aa1a 0x00417ebd,,yes,ghidra
+0x0041aa1a,0x0041abc6,428,rtl,__isindst_lk,library symbol,,1,0x0041abc6,,yes,ghidra
+0x0041abc6,0x0041ad06,320,rtl,_cvtdate,library symbol,,1,,,yes,ghidra
 0x0041ad10,0x0041ade0,208,program,fn_0041ad10,address,,0,0x00417e5c 0x0041b5cd 0x00417ebd,,yes,ghidra
 0x0041ade0,0x0041adfc,28,program,fn_0041ade0,address,,2,,KERNEL32.dll!IsBadReadPtr,yes,ghidra
 0x0041adfc,0x0041ae18,28,program,fn_0041adfc,address,,1,,KERNEL32.dll!IsBadWritePtr,yes,ghidra
-0x0041ae18,0x0041ae30,24,program,fn_0041ae18,address,,2,,KERNEL32.dll!IsBadCodePtr,yes,ghidra
-0x0041ae30,0x0041ae47,23,program,fn_0041ae30,address,,0,0x00419cf9 0x0041b698 0x00415e70,,yes,ghidra
+0x0041ae18,0x0041ae30,24,rtl,?_ValidateExecute@@YAHP6GHXZ@Z,library symbol,,2,,KERNEL32.dll!IsBadCodePtr,yes,ghidra
+0x0041ae30,0x0041ae47,23,rtl,_abort,library symbol,,0,0x00419cf9 0x0041b698 0x00415e70,,yes,ghidra
 0x0041ae47,0x0041aeac,101,program,fn_0041ae47,address,,1,0x0041b918 0x0041aeac 0x0041b977 0x00416fd3 0x00416fdc,,yes,ghidra
-0x0041aeac,0x0041af1f,115,program,fn_0041aeac,address,,2,0x0041b8d6 0x00416fd3 0x00416f60,KERNEL32.dll!SetFilePointer KERNEL32.dll!GetLastError,yes,ghidra
+0x0041aeac,0x0041af1f,115,rtl,__lseek_lk,library symbol,,2,0x0041b8d6 0x00416fd3 0x00416f60,KERNEL32.dll!SetFilePointer KERNEL32.dll!GetLastError,yes,ghidra
 0x0041af1f,0x0041af84,101,program,fn_0041af1f,address,,2,0x0041b918 0x0041af84 0x0041b977 0x00416fd3 0x00416fdc,,yes,ghidra
-0x0041af84,0x0041b10f,395,program,fn_0041af84,address,,1,0x0041aeac 0x00416fd3 0x00416fdc 0x00416f60,KERNEL32.dll!WriteFile KERNEL32.dll!GetLastError,yes,ghidra
-0x0041b10f,0x0041b153,68,program,fn_0041b10f,address,,1,0x00415bc6,,yes,ghidra
-0x0041b153,0x0041b17c,41,program,fn_0041b153,address,,1,,,yes,ghidra
+0x0041af84,0x0041b10f,395,rtl,__write_lk,library symbol,,1,0x0041aeac 0x00416fd3 0x00416fdc 0x00416f60,KERNEL32.dll!WriteFile KERNEL32.dll!GetLastError,yes,ghidra
+0x0041b10f,0x0041b153,68,rtl,__getbuf,library symbol,,1,0x00415bc6,,yes,ghidra
+0x0041b153,0x0041b17c,41,rtl,__isatty,library symbol,,1,,,yes,ghidra
 0x0041b238,0x0041b267,47,program,fn_0041b238,address,,1,0x00417e5c,KERNEL32.dll!EnterCriticalSection,yes,ghidra
 0x0041b267,0x0041b28a,35,program,fn_0041b267,address,,1,0x00417e5c,KERNEL32.dll!EnterCriticalSection,yes,ghidra
 0x0041b28a,0x0041b2b9,47,program,fn_0041b28a,address,,1,0x00417ebd,KERNEL32.dll!LeaveCriticalSection,yes,ghidra
 0x0041b2b9,0x0041b2dc,35,program,fn_0041b2b9,address,,1,0x00417ebd,KERNEL32.dll!LeaveCriticalSection,yes,ghidra
-0x0041b2dc,0x0041b335,89,program,fn_0041b2dc,address,,1,0x00417e5c 0x0041b335 0x00417ebd,KERNEL32.dll!InterlockedIncrement,yes,ghidra
-0x0041b335,0x0041b39e,105,program,fn_0041b335,address,,1,0x00416fd3,KERNEL32.dll!WideCharToMultiByte,yes,ghidra
-0x0041b3a0,0x0041b408,104,program,fn_0041b3a0,address,,1,,,yes,ghidra
-0x0041b410,0x0041b485,117,program,fn_0041b410,address,,1,,,yes,ghidra
-0x0041b485,0x0041b496,17,program,fn_0041b485,address,,1,0x0041b496,,yes,ghidra
-0x0041b496,0x0041b4c7,49,program,fn_0041b496,address,,1,,,yes,ghidra
-0x0041b4c7,0x0041b550,137,program,fn_0041b4c7,address,,1,,KERNEL32.dll!LoadLibraryA,yes,ghidra
-0x0041b550,0x0041b5cd,125,program,fn_0041b550,address,,1,0x0041bb99 0x00419f40 0x0041bb5a,,yes,ghidra
-0x0041b5cd,0x0041b698,203,program,fn_0041b5cd,address,,2,0x0041a547 0x0041a15a,,yes,ghidra
-0x0041b698,0x0041b81a,386,program,fn_0041b698,address,,1,0x004174a8 0x0041b81a 0x00417e5c 0x00417ebd 0x00415e70,,yes,ghidra
-0x0041b81a,0x0041b857,61,program,fn_0041b81a,address,,1,,,yes,ghidra
-0x0041b857,0x0041b8d6,127,program,fn_0041b857,address,,1,0x00416fd3 0x00416fdc,KERNEL32.dll!SetStdHandle,yes,ghidra
-0x0041b8d6,0x0041b918,66,program,fn_0041b8d6,address,,3,0x00416fd3 0x00416fdc,,yes,ghidra
-0x0041b918,0x0041b977,95,program,fn_0041b918,address,,4,0x00417e5c 0x00417ebd,KERNEL32.dll!InitializeCriticalSection KERNEL32.dll!EnterCriticalSection,yes,ghidra
-0x0041b977,0x0041b999,34,program,fn_0041b977,address,,4,,KERNEL32.dll!LeaveCriticalSection,yes,ghidra
-0x0041ba1a,0x0041ba48,46,program,fn_0041ba1a,address,,1,0x0041ba48 0x0041bd8e,,yes,ghidra
-0x0041ba48,0x0041baa4,92,program,fn_0041ba48,address,,2,0x0041af1f,,yes,ghidra
-0x0041baad,0x0041bb51,164,program,fn_0041baad,address,,0,0x00417e5c 0x0041b267 0x0041ba1a 0x0041b2b9 0x00417ebd,,yes,ghidra
-0x0041bb51,0x0041bb5a,9,program,fn_0041bb51,address,,0,0x00415d5a,,yes,ghidra
-0x0041bb5a,0x0041bb99,63,program,fn_0041bb5a,address,,2,0x0041be21,,yes,ghidra
-0x0041bb99,0x0041bc07,110,program,fn_0041bb99,address,,2,0x00415bc6 0x0041c0c9,,yes,ghidra
-0x0041bc10,0x0041bd11,257,program,fn_0041bc10,address,,0,0x00417e5c 0x0041b5cd 0x00417ebd,,yes,ghidra
-0x0041bd11,0x0041bd42,49,program,fn_0041bd11,address,,0,0x0041b238 0x0041bd42 0x0041b28a,,yes,ghidra
-0x0041bd42,0x0041bd8e,76,program,fn_0041bd42,address,,1,0x0041ba48 0x0041c3ef 0x0041c30f 0x00415b7e,,yes,ghidra
-0x0041bd8e,0x0041be21,147,program,fn_0041bd8e,address,,1,0x0041b918 0x0041b8d6 0x00416fdc 0x00416fd3 0x0041b977,KERNEL32.dll!FlushFileBuffers KERNEL32.dll!GetLastError,yes,ghidra
-0x0041be21,0x0041c09e,637,program,fn_0041be21,address,,1,0x0041c09e 0x00416480,KERNEL32.dll!CompareStringW KERNEL32.dll!CompareStringA KERNEL32.dll!GetCPInfo KERNEL32.dll!MultiByteToWideChar,yes,ghidra
-0x0041c09e,0x0041c0c9,43,program,fn_0041c09e,address,,2,,,yes,ghidra
-0x0041c0c9,0x0041c250,391,program,fn_0041c0c9,address,,1,0x004163a5 0x0041c2a8 0x0041bb99 0x00415bc6 0x0041c250 0x00415b7e 0x00416978 0x00419f40 0x00419e50,KERNEL32.dll!SetEnvironmentVariableA,yes,ghidra
-0x0041c250,0x0041c2a8,88,program,fn_0041c250,address,,1,0x0041bb5a,,yes,ghidra
-0x0041c2a8,0x0041c30f,103,program,fn_0041c2a8,address,,1,0x00415bc6 0x00415d5a 0x00415e07,,yes,ghidra
-0x0041c30f,0x0041c36c,93,program,fn_0041c30f,address,,1,0x0041b918 0x0041c36c 0x0041b977 0x00416fd3 0x00416fdc,,yes,ghidra
-0x0041c36c,0x0041c3ef,131,program,fn_0041c36c,address,,1,0x0041b8d6 0x0041b857 0x00416f60,KERNEL32.dll!CloseHandle KERNEL32.dll!GetLastError,yes,ghidra
-0x0041c3ef,0x0041c41a,43,program,fn_0041c3ef,address,,1,0x00415b7e,,yes,ghidra
+0x0041b2dc,0x0041b335,89,rtl,_wctomb,library symbol,,1,0x00417e5c 0x0041b335 0x00417ebd,KERNEL32.dll!InterlockedIncrement,yes,ghidra
+0x0041b335,0x0041b39e,105,rtl,__wctomb_lk,library symbol,,1,0x00416fd3,KERNEL32.dll!WideCharToMultiByte,yes,ghidra
+0x0041b3a0,0x0041b408,104,rtl,__aulldiv,library symbol,,1,,,yes,ghidra
+0x0041b410,0x0041b485,117,rtl,__aullrem,library symbol,,1,,,yes,ghidra
+0x0041b485,0x0041b496,17,rtl,__ismbblead,library symbol,,1,0x0041b496,,yes,ghidra
+0x0041b496,0x0041b4c7,49,rtl,_x_ismbbtype,library symbol,,1,,,yes,ghidra
+0x0041b4c7,0x0041b550,137,rtl,___crtMessageBoxA,library symbol,,1,,KERNEL32.dll!LoadLibraryA,yes,ghidra
+0x0041b550,0x0041b5cd,125,rtl,__getenv_lk,library symbol,,1,0x0041bb99 0x00419f40 0x0041bb5a,,yes,ghidra
+0x0041b5cd,0x0041b698,203,rtl,__tolower_lk,library symbol,,2,0x0041a547 0x0041a15a,,yes,ghidra
+0x0041b698,0x0041b81a,386,rtl,_raise,library symbol,,1,0x004174a8 0x0041b81a 0x00417e5c 0x00417ebd 0x00415e70,,yes,ghidra
+0x0041b81a,0x0041b857,61,rtl,_siglookup,library symbol,,1,,,yes,ghidra
+0x0041b857,0x0041b8d6,127,rtl,__free_osfhnd,library symbol,,1,0x00416fd3 0x00416fdc,KERNEL32.dll!SetStdHandle,yes,ghidra
+0x0041b8d6,0x0041b918,66,rtl,__get_osfhandle,library symbol,,3,0x00416fd3 0x00416fdc,,yes,ghidra
+0x0041b918,0x0041b977,95,rtl,__lock_fhandle,library symbol,,4,0x00417e5c 0x00417ebd,KERNEL32.dll!InitializeCriticalSection KERNEL32.dll!EnterCriticalSection,yes,ghidra
+0x0041b977,0x0041b999,34,rtl,__unlock_fhandle,library symbol,,4,,KERNEL32.dll!LeaveCriticalSection,yes,ghidra
+0x0041ba1a,0x0041ba48,46,rtl,__fflush_lk,library symbol,,1,0x0041ba48 0x0041bd8e,,yes,ghidra
+0x0041ba48,0x0041baa4,92,rtl,__flush,library symbol,,2,0x0041af1f,,yes,ghidra
+0x0041baad,0x0041bb51,164,rtl,_flsall,library symbol,,0,0x00417e5c 0x0041b267 0x0041ba1a 0x0041b2b9 0x00417ebd,,yes,ghidra
+0x0041bb51,0x0041bb5a,9,rtl,__fptrap,library symbol,,0,0x00415d5a,,yes,ghidra
+0x0041bb5a,0x0041bb99,63,rtl,__mbsnbicoll,library symbol,,2,0x0041be21,,yes,ghidra
+0x0041bb99,0x0041bc07,110,rtl,___wtomb_environ,library symbol,,2,0x00415bc6 0x0041c0c9,,yes,ghidra
+0x0041bc10,0x0041bd11,257,rtl,__strnicmp,library symbol,,0,0x00417e5c 0x0041b5cd 0x00417ebd,,yes,ghidra
+0x0041bd11,0x0041bd42,49,rtl,_fclose,library symbol,,0,0x0041b238 0x0041bd42 0x0041b28a,,yes,ghidra
+0x0041bd42,0x0041bd8e,76,rtl,__fclose_lk,library symbol,,1,0x0041ba48 0x0041c3ef 0x0041c30f 0x00415b7e,,yes,ghidra
+0x0041bd8e,0x0041be21,147,rtl,__commit,library symbol,,1,0x0041b918 0x0041b8d6 0x00416fdc 0x00416fd3 0x0041b977,KERNEL32.dll!FlushFileBuffers KERNEL32.dll!GetLastError,yes,ghidra
+0x0041be21,0x0041c09e,637,rtl,___crtCompareStringA,library symbol,,1,0x0041c09e 0x00416480,KERNEL32.dll!CompareStringW KERNEL32.dll!CompareStringA KERNEL32.dll!GetCPInfo KERNEL32.dll!MultiByteToWideChar,yes,ghidra
+0x0041c09e,0x0041c0c9,43,rtl,_strncnt,library symbol,,2,,,yes,ghidra
+0x0041c0c9,0x0041c250,391,rtl,___crtsetenv,library symbol,,1,0x004163a5 0x0041c2a8 0x0041bb99 0x00415bc6 0x0041c250 0x00415b7e 0x00416978 0x00419f40 0x00419e50,KERNEL32.dll!SetEnvironmentVariableA,yes,ghidra
+0x0041c250,0x0041c2a8,88,rtl,_findenv,library symbol,,1,0x0041bb5a,,yes,ghidra
+0x0041c2a8,0x0041c30f,103,rtl,_copy_environ,library symbol,,1,0x00415bc6 0x00415d5a 0x00415e07,,yes,ghidra
+0x0041c30f,0x0041c36c,93,rtl,__close,library symbol,,1,0x0041b918 0x0041c36c 0x0041b977 0x00416fd3 0x00416fdc,,yes,ghidra
+0x0041c36c,0x0041c3ef,131,rtl,__close_lk,library symbol,,1,0x0041b8d6 0x0041b857 0x00416f60,KERNEL32.dll!CloseHandle KERNEL32.dll!GetLastError,yes,ghidra
+0x0041c3ef,0x0041c41a,43,rtl,__freebuf,library symbol,,1,0x00415b7e,,yes,ghidra
 0x0041c41a,0x0041c420,6,import thunk,RtlUnwind,import,jumps through the import table to KERNEL32.dll!RtlUnwind,2,,KERNEL32.dll!RtlUnwind,yes,ghidra
 0x0041c420,0x0041c426,6,import thunk,ReuseDDElParam,import,jumps through the import table to USER32.dll!ReuseDDElParam,1,,USER32.dll!ReuseDDElParam,yes,ghidra
 0x0041c426,0x0041c42c,6,import thunk,UnpackDDElParam,import,jumps through the import table to USER32.dll!UnpackDDElParam,1,,USER32.dll!UnpackDDElParam,yes,ghidra

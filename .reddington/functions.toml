@@ -2,6 +2,14 @@
 # Addresses, sizes and compiler switches only: no bytes.
 
 [[function]]
+name = "tl_00401150"
+source = "src/tl_00401150.cpp"
+address = "0x00401150"
+size = 12
+flags = "/O1"
+symbol = "fn_00401150"
+
+[[function]]
 name = "tl_00401b20"
 source = "src/tl_00401b20.cpp"
 address = "0x00401b20"
@@ -285,12 +293,28 @@ flags = "/O1"
 symbol = "fn_0041d788"
 
 [[function]]
+name = "tl_0041d797"
+source = "src/tl_0041d797.cpp"
+address = "0x0041d797"
+size = 12
+flags = "/O1"
+symbol = "fn_0041d797"
+
+[[function]]
 name = "tl_0041d7b7"
 source = "src/tl_0041d7b7.cpp"
 address = "0x0041d7b7"
 size = 18
 flags = "/O1"
 symbol = "fn_0041d7b7"
+
+[[function]]
+name = "tl_0041d7c9"
+source = "src/tl_0041d7c9.cpp"
+address = "0x0041d7c9"
+size = 12
+flags = "/O1"
+symbol = "fn_0041d7c9"
 
 [[function]]
 name = "tl_0041d7e9"
@@ -301,12 +325,28 @@ flags = "/O1"
 symbol = "fn_0041d7e9"
 
 [[function]]
+name = "tl_0041d7fb"
+source = "src/tl_0041d7fb.cpp"
+address = "0x0041d7fb"
+size = 12
+flags = "/O1"
+symbol = "fn_0041d7fb"
+
+[[function]]
 name = "tl_0041d81b"
 source = "src/tl_0041d81b.cpp"
 address = "0x0041d81b"
 size = 18
 flags = "/O1"
 symbol = "fn_0041d81b"
+
+[[function]]
+name = "tl_0041d82d"
+source = "src/tl_0041d82d.cpp"
+address = "0x0041d82d"
+size = 12
+flags = "/O1"
+symbol = "fn_0041d82d"
 
 [[function]]
 name = "tl_0041dd9f"
@@ -349,12 +389,28 @@ flags = "/O1"
 symbol = "fn_0041e036"
 
 [[function]]
+name = "tl_0041e043"
+source = "src/tl_0041e043.cpp"
+address = "0x0041e043"
+size = 12
+flags = "/O1"
+symbol = "fn_0041e043"
+
+[[function]]
 name = "tl_0041e074"
 source = "src/tl_0041e074.cpp"
 address = "0x0041e074"
 size = 13
 flags = "/O1"
 symbol = "fn_0041e074"
+
+[[function]]
+name = "tl_0041e081"
+source = "src/tl_0041e081.cpp"
+address = "0x0041e081"
+size = 12
+flags = "/O1"
+symbol = "fn_0041e081"
 
 [[function]]
 name = "tl_0041e0b2"
@@ -365,12 +421,28 @@ flags = "/O1"
 symbol = "fn_0041e0b2"
 
 [[function]]
+name = "tl_0041e0bf"
+source = "src/tl_0041e0bf.cpp"
+address = "0x0041e0bf"
+size = 12
+flags = "/O1"
+symbol = "fn_0041e0bf"
+
+[[function]]
 name = "tl_0041e0f0"
 source = "src/tl_0041e0f0.cpp"
 address = "0x0041e0f0"
 size = 13
 flags = "/O1"
 symbol = "fn_0041e0f0"
+
+[[function]]
+name = "tl_0041e0fd"
+source = "src/tl_0041e0fd.cpp"
+address = "0x0041e0fd"
+size = 12
+flags = "/O1"
+symbol = "fn_0041e0fd"
 
 [[function]]
 name = "tl_0041e1dd"
@@ -458,12 +530,36 @@ flags = "/O1"
 symbol = "fn_004256dc"
 
 [[function]]
+name = "tl_004256dd"
+source = "src/tl_004256dd.cpp"
+address = "0x004256dd"
+size = 12
+flags = "/O1"
+symbol = "fn_004256dd"
+
+[[function]]
+name = "tl_004259cf"
+source = "src/tl_004259cf.cpp"
+address = "0x004259cf"
+size = 16
+flags = "/O1"
+symbol = "fn_004259cf"
+
+[[function]]
 name = "tl_004259e9"
 source = "src/tl_004259e9.cpp"
 address = "0x004259e9"
 size = 1
 flags = "/O1"
 symbol = "fn_004259e9"
+
+[[function]]
+name = "tl_004259ea"
+source = "src/tl_004259ea.cpp"
+address = "0x004259ea"
+size = 12
+flags = "/O1"
+symbol = "fn_004259ea"
 
 [[function]]
 name = "tl_00425bea"
@@ -474,12 +570,28 @@ flags = "/O1"
 symbol = "fn_00425bea"
 
 [[function]]
+name = "tl_00425beb"
+source = "src/tl_00425beb.cpp"
+address = "0x00425beb"
+size = 12
+flags = "/O1"
+symbol = "fn_00425beb"
+
+[[function]]
 name = "tl_00425d68"
 source = "src/tl_00425d68.cpp"
 address = "0x00425d68"
 size = 15
 flags = "/O1"
 symbol = "fn_00425d68"
+
+[[function]]
+name = "tl_00425d77"
+source = "src/tl_00425d77.cpp"
+address = "0x00425d77"
+size = 12
+flags = "/O1"
+symbol = "fn_00425d77"
 
 [[function]]
 name = "tl_00425de5"
@@ -490,12 +602,28 @@ flags = "/O1"
 symbol = "fn_00425de5"
 
 [[function]]
+name = "tl_00425df7"
+source = "src/tl_00425df7.cpp"
+address = "0x00425df7"
+size = 12
+flags = "/O1"
+symbol = "fn_00425df7"
+
+[[function]]
 name = "tl_00425e1d"
 source = "src/tl_00425e1d.cpp"
 address = "0x00425e1d"
 size = 18
 flags = "/O1"
 symbol = "fn_00425e1d"
+
+[[function]]
+name = "tl_00425e2f"
+source = "src/tl_00425e2f.cpp"
+address = "0x00425e2f"
+size = 12
+flags = "/O1"
+symbol = "fn_00425e2f"
 
 [[function]]
 name = "tl_00425f60"
@@ -506,12 +634,28 @@ flags = "/O1"
 symbol = "fn_00425f60"
 
 [[function]]
+name = "tl_00425f6f"
+source = "src/tl_00425f6f.cpp"
+address = "0x00425f6f"
+size = 12
+flags = "/O1"
+symbol = "fn_00425f6f"
+
+[[function]]
 name = "tl_00425fa0"
 source = "src/tl_00425fa0.cpp"
 address = "0x00425fa0"
 size = 15
 flags = "/O1"
 symbol = "fn_00425fa0"
+
+[[function]]
+name = "tl_00425faf"
+source = "src/tl_00425faf.cpp"
+address = "0x00425faf"
+size = 12
+flags = "/O1"
+symbol = "fn_00425faf"
 
 [[function]]
 name = "tl_00426017"
@@ -538,12 +682,36 @@ flags = "/O1"
 symbol = "fn_004266e3"
 
 [[function]]
+name = "tl_004266f5"
+source = "src/tl_004266f5.cpp"
+address = "0x004266f5"
+size = 12
+flags = "/O1"
+symbol = "fn_004266f5"
+
+[[function]]
 name = "tl_0042671b"
 source = "src/tl_0042671b.cpp"
 address = "0x0042671b"
 size = 18
 flags = "/O1"
 symbol = "fn_0042671b"
+
+[[function]]
+name = "tl_0042672d"
+source = "src/tl_0042672d.cpp"
+address = "0x0042672d"
+size = 12
+flags = "/O1"
+symbol = "fn_0042672d"
+
+[[function]]
+name = "tl_0042687b"
+source = "src/tl_0042687b.cpp"
+address = "0x0042687b"
+size = 12
+flags = "/O1"
+symbol = "fn_0042687b"
 
 [[function]]
 name = "tl_004269ff"
@@ -554,6 +722,14 @@ flags = "/O1"
 symbol = "fn_004269ff"
 
 [[function]]
+name = "tl_00426a00"
+source = "src/tl_00426a00.cpp"
+address = "0x00426a00"
+size = 12
+flags = "/O1"
+symbol = "fn_00426a00"
+
+[[function]]
 name = "tl_00426a20"
 source = "src/tl_00426a20.cpp"
 address = "0x00426a20"
@@ -562,9 +738,25 @@ flags = "/O1"
 symbol = "fn_00426a20"
 
 [[function]]
+name = "tl_00426a21"
+source = "src/tl_00426a21.cpp"
+address = "0x00426a21"
+size = 12
+flags = "/O1"
+symbol = "fn_00426a21"
+
+[[function]]
 name = "tl_00426b10"
 source = "src/tl_00426b10.cpp"
 address = "0x00426b10"
 size = 15
 flags = "/O1"
 symbol = "fn_00426b10"
+
+[[function]]
+name = "tl_00426b1f"
+source = "src/tl_00426b1f.cpp"
+address = "0x00426b1f"
+size = 12
+flags = "/O1"
+symbol = "fn_00426b1f"

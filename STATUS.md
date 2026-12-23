@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 71, 1,096 bytes of at most 134,749 (0.81 percent).
+Matched functions: 72, 1,144 bytes of at most 134,749 (0.85 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 71, 1,096 bytes (0.81 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 71, 1,096 bytes (0.95 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 72, 1,144 bytes (0.85 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 72, 1,144 bytes (1.00 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -29,6 +29,8 @@ Count a function only when the Reddington x86 gate printed `SAME` for it, every 
 against the original and no byte masked.
 
 - 1262 functions is Ghidra's count (`ghidra_functions.txt`).
+- 1 more constructor (48 bytes) clears fields through a zeroed register or carries an argument in `ecx` (Reddington
+  v0.37.0). `72 functions: 72 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 70 resolved references, 0 masked`.
 - 6 (211 bytes) are constructors of a derived class written by `reddington-x86gate seeds` (the `ctor` kind,
   Reddington v0.36.0): `this` kept in `esi`, the base constructor called, the fields set and `this` returned. `71
   functions: 71 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 68 resolved references, 0 masked`.

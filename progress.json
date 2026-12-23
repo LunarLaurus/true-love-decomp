@@ -1,6 +1,6 @@
 {
-"generated": "2026-12-23T10:49:13Z",
-"commit": "c8fc67e",
+"generated": "2026-12-23T10:55:37Z",
+"commit": "77e7206",
 "overall": {"matched":0,"matched_bytes":0,"open":0,"program_functions":1262,"program_bytes":134749,"matched_pct_bytes":0.0,"matched_pct_functions":0.0,"basis":"contributor-claimed"},
 "bands": [
 {"label":"1-16","total":169,"matched":0,"bytes_total":1806,"bytes_matched":0},
@@ -34,5 +34,5 @@
 "documents": [
 ["docs/TOOLCHAIN.md","Toolchain"]
 ],
-"programs": {"target":"T_LOVE95.EXE","tables_program":"T_LOVE95.EXE","rows":[{"file":"T_LOVE95.EXE","kind":"game","confirmed":false,"format":"pe","maker":"PARSLEY","product":"   ","description":"   ","version":"1, 0, 0, 1","linker":"6.00","date":"1999-02-16","compiler":"msvc-6.0-8168","code_bytes":158750,"notices":["MFC","Microsoft C run-time library"],"counted":true,"matched":0,"matched_bytes":0,"open":0,"own_bytes":114971,"library_bytes":24937,"thunk_bytes":42,"segments":null,"own_from":"tables","library":[]}],"game":{"programs":["T_LOVE95.EXE"],"matched":0,"matched_bytes":0,"own_bytes":114971,"at_most_bytes":114971,"complete":true,"missing":[],"matched_pct_bytes":0.0},"with_optional":{"programs":["T_LOVE95.EXE"],"matched":0,"matched_bytes":0,"own_bytes":114971,"at_most_bytes":114971,"complete":true,"missing":[],"matched_pct_bytes":0.0},"rebuildable":null}
+"programs": {"target":"T_LOVE95.EXE","tables_program":"T_LOVE95.EXE","rows":[{"file":"T_LOVE95.EXE","kind":"game","confirmed":false,"format":"pe","maker":"PARSLEY","product":"   ","description":"   ","version":"1, 0, 0, 1","linker":"6.00","date":"1999-02-16","compiler":"msvc-6.0-8168","code_bytes":158750,"notices":["MFC","Microsoft C run-time library"],"counted":true,"matched":0,"matched_bytes":0,"open":0,"own_bytes":114971,"library_bytes":24937,"thunk_bytes":42,"segments":null,"own_from":"tables","library":[],"gate":null}],"game":{"programs":["T_LOVE95.EXE"],"matched":0,"matched_bytes":0,"own_bytes":114971,"at_most_bytes":114971,"complete":true,"missing":[],"matched_pct_bytes":0.0},"with_optional":{"programs":["T_LOVE95.EXE"],"matched":0,"matched_bytes":0,"own_bytes":114971,"at_most_bytes":114971,"complete":true,"missing":[],"matched_pct_bytes":0.0},"rebuildable":null}
 }

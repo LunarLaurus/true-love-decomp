@@ -13,3 +13,4 @@ flags = '/O2'
 compiler = 'msvc-6.0-8168'
 exe = 'T_LOVE95.EXE'
 code_end = '0x428000'
+sha256 = ['d76603ac149d9d11f89eb1f30b696575353be44e247306971da771b3c77852ad']

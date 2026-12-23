@@ -29,13 +29,13 @@ Count a function only when the Reddington x86 gate printed `SAME` for it, every 
 against the original and no byte masked.
 
 - 1262 functions is Ghidra's count (`ghidra_functions.txt`).
-- 4 more wrappers call a function that pops its own arguments, declared `__stdcall` (Reddington PR #87). `65
+- 4 more wrappers call a function that pops its own arguments, declared `__stdcall` (Reddington v0.34.1). `65
   functions: 65 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 56 resolved references, 0 masked`.
-- 17 more wrappers are member calls with `this` in `ecx` (Reddington PR #86): a method of a global object, of a global
+- 17 more wrappers are member calls with `this` in `ecx` (Reddington v0.34.0): a method of a global object, of a global
   pointer or of a parameter, on a struct `S` whose method is named by its address. `61 functions: 61 SAME, 0 DIFFERENT,
   0 refused, 0 compile failed, 52 resolved references, 0 masked`.
 - 0x00401b20, 0x00415f26, 0x00415f2f, 0x00416fe5 and 0x0041de52 are wrappers written by `reddington-x86gate seeds` (the
-  `call` kind, Reddington PR #85): one call with pushed constants, globals or parameters. `44 functions: 44 SAME, 0
+  `call` kind, Reddington v0.33.0): one call with pushed constants, globals or parameters. `44 functions: 44 SAME, 0
   DIFFERENT, 0 refused, 0 compile failed, 18 resolved references, 0 masked`.
 - 0x004055c0 and 0x004244c4 are written by `reddington-x86gate seeds` from their instructions alone (a field getter and a
   setter; the members of `S` are named by their offsets): `39 functions: 39 SAME, 0 DIFFERENT, 0 refused, 0 compile

@@ -8,7 +8,7 @@ Matched functions: 0, 0 bytes of at most 134,749 (0.00 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 0, 0 bytes | not recorded | reproduced |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 0, 0 bytes | not recorded | contributor-claimed |
 | The program's own code | 1,091 | 114,971 | 0, 0 bytes | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -20,7 +20,10 @@ and 2 that a listed function calls directly. `tables/candidates.csv` holds 375 m
 gaps suggest; they are not counted until something stronger confirms them. The run-time library's 166
 functions come from `tables/rtl_symbols.csv`, which `tools/rtl_symbols.py` writes by comparing the objects of
 Visual C++ 6.0 build 8168's `LIBCMT.LIB` (the static multi-threaded C library; `LIBC.LIB` gives 109, `LIBCPMT.LIB` none)
-with the program, relocations left out (`map --rtl tables/rtl_symbols.csv`).
+with the program, relocations left out (`map --rtl tables/rtl_symbols.csv`). This is a floor: the tool names only a
+function that matches at one place and is at least 8 bytes long, so smaller library pieces still count as the
+program's. The program's own code (1,091) has two more functions than the main line (1,089): `0x00417dd8` and
+`0x00417e2e` are found by a direct call, not in Ghidra's list.
 
 Count a function only when the Reddington x86 gate printed `SAME` for it, every call and global resolved
 against the original and no byte masked.

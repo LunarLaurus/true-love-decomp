@@ -18,6 +18,7 @@ gate checks each such reference against the original.
 |---|---|
 | `src/tl_<address>.cpp` | one function each; its first line gives address, `MATCH`, switches and size |
 | `.reddington/functions.toml` | the list the gate judges |
+| `.reddington/open.toml` | the program functions not matched yet, largest gap first; written by `reddington-x86gate open --table tables/functions.csv --matched .reddington/functions.toml --src src --out .reddington/open.toml` (Reddington v0.53.0), so a Reddington worker can take them |
 | `ghidra_functions.txt` | every function start Ghidra finds in `T_LOVE95.EXE`; progress is counted against it |
 | `docs/TOOLCHAIN.md` | the compiler, and how it was identified |
 | `orig/` | put `T_LOVE95.EXE` here; it is never committed |

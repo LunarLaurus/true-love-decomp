@@ -9,21 +9,33 @@ Matched functions: 431, 17,209 bytes of at most 134,749 (12.77 percent)
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
 | All code below the run-time library (main line) | 1,089 | 134,749 | 431, 17,209 bytes (12.77 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 431, 17,209 bytes (14.97 percent) | not recorded | contributor-claimed |
+| The program's own code | 690 | 77,776 | 259, 11,183 bytes (14.38 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
-| Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
+| Microsoft's MFC library | 401 | 37,195 | 172, 6,026 bytes (16.20 percent) | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
 | Import thunks | 7 | 42 | 0, 0 bytes | not recorded | contributor-claimed |
 
 The parts come from `tables/functions.csv`, written by `reddington-x86gate map`: Ghidra's 1,262 functions
 and 2 that a listed function calls directly. `tables/candidates.csv` holds 375 more that only pointers or
 gaps suggest; they are not counted until something stronger confirms them. The run-time library's 166
-functions come from `tables/rtl_symbols.csv`, which `tools/rtl_symbols.py` writes by comparing the objects of
+functions come from `tables/rtl_symbols.csv`, which `reddington-x86gate libmatch` writes by comparing the objects of
 Visual C++ 6.0 build 8168's `LIBCMT.LIB` (the static multi-threaded C library; `LIBC.LIB` gives 109, `LIBCPMT.LIB` none)
-with the program, relocations left out (`map --rtl tables/rtl_symbols.csv`). This is a floor: the tool names only a
+with the program, relocations left out: `reddington-x86gate libmatch --target orig/T_LOVE95.EXE --table tables/functions.csv
+--write tables/rtl_symbols.csv LIBCMT.LIB` (`map --rtl tables/rtl_symbols.csv` reads it). This is a floor: the tool names only a
 function that matches at one place and is at least 8 bytes long, so smaller library pieces still count as the
 program's. The program's own code (1,091) has two more functions than the main line (1,089): `0x00417dd8` and
 `0x00417e2e` are found by a direct call, not in Ghidra's list.
+The MFC library's 401 functions (37,195 bytes) come from `tables/mfc_functions.csv`, made the same way from the static MFC
+library of Visual C++ 6.0 (`NAFXCW.LIB`, sha256 `f87458e19ee65901b99ab6d355d8e5798de949fb55787f0ee25db7bbd85f5216`):
+`reddington-x86gate libmatch --target orig/T_LOVE95.EXE --table tables/functions.csv --label MFC --callees
+--write tables/mfc_functions.csv NAFXCW.LIB`. `--callees` also names a function below the 8-byte floor when a library function
+the tool kept calls it by name, the call lands on a start of the table and the bytes there equal the library function (23 of
+the 401). `tools/progress.py` moves a function the table lists from the program's own code to
+MFC and counts a `MATCH` header on it with MFC: 172 of the 427 matched functions (6,026 bytes) are MFC, so the program's own
+matched figure is 255 functions, 10,648 bytes. The main line above still holds MFC, by design. A further 78 functions of
+`tables/candidates.csv` match `NAFXCW.LIB` too; they stay uncounted until the map confirms them. The tool leaves out a function
+when a call in it names a library function that the table puts at another address (`0x00406d60`, which has the shape of
+`COleControlModule::ExitInstance` but calls the program's own functions).
 
 Count a function only when the Reddington x86 gate printed `SAME` for it, every call and global resolved
 against the original and no byte masked.
@@ -48,9 +60,9 @@ against the original and no byte masked.
   to 0x0041c3ef of `tables/rtl_symbols.csv`, between named library functions; the last two call 0x00417e5c, which the table
   names `__lock`. `tools/progress.py` takes a `MATCH` header on a function of the table's library kind as a problem, so
   holding them back is the repo's own way; `tables/functions.csv` still lists them as the program's own.
-  Many of the others from about 0x0041c45c up to 0x00426000 and a few below 0x00415476 (the `GetWindowLongA`,
-  `ShowWindow` and `EnableWindow` getters, the per-thread state at 0x00425c01, the device-context wrappers at
-  0x00421fef) look like statically linked MFC by their shape. The boundary is by eye and not verified.
+  The statically linked MFC functions are named by their bytes in `tables/mfc_functions.csv` (the `GetWindowLongA`,
+  `ShowWindow` and `EnableWindow` getters, the per-thread state at 0x00425c01 and others); small ones that match at
+  several places are not in it yet and still count as the program's.
 - 12 more (511 bytes), all below 0x00418000, are members of the object with the `-1` at `+0x1044` and the script pointer at
   `+0x1054`, and of the application object: 0x00402810, 0x0040a020, 0x0040a130, 0x0040a6a0, 0x0040ac90, 0x0040ae40,
   0x0040d060, 0x0040d1f0, 0x0040d240, 0x0040e010, 0x00410580 and 0x00413430. The fields in front of the known ones are

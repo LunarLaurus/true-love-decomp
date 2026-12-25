@@ -1,6 +1,4 @@
-// 0x00407510 OPEN flags=/O2 size=81
-// OPEN: gate says "DIFFERENT byte 8 (address 0x00407518) differs" with regs_eval=6; the size is right. Tried "p2 * 17",
-// "p2 * 16 + p2" and a local for the product, all at /O2 with the stores in the target's order.
+// 0x00407510 MATCH flags=/O2 size=81
 extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
 
 struct S
@@ -19,11 +17,10 @@ struct S
 
 void S::fn_00407510(int p0, int p1, int p2)
 {
-    int t = p2 * 17;
     f84 = p0;
     f88 = 0;
+    f90 = p2 * 17;
     f8c = p1;
-    f90 = t;
     f94 = timeGetTime() + f90;
     fn_004074a0();
 }

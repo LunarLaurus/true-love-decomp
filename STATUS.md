@@ -9,9 +9,9 @@ Matched functions: 368, 12,323 bytes of at most 134,749 (9.15 percent)
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
 | All code below the run-time library (main line) | 1,089 | 134,749 | 368, 12,323 bytes (9.15 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 368, 12,323 bytes (10.72 percent) | not recorded | contributor-claimed |
+| The program's own code | 713 | 78,605 | 232, 7,811 bytes (9.94 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
-| Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
+| Microsoft's MFC library | 378 | 36,366 | 136, 4,512 bytes (12.41 percent) | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
 | Import thunks | 7 | 42 | 0, 0 bytes | not recorded | contributor-claimed |
 
@@ -22,8 +22,18 @@ functions come from `tables/rtl_symbols.csv`, which `tools/rtl_symbols.py` write
 Visual C++ 6.0 build 8168's `LIBCMT.LIB` (the static multi-threaded C library; `LIBC.LIB` gives 109, `LIBCPMT.LIB` none)
 with the program, relocations left out (`map --rtl tables/rtl_symbols.csv`). This is a floor: the tool names only a
 function that matches at one place and is at least 8 bytes long, so smaller library pieces still count as the
-program's. The program's own code (1,091) has two more functions than the main line (1,089): `0x00417dd8` and
-`0x00417e2e` are found by a direct call, not in Ghidra's list.
+program's. The MFC library's 378 functions come from `tables/mfc_functions.csv`, which the same tool writes from the
+objects of Visual C++ 6.0 build 8168's `NAFXCW.LIB` (static MFC, ANSI, release; sha256
+`f87458e19ee65901b99ab6d355d8e5798de949fb55787f0ee25db7bbd85f5216`, from `VC98\MFC\LIB` of the Visual C++ 6.0 disc):
+`python3 -I tools/rtl_symbols.py NAFXCW.LIB orig/T_LOVE95.EXE tables/functions.csv --label MFC --write
+tables/mfc_functions.csv`. The tool leaves out a function when a call in it names a library function that the table puts
+at another address; that removed 0x00406d60, which has the shape of `COleControlModule::ExitInstance` but calls the
+program's own functions. `progress.py` moves a function the table lists from the program's own code to MFC, and counts
+a `MATCH` header on it with MFC; 136 of the 368 matched functions (4,512 bytes) are MFC, so the program's own matched
+figure is 232 functions, 7,811 bytes. The main line above still holds MFC, by design. A further 78 functions that
+`tables/candidates.csv` lists match `NAFXCW.LIB` too; they stay uncounted until the map confirms them. The program's own code and MFC
+together (713 + 378 = 1,091) have two more functions than the main line (1,089): `0x00417dd8` and `0x00417e2e` are found
+by a direct call, not in Ghidra's list.
 
 Count a function only when the Reddington x86 gate printed `SAME` for it, every call and global resolved
 against the original and no byte masked.
@@ -48,9 +58,9 @@ against the original and no byte masked.
   to 0x0041c3ef of `tables/rtl_symbols.csv`, between named library functions; the last two call 0x00417e5c, which the table
   names `__lock`. `tools/progress.py` takes a `MATCH` header on a function of the table's library kind as a problem, so
   holding them back is the repo's own way; `tables/functions.csv` still lists them as the program's own.
-  Many of the others from about 0x0041c45c up to 0x00426000 and a few below 0x00415476 (the `GetWindowLongA`,
-  `ShowWindow` and `EnableWindow` getters, the per-thread state at 0x00425c01, the device-context wrappers at
-  0x00421fef) look like statically linked MFC by their shape. The boundary is by eye and not verified.
+  The statically linked MFC functions are now named by their bytes in `tables/mfc_functions.csv` (the `GetWindowLongA`,
+  `ShowWindow` and `EnableWindow` getters, the per-thread state at 0x00425c01 and others); small ones that match at
+  several places are not in it yet and still count as the program's.
 - 12 more (511 bytes), all below 0x00418000, are members of the object with the `-1` at `+0x1044` and the script pointer at
   `+0x1054`, and of the application object: 0x00402810, 0x0040a020, 0x0040a130, 0x0040a6a0, 0x0040ac90, 0x0040ae40,
   0x0040d060, 0x0040d1f0, 0x0040d240, 0x0040e010, 0x00410580 and 0x00413430. The fields in front of the known ones are

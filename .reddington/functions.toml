@@ -1080,3 +1080,11 @@ address = "0x004147d0"
 size = 13
 flags = "/O1"
 symbol = "fn_004147d0"
+
+[[function]]
+name = "tl_0042258f"
+source = "src/tl_0042258f.cpp"
+address = "0x0042258f"
+size = 14
+flags = "/O1"
+symbol = "fn_0042258f"

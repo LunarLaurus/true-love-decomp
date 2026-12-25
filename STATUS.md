@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 146, 3,176 bytes of at most 134,749 (2.36 percent)
+Matched functions: 308, 9,337 bytes of at most 134,749 (6.93 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 146, 3,176 bytes (2.36 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 146, 3,176 bytes (2.76 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 308, 9,337 bytes (6.93 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 308, 9,337 bytes (8.12 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -29,6 +29,28 @@ Count a function only when the Reddington x86 gate printed `SAME` for it, every 
 against the original and no byte masked.
 
 - 1262 functions is Ghidra's count (`ghidra_functions.txt`).
+- 156 more (5,900 bytes) are small functions written by hand: accessors, wrappers of vtable calls, of Windows API calls and
+  of other functions, switches, loops and getters. 77 of them (3,041 bytes) are below 0x00415476 and 79 (2,859 bytes)
+  above 0x0041c3ef; 98 are `/O1` and 58 `/O2`. The switches are in each header.
+  Only 0x004147d0 and 0x004151c0 were tried under both and gave `SAME` under both: there `/O1` is a guess from the
+  neighbours. The other functions were tried under the switch in their header, and under the other one when the first
+  did not match. Names of types (`S`, `T`, `V`, `O`, `Chunk`) and of virtual functions (`v34` for the slot at offset
+  0x34) are guesses.
+  Whole list, compiled through the remote gate: `287 functions: 287 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 423
+  resolved references, 0 masked`.
+  Parked as `OPEN`, with the first difference in the header: 0x004054d0.
+  Guesses that only steer the bytes: 0x004209b5 declares `fc` volatile (needed for the store order; other statement
+  orders and locals still differ at byte 8).
+  Stand-ins for an unknown layout, each with a `// STAND-IN:` line in the source: 0x00425c27, 0x00423444 and 0x00423468
+  reach `+0x1070` of what 0x00425c01 returns by a byte-offset cast.
+  Held back as run-time library code, though the gate printed `SAME` (header state `OPEN`, so they are in neither
+  figure): 0x0041ade0, 0x0041adfc, 0x0041b267 and 0x0041b2b9 (126 bytes). They lie inside the library's range 0x00415476
+  to 0x0041c3ef of `tables/rtl_symbols.csv`, between named library functions; the last two call 0x00417e5c, which the table
+  names `__lock`. `tools/progress.py` takes a `MATCH` header on a function of the table's library kind as a problem, so
+  holding them back is the repo's own way; `tables/functions.csv` still lists them as the program's own.
+  Many of the others from about 0x0041c45c up to 0x00426000 and a few below 0x00415476 (the `GetWindowLongA`,
+  `ShowWindow` and `EnableWindow` getters, the per-thread state at 0x00425c01, the device-context wrappers at
+  0x00421fef) look like statically linked MFC by their shape. The boundary is by eye and not verified.
 - 38 (1,076 bytes) are scalar deleting destructors written by `reddington-x86gate seeds` (the `dtor` kind,
   Reddington v0.42.0): 28 under `/O2`, 10 under `/O1`. `134 functions: 134 SAME, 0 DIFFERENT, 0 refused, 0 compile
   failed, 195 resolved references, 0 masked`.
@@ -67,3 +89,6 @@ against the original and no byte masked.
 1. Name the rest of the run-time library by whole objects: a library object found at one address places all its
    functions, so the small and ambiguous ones are named too.
 2. Match the program's functions, smallest first.
+3. Recover the layout of the object whose field at `+0x1044` is set to -1: 109 open functions (30,124 bytes) store -1
+   there, and the same object holds the script pointer at `+0x1054`. None of them can be written without the fields in
+   front of those two.

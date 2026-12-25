@@ -1,28 +1,26 @@
 // 0x00420dc3 MATCH flags=/O1 size=32
-extern "C" __declspec(dllimport) int __stdcall CloseHandle(void* handle);
+extern "C" __declspec(dllimport) int __stdcall CloseHandle(void*);
 
-struct Sub
+struct M
 {
-    int f00;
-    int f04;
     void fn_0041d961();
 };
 
 struct S
 {
-    int f00;
-    void* handle;
-    int f08;
-    Sub sub;
+    int f0;
+    void* f4;
+    int f8;
+    M fc;
     void fn_00420dc3();
 };
 
 void S::fn_00420dc3()
 {
-    if (handle != (void*)-1)
+    if (f4 != (void*)-1)
     {
-        CloseHandle(handle);
-        handle = (void*)-1;
+        CloseHandle(f4);
+        f4 = (void*)-1;
     }
-    sub.fn_0041d961();
+    fc.fn_0041d961();
 }

@@ -1,7 +1,7 @@
 // 0x00423275 MATCH flags=/O1 size=23
-extern int __stdcall fn_0042313c(int a, int b, int* c, int d);
+extern void __stdcall fn_0042313c(int, int, int*, int);
 
-int __stdcall fn_00423275(int a, int b, int c)
+void __stdcall fn_00423275(int p0, int p1, int p2)
 {
-    return fn_0042313c(a, b, &c, 1);
+    fn_0042313c(p0, p1, &p2, 1);
 }

@@ -1,7 +1,7 @@
 // 0x004242ee MATCH flags=/O1 size=37
 struct S;
 
-struct Target
+struct P
 {
     virtual void v00();
     virtual void v04();
@@ -38,22 +38,16 @@ struct Target
     virtual void v80();
     virtual void v84();
     virtual int v88();
-    int f04;
-    int f08;
-    int f0c;
-    int f10;
-    int f14;
-    int f18;
+    int f4, f8, fc, f10, f14, f18;
     S* f1c;
 };
 
-struct ThreadState
+struct T
 {
-    int f00;
-    Target* f04;
+    int f0;
+    P* f4;
 };
-
-extern ThreadState* fn_00425c01();
+extern T* fn_00425c01();
 
 struct S
 {
@@ -62,8 +56,8 @@ struct S
 
 int S::fn_004242ee()
 {
-    Target* t = fn_00425c01()->f04;
-    if (t && t->f1c == this)
-        return t->v88();
+    P* p = fn_00425c01()->f4;
+    if (p && p->f1c == this)
+        return p->v88();
     return 1;
 }

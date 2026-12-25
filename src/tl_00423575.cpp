@@ -1,5 +1,5 @@
 // 0x00423575 MATCH flags=/O1 size=33
-struct Obj
+struct V
 {
     virtual void v00();
     virtual void v04();
@@ -34,9 +34,9 @@ struct Obj
 
 struct S
 {
-    // STAND-IN: S, f68 at +0x68, members before it unknown
-    int f00[26];
-    Obj* f68;
+    int f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24, f28, f2c, f30, f34, f38, f3c;
+    int f40, f44, f48, f4c, f50, f54, f58, f5c, f60, f64;
+    V* f68;
     int fn_0041e492();
     int fn_00423575();
 };

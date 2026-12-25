@@ -10,11 +10,13 @@ struct Unknown
 
 struct S
 {
-    // STAND-IN: S, f08 at +0x8, members before it unknown
-    int f00[2];
+    int f00;
+    int f04;
     Unknown* f08;
-    // STAND-IN: S, f1c at +0x1c, members before it unknown
-    int f0c[4];
+    int f0c;
+    int f10;
+    int f14;
+    int f18;
     Unknown* f1c;
     long f20;
     void fn_00425c3e();

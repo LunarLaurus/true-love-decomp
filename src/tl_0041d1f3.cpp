@@ -42,8 +42,17 @@ struct S
     virtual void v50();
     virtual void v54();
     virtual int v58(Msg* msg);
-    // STAND-IN: S, msg at +0x30, members before it unknown
-    int f04[11];
+    int f04;
+    int f08;
+    int f0c;
+    int f10;
+    int f14;
+    int f18;
+    int f1c;
+    int f20;
+    int f24;
+    int f28;
+    int f2c;
     Msg msg;
     int fn_0041d1f3();
 };

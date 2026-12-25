@@ -6,9 +6,8 @@ struct Assoc
 
 struct S
 {
-    int f00;
-    int f04;
-    int f08;
+    // STAND-IN: S, count at +0xc, members before it unknown
+    int f00[3];
     int count;
     Assoc* freeList;
     void fn_0041c86e();

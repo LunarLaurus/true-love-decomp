@@ -153,6 +153,14 @@ flags = "/O2"
 symbol = "fn_00405330"
 
 [[function]]
+name = "tl_00405350"
+source = "src/tl_00405350.cpp"
+address = "0x00405350"
+size = 42
+flags = "/O2"
+symbol = "fn_00405350"
+
+[[function]]
 name = "tl_00405380"
 source = "src/tl_00405380.cpp"
 address = "0x00405380"
@@ -239,6 +247,14 @@ address = "0x004069e0"
 size = 39
 flags = "/O2"
 symbol = "fn_004069e0"
+
+[[function]]
+name = "tl_00406b70"
+source = "src/tl_00406b70.cpp"
+address = "0x00406b70"
+size = 42
+flags = "/O2"
+symbol = "fn_00406b70"
 
 [[function]]
 name = "tl_00406d60"
@@ -799,6 +815,14 @@ flags = "/O1"
 symbol = "fn_0041c4af"
 
 [[function]]
+name = "tl_0041c4e8"
+source = "src/tl_0041c4e8.cpp"
+address = "0x0041c4e8"
+size = 41
+flags = "/O1"
+symbol = "fn_0041c4e8"
+
+[[function]]
 name = "tl_0041c66a"
 source = "src/tl_0041c66a.cpp"
 address = "0x0041c66a"
@@ -1011,6 +1035,14 @@ address = "0x0041de17"
 size = 18
 flags = "/O1"
 symbol = "fn_0041de17"
+
+[[function]]
+name = "tl_0041de29"
+source = "src/tl_0041de29.cpp"
+address = "0x0041de29"
+size = 41
+flags = "/O1"
+symbol = "fn_0041de29"
 
 [[function]]
 name = "tl_0041de52"

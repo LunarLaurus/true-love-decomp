@@ -76,6 +76,7 @@ struct W
     virtual void va8();
     virtual void vac();
     virtual int vb0();
+    // STAND-IN: W, f68 at +0x68, members before it unknown
     int f04[25];
     Target* f68;
 };

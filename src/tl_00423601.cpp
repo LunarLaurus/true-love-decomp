@@ -5,6 +5,7 @@ extern void* g_00432a94;
 
 struct Wnd
 {
+    // STAND-IN: Wnd, f50 at +0x50, members before it unknown
     int f00[20];
     int f50;
 };

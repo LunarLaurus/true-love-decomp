@@ -4,14 +4,14 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 416, 15,598 bytes of at most 134,749 (11.58 percent)
+Matched functions: 422, 16,109 bytes of at most 134,749 (11.95 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 416, 15,598 bytes (11.58 percent) | not recorded | contributor-claimed |
-| The program's own code | 713 | 78,605 | 262, 10,181 bytes (12.95 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 422, 16,109 bytes (11.95 percent) | not recorded | contributor-claimed |
+| The program's own code | 690 | 77,776 | 250, 10,083 bytes (12.96 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
-| Microsoft's MFC library | 378 | 36,366 | 154, 5,417 bytes (14.90 percent) | not recorded | contributor-claimed |
+| Microsoft's MFC library | 401 | 37,195 | 172, 6,026 bytes (16.20 percent) | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
 | Import thunks | 7 | 42 | 0, 0 bytes | not recorded | contributor-claimed |
 
@@ -25,12 +25,14 @@ with the program, relocations left out: `reddington-x86gate libmatch --target or
 function that matches at one place and is at least 8 bytes long, so smaller library pieces still count as the
 program's. The program's own code (1,091) has two more functions than the main line (1,089): `0x00417dd8` and
 `0x00417e2e` are found by a direct call, not in Ghidra's list.
-The MFC library's 378 functions (36,366 bytes) come from `tables/mfc_functions.csv`, made the same way from the static MFC
+The MFC library's 401 functions (37,195 bytes) come from `tables/mfc_functions.csv`, made the same way from the static MFC
 library of Visual C++ 6.0 (`NAFXCW.LIB`, sha256 `f87458e19ee65901b99ab6d355d8e5798de949fb55787f0ee25db7bbd85f5216`):
-`reddington-x86gate libmatch --target orig/T_LOVE95.EXE --table tables/functions.csv --label MFC --write
-tables/mfc_functions.csv NAFXCW.LIB`. `tools/progress.py` moves a function the table lists from the program's own code to
-MFC and counts a `MATCH` header on it with MFC: 154 of the 416 matched functions (5,417 bytes) are MFC, so the program's own
-matched figure is 262 functions, 10,181 bytes. The main line above still holds MFC, by design. A further 78 functions of
+`reddington-x86gate libmatch --target orig/T_LOVE95.EXE --table tables/functions.csv --label MFC --callees
+--write tables/mfc_functions.csv NAFXCW.LIB`. `--callees` also names a function below the 8-byte floor when a library function
+the tool kept calls it by name, the call lands on a start of the table and the bytes there equal the library function (23 of
+the 401). `tools/progress.py` moves a function the table lists from the program's own code to
+MFC and counts a `MATCH` header on it with MFC: 172 of the 422 matched functions (6,026 bytes) are MFC, so the program's own
+matched figure is 250 functions, 10,083 bytes. The main line above still holds MFC, by design. A further 78 functions of
 `tables/candidates.csv` match `NAFXCW.LIB` too; they stay uncounted until the map confirms them. The tool leaves out a function
 when a call in it names a library function that the table puts at another address (`0x00406d60`, which has the shape of
 `COleControlModule::ExitInstance` but calls the program's own functions).

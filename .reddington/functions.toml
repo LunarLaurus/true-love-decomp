@@ -50,6 +50,14 @@ flags = "/O2"
 symbol = "fn_004022d0"
 
 [[function]]
+name = "tl_004023f0"
+source = "src/tl_004023f0.cpp"
+address = "0x004023f0"
+size = 68
+flags = "/O2"
+symbol = "fn_004023f0"
+
+[[function]]
 name = "tl_00402750"
 source = "src/tl_00402750.cpp"
 address = "0x00402750"
@@ -503,6 +511,14 @@ address = "0x0040d620"
 size = 6
 flags = "/O2"
 symbol = "fn_0040d620"
+
+[[function]]
+name = "tl_0040ea90"
+source = "src/tl_0040ea90.cpp"
+address = "0x0040ea90"
+size = 71
+flags = "/O2"
+symbol = "fn_0040ea90"
 
 [[function]]
 name = "tl_0040eae0"

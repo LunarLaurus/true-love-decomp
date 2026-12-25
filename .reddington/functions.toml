@@ -1072,3 +1072,11 @@ address = "0x00405380"
 size = 10
 flags = "/O2"
 symbol = "fn_00405380"
+
+[[function]]
+name = "tl_004147d0"
+source = "src/tl_004147d0.cpp"
+address = "0x004147d0"
+size = 13
+flags = "/O1"
+symbol = "fn_004147d0"

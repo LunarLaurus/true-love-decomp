@@ -38,8 +38,12 @@ struct Target
     virtual void v80();
     virtual void v84();
     virtual int v88();
-    // STAND-IN: Target, f1c at +0x1c, members before it unknown
-    int f04[6];
+    int f04;
+    int f08;
+    int f0c;
+    int f10;
+    int f14;
+    int f18;
     S* f1c;
 };
 

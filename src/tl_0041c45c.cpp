@@ -1,8 +1,11 @@
 // 0x0041c45c MATCH flags=/O1 size=30
 struct ThreadState
 {
-    // STAND-IN: ThreadState, flag at +0x14, members before it unknown
-    int f00[5];
+    int f00;
+    int f04;
+    int f08;
+    int f0c;
+    int f10;
     char flag;
 };
 

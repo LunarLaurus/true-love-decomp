@@ -3,8 +3,8 @@ extern "C" __declspec(dllimport) int __stdcall CloseHandle(void* handle);
 
 struct Sub
 {
-    // STAND-IN: Sub, the data used by fn_0041d961 at +0x0, members unknown
-    char f00[8];
+    int f00;
+    int f04;
     void fn_0041d961();
 };
 

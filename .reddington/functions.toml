@@ -1128,3 +1128,19 @@ address = "0x004253aa"
 size = 15
 flags = "/O1"
 symbol = "fn_004253aa"
+
+[[function]]
+name = "tl_00406d60"
+source = "src/tl_00406d60.cpp"
+address = "0x00406d60"
+size = 17
+flags = "/O1"
+symbol = "fn_00406d60"
+
+[[function]]
+name = "tl_0042535f"
+source = "src/tl_0042535f.cpp"
+address = "0x0042535f"
+size = 17
+flags = "/O1"
+symbol = "fn_0042535f"

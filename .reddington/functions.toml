@@ -1296,3 +1296,43 @@ address = "0x00414d20"
 size = 20
 flags = "/O1"
 symbol = "fn_00414d20"
+
+[[function]]
+name = "tl_00421687"
+source = "src/tl_00421687.cpp"
+address = "0x00421687"
+size = 22
+flags = "/O1"
+symbol = "fn_00421687"
+
+[[function]]
+name = "tl_004223b2"
+source = "src/tl_004223b2.cpp"
+address = "0x004223b2"
+size = 22
+flags = "/O1"
+symbol = "fn_004223b2"
+
+[[function]]
+name = "tl_004152f2"
+source = "src/tl_004152f2.cpp"
+address = "0x004152f2"
+size = 20
+flags = "/O1"
+symbol = "fn_004152f2"
+
+[[function]]
+name = "tl_00414f60"
+source = "src/tl_00414f60.cpp"
+address = "0x00414f60"
+size = 23
+flags = "/O1"
+symbol = "fn_00414f60"
+
+[[function]]
+name = "tl_00424a14"
+source = "src/tl_00424a14.cpp"
+address = "0x00424a14"
+size = 23
+flags = "/O1"
+symbol = "fn_00424a14"

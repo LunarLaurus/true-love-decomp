@@ -2730,6 +2730,13 @@ flags = "/O1"
 symbol = "fn_00426070"
 
 [[function]]
+name = "tl_004260a2"
+source = "src/tl_004260a2.cpp"
+address = "0x004260a2"
+size = 66
+flags = "/O1"
+
+[[function]]
 name = "tl_00426394"
 source = "src/tl_00426394.cpp"
 address = "0x00426394"

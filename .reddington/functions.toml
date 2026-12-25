@@ -2019,6 +2019,14 @@ flags = "/O1"
 symbol = "fn_00424a14"
 
 [[function]]
+name = "tl_00425208"
+source = "src/tl_00425208.cpp"
+address = "0x00425208"
+size = 31
+flags = "/O1"
+symbol = "fn_00425208"
+
+[[function]]
 name = "tl_0042535f"
 source = "src/tl_0042535f.cpp"
 address = "0x0042535f"

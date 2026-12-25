@@ -1333,6 +1333,14 @@ flags = "/O1"
 symbol = "fn_0041ded9"
 
 [[function]]
+name = "tl_0041df00"
+source = "src/tl_0041df00.cpp"
+address = "0x0041df00"
+size = 79
+flags = "/O1"
+symbol = "fn_0041df00"
+
+[[function]]
 name = "tl_0041df4f"
 source = "src/tl_0041df4f.cpp"
 address = "0x0041df4f"

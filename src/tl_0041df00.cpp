@@ -1,6 +1,4 @@
-// 0x0041df00 OPEN flags=/O1 size=79
-// OPEN: gate says "DIFFERENT size differs: the object's function is 83 bytes, declared 79" at /O1 (also with /Oy-) and
-// 112 bytes at /O2, for the form below (the SetWindowPos call or the virtual call at +0x9c).
+// 0x0041df00 MATCH flags=/O1 size=79
 extern "C" __declspec(dllimport) int __stdcall SetWindowPos(void*, void*, int, int, int, int, unsigned int);
 
 struct S;
@@ -33,7 +31,9 @@ int S::fn_0041df00(S* p0, int p1, int p2, int p3, int p4, unsigned int p5)
 {
     if (!f38)
     {
-        void* h = p0 ? p0->f1c : 0;
+        void* h = p0;
+        if (h)
+            h = p0->f1c;
         return SetWindowPos(f1c, h, p1, p2, p3, p4, p5);
     }
     return f38->v9c(p0, p1, p2, p3, p4, p5);

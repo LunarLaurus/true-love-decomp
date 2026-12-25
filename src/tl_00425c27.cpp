@@ -1,4 +1,6 @@
-// 0x00425c27 MATCH flags=/O1 size=23
+// 0x00425c27 OPEN flags=/O1 size=23
+// Held back: the gate printed SAME, but the source reaches +0x1070 by offset arithmetic. Needs the layout of the object
+// fn_00425c01 returns up to 0x1070.
 struct O;
 
 struct M

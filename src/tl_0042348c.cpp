@@ -1,6 +1,4 @@
-// 0x0042348c OPEN flags=/O1 size=38
-// OPEN: gate says "DIFFERENT size differs: the object's function is 37 bytes, declared 38" at /O1 (48 bytes at /O2). Tried
-// "f48 = ...; return f48 != 0;" and "return (f48 = ...) != 0;", both 37 bytes.
+// 0x0042348c MATCH flags=/O1 size=38
 extern "C" __declspec(dllimport) void* __stdcall LoadAcceleratorsA(void*, const char*);
 
 struct T
@@ -20,5 +18,7 @@ struct S
 
 int S::fn_0042348c(const char* p0)
 {
-    return (f48 = LoadAcceleratorsA(fn_00425c01()->fc, p0)) != 0;
+    void* h = fn_00425c01()->fc;
+    f48 = LoadAcceleratorsA(h, p0);
+    return f48 != 0;
 }

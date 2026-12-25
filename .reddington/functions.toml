@@ -565,6 +565,14 @@ flags = "/O1"
 symbol = "fn_0041de52"
 
 [[function]]
+name = "tl_0041dfd9"
+source = "src/tl_0041dfd9.cpp"
+address = "0x0041dfd9"
+size = 61
+flags = "/O1"
+symbol = "fn_0041dfd9"
+
+[[function]]
 name = "tl_0041e036"
 source = "src/tl_0041e036.cpp"
 address = "0x0041e036"

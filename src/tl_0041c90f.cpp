@@ -6,7 +6,9 @@ struct Assoc
 
 struct S
 {
-    int f00[3];
+    int f00;
+    int f04;
+    int f08;
     int count;
     Assoc* freeList;
     void fn_0041c86e();

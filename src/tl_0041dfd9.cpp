@@ -45,7 +45,19 @@ struct Target
 
 struct Entry
 {
-    int f00[13];
+    int f00;
+    int f04;
+    int f08;
+    int f0c;
+    int f10;
+    int f14;
+    int f18;
+    int f1c;
+    int f20;
+    int f24;
+    int f28;
+    int f2c;
+    int f30;
     Target* f34;
 };
 
@@ -62,9 +74,20 @@ struct Holder
 
 struct S
 {
-    int f00[7];
+    int f00;
+    int f04;
+    int f08;
+    int f0c;
+    int f10;
+    int f14;
+    int f18;
     void* hwnd;
-    int f20[6];
+    int f20;
+    int f24;
+    int f28;
+    int f2c;
+    int f30;
+    int f34;
     int f38;
     void fn_0041dfd9(Holder* holder);
 };

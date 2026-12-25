@@ -10,9 +10,13 @@ struct Unknown
 
 struct S
 {
-    int f00[2];
+    int f00;
+    int f04;
     Unknown* f08;
-    int f0c[4];
+    int f0c;
+    int f10;
+    int f14;
+    int f18;
     Unknown* f1c;
     long f20;
     void fn_00425c3e();

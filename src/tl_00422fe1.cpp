@@ -26,7 +26,9 @@ struct S
     virtual void v58();
     virtual void v5c();
     virtual void v60(int p);
-    int f04[3];
+    int f04;
+    int f08;
+    int f0c;
     int f10;
     int f14;
     int f18;

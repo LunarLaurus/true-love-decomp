@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 236, 5,410 bytes of at most 134,749 (4.01 percent).
+Matched functions: 246, 5,802 bytes of at most 134,749 (4.31 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 236, 5,410 bytes (4.01 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 236, 5,410 bytes (4.71 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 246, 5,802 bytes (4.31 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 246, 5,802 bytes (5.05 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -29,17 +29,22 @@ Count a function only when the Reddington x86 gate printed `SAME` for it, every 
 against the original and no byte masked.
 
 - 1262 functions is Ghidra's count (`ghidra_functions.txt`).
-- 102 more (2,898 bytes) are small functions written by hand: accessors, wrappers of vtable calls, of Windows API calls and
+- 112 more (3,290 bytes) are small functions written by hand: accessors, wrappers of vtable calls, of Windows API calls and
   of other functions, switches and getters. The switches (`/O1` or `/O2`) are in each header. Only 0x004147d0 and
   0x004151c0 were tried under both and gave `SAME` under both: there `/O1` is a guess from the neighbours. The other
   functions were tried under the switch in their header, and under the other one when the first did not match.
   Names of types (`S`, `T`, `V`, `O`, `Chunk`) and of virtual functions (`v34` for the slot at offset 0x34) are guesses.
-  Several of them (the `GetWindowLongA` getters, the lock functions) look like statically linked MFC or library code
-  that `tables/functions.csv` lists as the program's own; they are counted as the table has them.
-  Whole list of the 195 matched at the time, compiled through the LAN stand-in: `195 functions: 195 SAME, 0 DIFFERENT, 0
-  refused, 0 compile failed, 271 resolved references, 0 masked`. Later ones: the gate line of each is in its commit.
-  Parked as `OPEN`: 0x004209b5, 0x0041e552, 0x0042163f and 0x0042348c (first difference in each header). In 0x00423444
-  and 0x00423468 the object at `+8` is reached by pointer arithmetic: a member of that type gave 2 bytes more.
+  Whole list, compiled through the LAN stand-in: `246 functions: 246 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 364
+  resolved references, 0 masked`.
+  Parked as `OPEN`: 0x004209b5 (first difference in its header).
+  Not settled: 0x00425c27 reaches an object at `+0x1070` of what 0x00425c01 returns by a cast and an offset, because the
+  layout of that object is not known; 0x00423444 and 0x00423468 use that function. A reader should rule on it.
+  Probably run-time library, by position (0x0041ade0, 0x0041adfc, 0x0041b267 and 0x0041b2b9 lie inside the library's
+  range 0x00415476 to 0x0041c3ef in `tables/rtl_symbols.csv`, between named library functions, and the last two call
+  0x00417e5c, which the table names `__lock`, and 0x00417ebd): 4 functions, 126 bytes, SAME but counted above because
+  `tables/functions.csv` lists them as the program's own. The names `_lock_file` and `_ValidateRead` are guesses.
+  Many of the others between 0x0041d000 and 0x00426000 (the `GetWindowLongA`, `ShowWindow` and `EnableWindow`
+  getters, the per-thread state at 0x00425c01) look like statically linked MFC by their shape: not verified.
 - 38 (1,076 bytes) are scalar deleting destructors written by `reddington-x86gate seeds` (the `dtor` kind,
   Reddington v0.42.0): 28 under `/O2`, 10 under `/O1`. `134 functions: 134 SAME, 0 DIFFERENT, 0 refused, 0 compile
   failed, 195 resolved references, 0 masked`.

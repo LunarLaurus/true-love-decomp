@@ -771,6 +771,14 @@ flags = "/O1"
 symbol = "fn_00422dde"
 
 [[function]]
+name = "tl_00422fe1"
+source = "src/tl_00422fe1.cpp"
+address = "0x00422fe1"
+size = 42
+flags = "/O1"
+symbol = "fn_00422fe1"
+
+[[function]]
 name = "tl_004233c1"
 source = "src/tl_004233c1.cpp"
 address = "0x004233c1"

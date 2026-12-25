@@ -1683,12 +1683,28 @@ flags = "/O1"
 symbol = "fn_00422087"
 
 [[function]]
+name = "tl_004220d3"
+source = "src/tl_004220d3.cpp"
+address = "0x004220d3"
+size = 88
+flags = "/O1"
+symbol = "fn_004220d3"
+
+[[function]]
 name = "tl_0042212b"
 source = "src/tl_0042212b.cpp"
 address = "0x0042212b"
 size = 76
 flags = "/O1"
 symbol = "fn_0042212b"
+
+[[function]]
+name = "tl_00422177"
+source = "src/tl_00422177.cpp"
+address = "0x00422177"
+size = 88
+flags = "/O1"
+symbol = "fn_00422177"
 
 [[function]]
 name = "tl_00422271"

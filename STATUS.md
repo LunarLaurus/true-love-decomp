@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 431, 17,209 bytes of at most 134,749 (12.77 percent)
+Matched functions: 434, 17,672 bytes of at most 134,749 (13.11 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 431, 17,209 bytes (12.77 percent) | not recorded | contributor-claimed |
-| The program's own code | 690 | 77,776 | 259, 11,183 bytes (14.38 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 434, 17,672 bytes (13.11 percent) | not recorded | contributor-claimed |
+| The program's own code | 690 | 77,776 | 262, 11,646 bytes (14.97 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 401 | 37,195 | 172, 6,026 bytes (16.20 percent) | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -92,6 +92,9 @@ against the original and no byte masked.
 - 4 more (535 bytes): script handlers 0x0040c4a0, 0x0040c780 and 0x0040d8e0, and 0x004149e0, which stops the wave device
   (a `waveOutReset` after clearing `f18`). Parked as `OPEN` with the first difference in the header: 0x0040e460 (the
   target keeps the first script byte in the stack slot at `+8` and the second at `+4`; ours is the other way round).
+- 3 more (463 bytes), script handlers 0x0040a430, 0x0040a4e0 and 0x0040df80, with `// STAND-IN:` padding in front of the
+  known fields. Parked as `OPEN` with the first difference in the header: 0x0040a600 (stack slots of the three script
+  bytes) and 0x0040de30 (a copy between two stack slots), besides 0x0040e460 and 0x0040c930 and 0x0040cdf0 from before.
 - 38 (1,076 bytes) are scalar deleting destructors written by `reddington-x86gate seeds` (the `dtor` kind,
   Reddington v0.42.0): 28 under `/O2`, 10 under `/O1`. `134 functions: 134 SAME, 0 DIFFERENT, 0 refused, 0 compile
   failed, 195 resolved references, 0 masked`.

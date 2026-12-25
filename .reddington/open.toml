@@ -4412,13 +4412,6 @@ gap = 29
 symbol = "fn_00427503"
 
 [[function]]
-name = "tl_004209b5"
-source = "src/tl_004209b5.cpp"
-address = "0x004209b5"
-gap = 26
-symbol = "fn_004209b5"
-
-[[function]]
 name = "tl_00426f26"
 source = "src/tl_00426f26.cpp"
 address = "0x00426f26"

@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 352, 11,630 bytes of at most 134,749 (8.63 percent)
+Matched functions: 368, 12,323 bytes of at most 134,749 (9.15 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 352, 11,630 bytes (8.63 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 352, 11,630 bytes (10.12 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 368, 12,323 bytes (9.15 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 368, 12,323 bytes (10.72 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -64,8 +64,7 @@ against the original and no byte masked.
 - 12 more (921 bytes), below 0x00418000, are script handlers: 0x0040a160, 0x0040acd0, 0x0040adf0, 0x0040ae70, 0x0040aff0,
   0x0040c610, 0x0040c670, 0x0040d1b0, 0x0040d590, 0x0040d5e0, 0x0040e190 and 0x0040e770, with `// STAND-IN:` padding in
   front of the known fields. Flags read from the script are `unsigned char` locals; two-byte values are put together
-  through a char cast into an `int` local and masked with `0xffff`. Whole list, remote gate: `352 functions: 352 SAME, 0
-  DIFFERENT, 0 refused, 0 compile failed, 540 resolved references, 0 masked`.
+  through a char cast into an `int` local and masked with `0xffff`.
 - 38 (1,076 bytes) are scalar deleting destructors written by `reddington-x86gate seeds` (the `dtor` kind,
   Reddington v0.42.0): 28 under `/O2`, 10 under `/O1`. `134 functions: 134 SAME, 0 DIFFERENT, 0 refused, 0 compile
   failed, 195 resolved references, 0 masked`.

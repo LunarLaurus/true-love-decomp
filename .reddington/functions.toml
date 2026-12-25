@@ -2,6 +2,14 @@
 # Addresses, sizes and compiler switches only: no bytes.
 
 [[function]]
+name = "tl_00401010"
+source = "src/tl_00401010.cpp"
+address = "0x00401010"
+size = 103
+flags = "/O2"
+symbol = "fn_00401010"
+
+[[function]]
 name = "tl_00401080"
 source = "src/tl_00401080.cpp"
 address = "0x00401080"

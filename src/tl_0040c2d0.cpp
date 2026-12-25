@@ -1,7 +1,4 @@
-// 0x0040c2d0 OPEN flags=/O2 size=60
-// OPEN: gate says "DIFFERENT size differs: the object's function is 96 bytes, declared 60" at /O1 and /O2, for a call of
-// f8->fn_00405410(a, b, 1) with two unsigned char locals read from f1054, and for the same with int locals set through
-// a char cast. The target zeroes ecx and edx and loads the bytes into cl and dl.
+// 0x0040c2d0 MATCH flags=/O2 size=60
 struct M
 {
     void fn_00405410(int p0, int p1, int p2);
@@ -23,8 +20,8 @@ struct S
 
 int S::fn_0040c2d0()
 {
-    unsigned char a = *f1054++;
-    unsigned char b = *f1054++;
+    int a = *f1054++;
+    int b = *f1054++;
     f8->fn_00405410(a, b, 1);
     f1044 = -1;
     return 1;

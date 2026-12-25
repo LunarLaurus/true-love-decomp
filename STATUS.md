@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 368, 12,323 bytes of at most 134,749 (9.15 percent)
+Matched functions: 370, 12,470 bytes of at most 134,749 (9.25 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 368, 12,323 bytes (9.15 percent) | not recorded | contributor-claimed |
-| The program's own code | 713 | 78,605 | 232, 7,811 bytes (9.94 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 370, 12,470 bytes (9.25 percent) | not recorded | contributor-claimed |
+| The program's own code | 713 | 78,605 | 234, 7,958 bytes (10.12 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 378 | 36,366 | 136, 4,512 bytes (12.41 percent) | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -29,8 +29,8 @@ objects of Visual C++ 6.0 build 8168's `NAFXCW.LIB` (static MFC, ANSI, release; 
 tables/mfc_functions.csv`. The tool leaves out a function when a call in it names a library function that the table puts
 at another address; that removed 0x00406d60, which has the shape of `COleControlModule::ExitInstance` but calls the
 program's own functions. `progress.py` moves a function the table lists from the program's own code to MFC, and counts
-a `MATCH` header on it with MFC; 136 of the 368 matched functions (4,512 bytes) are MFC, so the program's own matched
-figure is 232 functions, 7,811 bytes. The main line above still holds MFC, by design. A further 78 functions that
+a `MATCH` header on it with MFC; 136 of the 370 matched functions (4,512 bytes) are MFC, so the program's own matched
+figure is 234 functions, 7,958 bytes. The main line above still holds MFC, by design. A further 78 functions that
 `tables/candidates.csv` lists match `NAFXCW.LIB` too; they stay uncounted until the map confirms them. The program's own code and MFC
 together (713 + 378 = 1,091) have two more functions than the main line (1,089): `0x00417dd8` and `0x00417e2e` are found
 by a direct call, not in Ghidra's list.
@@ -75,6 +75,9 @@ against the original and no byte masked.
   0x0040c610, 0x0040c670, 0x0040d1b0, 0x0040d590, 0x0040d5e0, 0x0040e190 and 0x0040e770, with `// STAND-IN:` padding in
   front of the known fields. Flags read from the script are `unsigned char` locals; two-byte values are put together
   through a char cast into an `int` local and masked with `0xffff`.
+- 2 more (147 bytes), 0x0040c2d0 and 0x0040c310, were parked as `OPEN` for a size gap. The compiled code shown next to the
+  target's showed that the target keeps the first two script bytes in `ecx` and `edx`: they are plain `int` locals
+  (`int a = *f1054++;`), not `unsigned char` ones.
 - 38 (1,076 bytes) are scalar deleting destructors written by `reddington-x86gate seeds` (the `dtor` kind,
   Reddington v0.42.0): 28 under `/O2`, 10 under `/O1`. `134 functions: 134 SAME, 0 DIFFERENT, 0 refused, 0 compile
   failed, 195 resolved references, 0 masked`.

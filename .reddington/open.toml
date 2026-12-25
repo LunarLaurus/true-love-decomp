@@ -2368,13 +2368,6 @@ gap = 96
 symbol = "fn_0040aee0"
 
 [[function]]
-name = "tl_0040c310"
-source = "src/tl_0040c310.cpp"
-address = "0x0040c310"
-gap = 96
-symbol = "fn_0040c310"
-
-[[function]]
 name = "tl_0040c930"
 source = "src/tl_0040c930.cpp"
 address = "0x0040c930"
@@ -3010,13 +3003,6 @@ source = "src/tl_00409d90.cpp"
 address = "0x00409d90"
 gap = 64
 symbol = "fn_00409d90"
-
-[[function]]
-name = "tl_0040c2d0"
-source = "src/tl_0040c2d0.cpp"
-address = "0x0040c2d0"
-gap = 64
-symbol = "fn_0040c2d0"
 
 [[function]]
 name = "tl_0040d380"

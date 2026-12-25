@@ -665,6 +665,22 @@ flags = "/O2"
 symbol = "fn_0040b9c0"
 
 [[function]]
+name = "tl_0040c2d0"
+source = "src/tl_0040c2d0.cpp"
+address = "0x0040c2d0"
+size = 60
+flags = "/O2"
+symbol = "fn_0040c2d0"
+
+[[function]]
+name = "tl_0040c310"
+source = "src/tl_0040c310.cpp"
+address = "0x0040c310"
+size = 87
+flags = "/O2"
+symbol = "fn_0040c310"
+
+[[function]]
 name = "tl_0040c530"
 source = "src/tl_0040c530.cpp"
 address = "0x0040c530"

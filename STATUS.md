@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 356, 11,402 bytes of at most 134,749 (8.46 percent)
+Matched functions: 358, 11,549 bytes of at most 134,749 (8.57 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 356, 11,402 bytes (8.46 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 356, 11,402 bytes (9.92 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 358, 11,549 bytes (8.57 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 358, 11,549 bytes (10.05 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -61,6 +61,9 @@ against the original and no byte masked.
   0x0040d540, 0x0040d820 and 0x0040dac0, with `// STAND-IN:` padding in front of the known fields. Those that read a name
   call `fn_00409d40` on a 12-byte local buffer. Parked as `OPEN` with the first difference in the header: 0x0040c2d0 and
   0x0040c310 (the compiler gives a function 25 to 36 bytes longer than the target).
+- 2 more (147 bytes), 0x0040c2d0 and 0x0040c310, were parked as `OPEN` for a size gap. The compiled code shown next to the
+  target's showed that the target keeps the first two script bytes in `ecx` and `edx`: they are plain `int` locals
+  (`int a = *f1054++;`), not `unsigned char` ones.
 - 38 (1,076 bytes) are scalar deleting destructors written by `reddington-x86gate seeds` (the `dtor` kind,
   Reddington v0.42.0): 28 under `/O2`, 10 under `/O1`. `134 functions: 134 SAME, 0 DIFFERENT, 0 refused, 0 compile
   failed, 195 resolved references, 0 masked`.

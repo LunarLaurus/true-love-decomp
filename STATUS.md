@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 370, 12,470 bytes of at most 134,749 (9.25 percent)
+Matched functions: 382, 13,800 bytes of at most 134,749 (10.24 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 370, 12,470 bytes (9.25 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 370, 12,470 bytes (10.85 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 382, 13,800 bytes (10.24 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 382, 13,800 bytes (12.00 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -68,6 +68,11 @@ against the original and no byte masked.
 - 2 more (147 bytes), 0x0040c2d0 and 0x0040c310, were parked as `OPEN` for a size gap. The compiled code shown next to the
   target's showed that the target keeps the first two script bytes in `ecx` and `edx`: they are plain `int` locals
   (`int a = *f1054++;`), not `unsigned char` ones.
+- 12 more (1,330 bytes), 0x0040a340 to 0x0040e2d0, are script handlers: 0x0040a340, 0x0040a3c0, 0x0040a580, 0x0040aee0,
+  0x0040bca0, 0x0040bef0, 0x0040bf70, 0x0040c250, 0x0040c590, 0x0040d0a0, 0x0040e110 and 0x0040e2d0, with `// STAND-IN:`
+  padding in front of the known fields. A flag byte kept in an `int` local is read as `*(unsigned char*)&v` and masked
+  with `0xff`; two bytes of a big-endian value go into `((unsigned char*)&v)[1]` and `[0]`; two such values in one
+  function need two locals.
 - 38 (1,076 bytes) are scalar deleting destructors written by `reddington-x86gate seeds` (the `dtor` kind,
   Reddington v0.42.0): 28 under `/O2`, 10 under `/O1`. `134 functions: 134 SAME, 0 DIFFERENT, 0 refused, 0 compile
   failed, 195 resolved references, 0 masked`.

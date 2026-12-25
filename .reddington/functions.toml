@@ -1619,6 +1619,38 @@ flags = "/O1"
 symbol = "fn_00421d7f"
 
 [[function]]
+name = "tl_00421fef"
+source = "src/tl_00421fef.cpp"
+address = "0x00421fef"
+size = 76
+flags = "/O1"
+symbol = "fn_00421fef"
+
+[[function]]
+name = "tl_0042203b"
+source = "src/tl_0042203b.cpp"
+address = "0x0042203b"
+size = 76
+flags = "/O1"
+symbol = "fn_0042203b"
+
+[[function]]
+name = "tl_00422087"
+source = "src/tl_00422087.cpp"
+address = "0x00422087"
+size = 76
+flags = "/O1"
+symbol = "fn_00422087"
+
+[[function]]
+name = "tl_0042212b"
+source = "src/tl_0042212b.cpp"
+address = "0x0042212b"
+size = 76
+flags = "/O1"
+symbol = "fn_0042212b"
+
+[[function]]
 name = "tl_00422271"
 source = "src/tl_00422271.cpp"
 address = "0x00422271"

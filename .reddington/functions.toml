@@ -1269,6 +1269,14 @@ flags = "/O1"
 symbol = "fn_0041f8e0"
 
 [[function]]
+name = "tl_0041fedc"
+source = "src/tl_0041fedc.cpp"
+address = "0x0041fedc"
+size = 45
+flags = "/O1"
+symbol = "fn_0041fedc"
+
+[[function]]
 name = "tl_004209a6"
 source = "src/tl_004209a6.cpp"
 address = "0x004209a6"
@@ -1291,6 +1299,14 @@ address = "0x00420dc3"
 size = 32
 flags = "/O1"
 symbol = "fn_00420dc3"
+
+[[function]]
+name = "tl_00420e61"
+source = "src/tl_00420e61.cpp"
+address = "0x00420e61"
+size = 45
+flags = "/O1"
+symbol = "fn_00420e61"
 
 [[function]]
 name = "tl_004211fa"

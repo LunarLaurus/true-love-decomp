@@ -1,6 +1,7 @@
 // 0x004209b5 MATCH flags=/O1 size=26
-// Guess: fc is volatile. Without it the compiler stores fc after the other two fields (gate: byte 8 differs); with it
-// the store follows the load of g_0042f828 as in the target.
+// Guess: fc is volatile. It is needed for the store order: without it the compiler stores fc after the other two
+// fields (gate: byte 8 differs). Other statement orders, a local for the vtable address and a local for the global
+// were tried and give the same difference.
 extern int g_0042933c;
 extern int g_0042f828;
 

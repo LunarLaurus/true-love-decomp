@@ -3,7 +3,8 @@ extern "C" __declspec(dllimport) int __stdcall CloseHandle(void* handle);
 
 struct Sub
 {
-    char f00[8];
+    int f00;
+    int f04;
     void fn_0041d961();
 };
 

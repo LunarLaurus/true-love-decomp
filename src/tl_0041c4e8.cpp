@@ -3,10 +3,12 @@ extern int __stdcall fn_00421103(int a, char* buffer, int size);
 
 struct S
 {
-    int f00[3];
+    int f00;
+    int f04;
+    int f08;
     int f0c;
     int f10;
-    char f14[128];
+    char text[128];
     int f94;
     void fn_0041c4e8();
 };
@@ -14,5 +16,5 @@ struct S
 void S::fn_0041c4e8()
 {
     f0c = 1;
-    f10 = fn_00421103(f94, f14, 0x80) != 0;
+    f10 = fn_00421103(f94, text, 0x80) != 0;
 }

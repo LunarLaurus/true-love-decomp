@@ -9,7 +9,13 @@ extern "C" __declspec(dllimport) int __stdcall GetCursorPos(Point* pt);
 
 struct S
 {
-    int f00[7];
+    int f00;
+    int f04;
+    int f08;
+    int f0c;
+    int f10;
+    int f14;
+    int f18;
     int f1c;
     int f20;
     int f24;
@@ -17,7 +23,13 @@ struct S
     int f2c;
     int f30;
     int f34;
-    int f38[7];
+    int f38;
+    int f3c;
+    int f40;
+    int f44;
+    int f48;
+    int f4c;
+    int f50;
     int f54;
     int f58;
     Point cursor;

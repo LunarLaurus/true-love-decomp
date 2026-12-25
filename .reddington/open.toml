@@ -1045,13 +1045,6 @@ gap = 208
 symbol = "fn_00402680"
 
 [[function]]
-name = "tl_00402d60"
-source = "src/tl_00402d60.cpp"
-address = "0x00402d60"
-gap = 208
-symbol = "fn_00402d60"
-
-[[function]]
 name = "tl_00402e80"
 source = "src/tl_00402e80.cpp"
 address = "0x00402e80"
@@ -1255,13 +1248,6 @@ gap = 176
 symbol = "fn_004025d0"
 
 [[function]]
-name = "tl_00403310"
-source = "src/tl_00403310.cpp"
-address = "0x00403310"
-gap = 176
-symbol = "fn_00403310"
-
-[[function]]
 name = "tl_00403520"
 source = "src/tl_00403520.cpp"
 address = "0x00403520"
@@ -1288,13 +1274,6 @@ source = "src/tl_00409f70.cpp"
 address = "0x00409f70"
 gap = 176
 symbol = "fn_00409f70"
-
-[[function]]
-name = "tl_0040a430"
-source = "src/tl_0040a430.cpp"
-address = "0x0040a430"
-gap = 176
-symbol = "fn_0040a430"
 
 [[function]]
 name = "tl_0040af40"
@@ -1465,13 +1444,6 @@ gap = 160
 symbol = "fn_00408d10"
 
 [[function]]
-name = "tl_0040a4e0"
-source = "src/tl_0040a4e0.cpp"
-address = "0x0040a4e0"
-gap = 160
-symbol = "fn_0040a4e0"
-
-[[function]]
 name = "tl_0040a600"
 source = "src/tl_0040a600.cpp"
 address = "0x0040a600"
@@ -1626,25 +1598,11 @@ gap = 144
 symbol = "fn_004033c0"
 
 [[function]]
-name = "tl_00408730"
-source = "src/tl_00408730.cpp"
-address = "0x00408730"
-gap = 144
-symbol = "fn_00408730"
-
-[[function]]
 name = "tl_0040d850"
 source = "src/tl_0040d850.cpp"
 address = "0x0040d850"
 gap = 144
 symbol = "fn_0040d850"
-
-[[function]]
-name = "tl_0040df80"
-source = "src/tl_0040df80.cpp"
-address = "0x0040df80"
-gap = 144
-symbol = "fn_0040df80"
 
 [[function]]
 name = "tl_0040e460"
@@ -2193,13 +2151,6 @@ gap = 96
 symbol = "fn_00402530"
 
 [[function]]
-name = "tl_00405160"
-source = "src/tl_00405160.cpp"
-address = "0x00405160"
-gap = 96
-symbol = "fn_00405160"
-
-[[function]]
 name = "tl_0040c930"
 source = "src/tl_0040c930.cpp"
 address = "0x0040c930"
@@ -2716,13 +2667,6 @@ source = "src/tl_0042697e.cpp"
 address = "0x0042697e"
 gap = 65
 symbol = "fn_0042697e"
-
-[[function]]
-name = "tl_00402590"
-source = "src/tl_00402590.cpp"
-address = "0x00402590"
-gap = 64
-symbol = "fn_00402590"
 
 [[function]]
 name = "tl_00402770"

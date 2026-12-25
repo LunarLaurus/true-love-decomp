@@ -1096,3 +1096,11 @@ address = "0x004151c0"
 size = 12
 flags = "/O1"
 symbol = "fn_004151c0"
+
+[[function]]
+name = "tl_00401140"
+source = "src/tl_00401140.cpp"
+address = "0x00401140"
+size = 10
+flags = "/O1"
+symbol = "fn_00401140"

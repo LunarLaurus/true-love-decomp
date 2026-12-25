@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 427, 16,674 bytes of at most 134,749 (12.37 percent)
+Matched functions: 431, 17,209 bytes of at most 134,749 (12.77 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 427, 16,674 bytes (12.37 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 427, 16,674 bytes (14.50 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 431, 17,209 bytes (12.77 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 431, 17,209 bytes (14.97 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -77,6 +77,9 @@ against the original and no byte masked.
   0x0040eb90, with `// STAND-IN:` padding in front of the known fields. Parked as `OPEN` with the first difference in the
   header: 0x0040c930 (the handle goes through `ecx` in our code and `eax` in the target) and 0x0040cdf0 (`this` and the
   buffer pointer swap registers).
+- 4 more (535 bytes): script handlers 0x0040c4a0, 0x0040c780 and 0x0040d8e0, and 0x004149e0, which stops the wave device
+  (a `waveOutReset` after clearing `f18`). Parked as `OPEN` with the first difference in the header: 0x0040e460 (the
+  target keeps the first script byte in the stack slot at `+8` and the second at `+4`; ours is the other way round).
 - 38 (1,076 bytes) are scalar deleting destructors written by `reddington-x86gate seeds` (the `dtor` kind,
   Reddington v0.42.0): 28 under `/O2`, 10 under `/O1`. `134 functions: 134 SAME, 0 DIFFERENT, 0 refused, 0 compile
   failed, 195 resolved references, 0 masked`.

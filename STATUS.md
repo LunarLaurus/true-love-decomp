@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 280, 7,569 bytes of at most 134,749 (5.62 percent).
+Matched functions: 288, 8,182 bytes of at most 134,749 (6.07 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 280, 7,569 bytes (5.62 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 280, 7,569 bytes (6.58 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 288, 8,182 bytes (6.07 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 288, 8,182 bytes (7.12 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -29,17 +29,16 @@ Count a function only when the Reddington x86 gate printed `SAME` for it, every 
 against the original and no byte masked.
 
 - 1262 functions is Ghidra's count (`ghidra_functions.txt`).
-- 146 more (5,057 bytes) are small functions written by hand: accessors, wrappers of vtable calls, of Windows API calls and
-  of other functions, switches, loops and getters. 70 of them (2,527 bytes) are below 0x00415476, 4 (126 bytes) inside
-  the library's range, 72 (2,404 bytes) above 0x0041c3ef; 95 are `/O1` and 51 `/O2`. The switches are in each header.
+- 154 more (5,670 bytes) are small functions written by hand: accessors, wrappers of vtable calls, of Windows API calls and
+  of other functions, switches, loops and getters. 72 of them (2,711 bytes) are below 0x00415476, 4 (126 bytes) inside
+  the library's range, 78 (2,833 bytes) above 0x0041c3ef; 101 are `/O1` and 53 `/O2`. The switches are in each header.
   Only 0x004147d0 and 0x004151c0 were tried under both and gave `SAME` under both: there `/O1` is a guess from the
   neighbours. The other functions were tried under the switch in their header, and under the other one when the first
   did not match. Names of types (`S`, `T`, `V`, `O`, `Chunk`) and of virtual functions (`v34` for the slot at offset
   0x34) are guesses.
-  Whole list, compiled through the LAN stand-in: `280 functions: 280 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 410
+  Whole list, compiled through the LAN stand-in: `288 functions: 288 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 433
   resolved references, 0 masked`.
-  Parked as `OPEN`, with the first difference in each header: 0x004209b5, 0x0042132c, 0x004054d0, 0x00407510 and
-  0x0041df00.
+  Parked as `OPEN`, with the first difference in each header: 0x004209b5 and 0x004054d0.
   Not settled: 0x00425c27 reaches an object at `+0x1070` of what 0x00425c01 returns by a cast and an offset, because the
   layout of that object is not known; 0x00423444 and 0x00423468 use that function. A reader should rule on it.
   Probably run-time library, by position (0x0041ade0, 0x0041adfc, 0x0041b267 and 0x0041b2b9 lie inside the library's

@@ -1104,3 +1104,27 @@ address = "0x00401140"
 size = 10
 flags = "/O1"
 symbol = "fn_00401140"
+
+[[function]]
+name = "tl_004253b9"
+source = "src/tl_004253b9.cpp"
+address = "0x004253b9"
+size = 9
+flags = "/O1"
+symbol = "fn_004253b9"
+
+[[function]]
+name = "tl_0042539a"
+source = "src/tl_0042539a.cpp"
+address = "0x0042539a"
+size = 16
+flags = "/O1"
+symbol = "fn_0042539a"
+
+[[function]]
+name = "tl_004253aa"
+source = "src/tl_004253aa.cpp"
+address = "0x004253aa"
+size = 15
+flags = "/O1"
+symbol = "fn_004253aa"

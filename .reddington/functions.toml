@@ -2123,6 +2123,14 @@ flags = "/O1"
 symbol = "fn_00422adb"
 
 [[function]]
+name = "tl_00422b60"
+source = "src/tl_00422b60.cpp"
+address = "0x00422b60"
+size = 46
+flags = "/O1"
+symbol = "fn_00422b60"
+
+[[function]]
 name = "tl_00422da2"
 source = "src/tl_00422da2.cpp"
 address = "0x00422da2"

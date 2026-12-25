@@ -1232,3 +1232,35 @@ address = "0x00423275"
 size = 23
 flags = "/O1"
 symbol = "fn_00423275"
+
+[[function]]
+name = "tl_00405310"
+source = "src/tl_00405310.cpp"
+address = "0x00405310"
+size = 23
+flags = "/O2"
+symbol = "fn_00405310"
+
+[[function]]
+name = "tl_00405330"
+source = "src/tl_00405330.cpp"
+address = "0x00405330"
+size = 23
+flags = "/O2"
+symbol = "fn_00405330"
+
+[[function]]
+name = "tl_0040ef70"
+source = "src/tl_0040ef70.cpp"
+address = "0x0040ef70"
+size = 20
+flags = "/O2"
+symbol = "fn_0040ef70"
+
+[[function]]
+name = "tl_0040ef90"
+source = "src/tl_0040ef90.cpp"
+address = "0x0040ef90"
+size = 20
+flags = "/O2"
+symbol = "fn_0040ef90"

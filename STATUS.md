@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 358, 11,549 bytes of at most 134,749 (8.57 percent)
+Matched functions: 370, 12,470 bytes of at most 134,749 (9.25 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 358, 11,549 bytes (8.57 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 358, 11,549 bytes (10.05 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 370, 12,470 bytes (9.25 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 370, 12,470 bytes (10.85 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -61,6 +61,10 @@ against the original and no byte masked.
   0x0040d540, 0x0040d820 and 0x0040dac0, with `// STAND-IN:` padding in front of the known fields. Those that read a name
   call `fn_00409d40` on a 12-byte local buffer. Parked as `OPEN` with the first difference in the header: 0x0040c2d0 and
   0x0040c310 (the compiler gives a function 25 to 36 bytes longer than the target).
+- 12 more (921 bytes), below 0x00418000, are script handlers: 0x0040a160, 0x0040acd0, 0x0040adf0, 0x0040ae70, 0x0040aff0,
+  0x0040c610, 0x0040c670, 0x0040d1b0, 0x0040d590, 0x0040d5e0, 0x0040e190 and 0x0040e770, with `// STAND-IN:` padding in
+  front of the known fields. Flags read from the script are `unsigned char` locals; two-byte values are put together
+  through a char cast into an `int` local and masked with `0xffff`.
 - 2 more (147 bytes), 0x0040c2d0 and 0x0040c310, were parked as `OPEN` for a size gap. The compiled code shown next to the
   target's showed that the target keeps the first two script bytes in `ecx` and `edx`: they are plain `int` locals
   (`int a = *f1054++;`), not `unsigned char` ones.

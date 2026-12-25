@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 134, 2,512 bytes of at most 134,749 (1.86 percent).
+Matched functions: 168, 3,144 bytes of at most 134,749 (2.33 percent).
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 134, 2,512 bytes (1.86 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 134, 2,512 bytes (2.18 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 168, 3,144 bytes (2.33 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 168, 3,144 bytes (2.73 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -29,6 +29,12 @@ Count a function only when the Reddington x86 gate printed `SAME` for it, every 
 against the original and no byte masked.
 
 - 1262 functions is Ghidra's count (`ghidra_functions.txt`).
+- 34 more (632 bytes) are small functions written by hand: accessors, wrappers of vtable calls, of Windows API calls and
+  of other functions, two switches and a few getters. `/O1` or `/O2` is in each header; where both gave `SAME`
+  (0x004147d0, 0x004151c0, 0x004253b9, 0x0042539a, 0x004253aa and some others) `/O1` is a guess from the neighbours.
+  Names of types (`S`, `T`, `V`, `O`, `Chunk`) and of virtual functions (`v34` for the slot at offset 0x34) are guesses.
+  Whole list, compiled through the LAN stand-in: `168 functions: 168 SAME, 0 DIFFERENT, 0 refused, 0 compile failed, 233
+  resolved references, 0 masked`.
 - 38 (1,076 bytes) are scalar deleting destructors written by `reddington-x86gate seeds` (the `dtor` kind,
   Reddington v0.42.0): 28 under `/O2`, 10 under `/O1`. `134 functions: 134 SAME, 0 DIFFERENT, 0 refused, 0 compile
   failed, 195 resolved references, 0 masked`.

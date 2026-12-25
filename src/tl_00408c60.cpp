@@ -1,6 +1,4 @@
-// 0x00408c60 OPEN flags=/O2 size=52
-// OPEN: gate says "DIFFERENT size differs: the object's function is 64 bytes, declared 52" at /O2 and 45 bytes at /O1.
-// Tried both switches with the two "if (p) { p->fn_00404d00(); fn_0041de52(p); }" blocks written in order.
+// 0x00408c60 MATCH flags=/O2 size=52
 extern void fn_0041de52(void*);
 
 struct N
@@ -17,14 +15,16 @@ struct S
 
 void S::fn_00408c60()
 {
-    if (f0)
+    N* a = f0;
+    if (a)
     {
-        f0->fn_00404d00();
-        fn_0041de52(f0);
+        a->fn_00404d00();
+        fn_0041de52(a);
     }
-    if (f4)
+    N* b = f4;
+    if (b)
     {
-        f4->fn_00404d00();
-        fn_0041de52(f4);
+        b->fn_00404d00();
+        fn_0041de52(b);
     }
 }

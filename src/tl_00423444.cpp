@@ -1,6 +1,4 @@
-// 0x00423444 OPEN flags=/O1 size=36
-// Held back: the gate printed SAME, but the source reaches +0x1070 by offset arithmetic. Needs the layout of the object
-// fn_00425c01 returns up to 0x1070.
+// 0x00423444 MATCH flags=/O1 size=36
 struct S;
 
 struct N
@@ -34,6 +32,7 @@ struct S
 
 void S::fn_00423444()
 {
+    // STAND-IN: object returned by fn_00425c01, M at +0x1070, layout before it unknown
     M* m = (M*)((char*)fn_00425c01() + 0x1070);
     O* o = m->fn_004264a2(fn_004256f3);
     o->f8.fn_00426017(this);

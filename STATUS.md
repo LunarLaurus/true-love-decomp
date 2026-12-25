@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 320, 9,728 bytes of at most 134,749 (7.22 percent)
+Matched functions: 332, 10,239 bytes of at most 134,749 (7.60 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 320, 9,728 bytes (7.22 percent) | not recorded | contributor-claimed |
-| The program's own code | 1,091 | 114,971 | 320, 9,728 bytes (8.46 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 332, 10,239 bytes (7.60 percent) | not recorded | contributor-claimed |
+| The program's own code | 1,091 | 114,971 | 332, 10,239 bytes (8.91 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -51,6 +51,12 @@ against the original and no byte masked.
   Many of the others from about 0x0041c45c up to 0x00426000 and a few below 0x00415476 (the `GetWindowLongA`,
   `ShowWindow` and `EnableWindow` getters, the per-thread state at 0x00425c01, the device-context wrappers at
   0x00421fef) look like statically linked MFC by their shape. The boundary is by eye and not verified.
+- 12 more (511 bytes), all below 0x00418000, are members of the object with the `-1` at `+0x1044` and the script pointer at
+  `+0x1054`, and of the application object: 0x00402810, 0x0040a020, 0x0040a130, 0x0040a6a0, 0x0040ac90, 0x0040ae40,
+  0x0040d060, 0x0040d1f0, 0x0040d240, 0x0040e010, 0x00410580 and 0x00413430. The fields in front of the known ones are
+  `char pad_...` arrays, each with a `// STAND-IN:` line. The script handlers read a byte into the low byte of an `int`
+  local and use `v & 0xff`, which is the form that gave `SAME`. Parked as `OPEN`: 0x00402170 and 0x004022b0 (the target
+  keeps the middle pointer in `edx`; first difference in each header).
 - 38 (1,076 bytes) are scalar deleting destructors written by `reddington-x86gate seeds` (the `dtor` kind,
   Reddington v0.42.0): 28 under `/O2`, 10 under `/O1`. `134 functions: 134 SAME, 0 DIFFERENT, 0 refused, 0 compile
   failed, 195 resolved references, 0 masked`.

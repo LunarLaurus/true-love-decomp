@@ -1,7 +1,8 @@
 // 0x00402310 OPEN flags=/O2 size=216
 // The gate needs --symbols tables/eh_symbols.toml for this file.
-// GATE: size differs: 224 bytes, declared 216; DISTANCE order=18 size=8 slots=0 regs_local=8 regs_eval=0 bytes=82
-// OPEN: the flow and both loops are right. The object is 8 bytes longer than the target around the two deletes.
+// OPEN: first difference: size differs: the object's function "?fn_00402310@S@@QAEHH@Z" is 224 bytes, declared 216
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=18 size=8 slots=0 regs_local=16 regs_eval=0 bytes=90
 class Image
 {
 public:

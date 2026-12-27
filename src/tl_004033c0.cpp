@@ -1,7 +1,8 @@
 // 0x004033c0 OPEN flags=/O2 size=144
 // SYMBOL: ?fn_004033c0@S3@@QAEXPAUR@@E@Z
-// GATE: byte 0 (address 0x004033c0) differs; DISTANCE order=24 size=0 slots=0 regs_local=30 regs_eval=4 bytes=138
-// OPEN: register allocation: the target keeps the row stride in a register and counts rows in the argument slot.
+// OPEN: first difference: byte 0 (address 0x004033c0) differs
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=24 size=0 slots=0 regs_local=30 regs_eval=4 bytes=138
 struct R { long left, top, right, bottom; };
 struct Head { int size; int width; };
 struct S3

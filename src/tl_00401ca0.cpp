@@ -1,7 +1,7 @@
 // 0x00401ca0 OPEN flags=/O2 size=1231
-// GATE: size differs: the object's function "?fn_00401ca0@S5@@QAEPAU; DISTANCE order=190 size=47 slots=2 regs_local=1 regs_eval=83 bytes=1029
-// OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-struct Short { short i; };
+// OPEN: first difference: size differs: the object's function "?fn_00401ca0@S5@@QAEPAUS3@@PAUS2@@@Z" is 1232 bytes, declared 1231
+// Tried: Reddington search with --keep-meaning from a hand-written draft.
+// DISTANCE order=205 size=1 slots=2 regs_local=45 regs_eval=74 bytes=969
 typedef struct S1 S1;
 typedef struct S2 S2;
 typedef struct S3 S3;
@@ -36,146 +36,224 @@ extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
 
 S3 *S5::fn_00401ca0(S2 *p1)
 {
-    int v6;
+    S6 *v1;
+    int v2;
     int v3;
-    S2 *v2;
-    S3 *v12;
-    int v0;
-    int v8;
-    S7 loc48;
-    int v17;
-    S9 loc32;
-    int v1;
-    int v41;
     int v4;
-    unsigned char v29;
-    int v16;
-    int v34;
-    int v37;
-    Short v26;
-    int v32;
-    Short v30;
-    S1 *v9;
-    S8 loc40;
-    int v7;
     int v5;
+    S1 *v9;
+    S3 *v10;
+    S2 *v11;
+    S2 *v14;
+    int v16;
+    int v17;
+    int v20;
+    int v21;
+    int v23;
+    int v25;
+    int v26;
+    int v28;
+    int v29;
+    int v30;
+    int v32;
+    int v33;
+    int v34;
+    int v36;
+    int v37;
+    int v39;
+    S2 *v40;
+    int v41;
+    int v42;
+    int v43;
+    S7 loc48;
+    S8 loc40;
+    S9 loc32;
     S10 loc16;
 
     if (this->f28 == 0) {
         return 0;
     }
-    if (!this->f2c) {
-        if (g_00430af4->fd4->f1090 != 0) {
-            if (this->f38 == 0) {
-                goto out;
-            }
-            goto L00401cfb;
-        } else if (this->f34 != 0) {
-            goto L00401cfb;
-        }
-    }
-    v12 = 0;
-    goto out;
-L00401cfb:
-    if ((v12 = GlobalLock(this->f30)) == 0) {
+    if (this->f2c) {
         return 0;
     }
-    v5 = -p1->f4->f8;
-    v4 = p1->f4->f4;
-    v8 = p1->f8;
-    this->f2c = 1;
-    if (this->f24 > 0) {
-        do {
-            p1 = 0;
-            if (this->f20 > 0) {
-                for (v9 = (S1 *)((this->f1c + (int)(S2 *)v16) * v4 + this->f18 + v8); 1; v9 = (S1 *)((int)v9 + 4)) {
-                    (v12 = (S3 *)((int)v12 + 4))->f0 = v9->f0;
-                    p1 = v2 = (S2 *)((int)p1 + 4);
-                    if ((int)v2 >= this->f20) {
-                        break;
-                    }
-                }
-                v16 = 0;
-            }
-            v16++;
-        } while ((int)(S2 *)v16 < this->f24);
+    if (g_00430af4->fd4->f1090 != 0) {
+        if (this->f38 != 0) {
+            goto L00401cfb;
+        }
+        return 0;
     }
+    if (this->f34 == 0) {
+        return 0;
+    }
+    goto L00401cfb;
+L00401cfb:
+    v10 = GlobalLock(this->f30);
+    if (v10 == 0) {
+        return v10;
+    }
+    this->f2c = 1;
+    v1 = p1->f4;
+    v2 = p1->f8;
+    v3 = v1->f8;
+    v4 = v1->f4;
+    v5 = -v3;
+    v40 = 0;
+    if (this->f24 <= 0) {
+        goto L00401d80;
+    }
+    v14 = 0;
+    do {
+        p1 = 0;
+        if (this->f20 < 1) {
+            goto L00401d74;
+        }
+        v9 = (S1 *)((this->f1c + (int)v14) * v4 + this->f18 + v2);
+        for (;;) {
+            v10->f0 = v9->f0;
+            v11 = (S2 *)((int)p1 + 4);
+            v10 = (S3 *)((int)v10 + 4);
+            p1 = v11;
+            if ((int)v11 >= this->f20) {
+                break;
+            }
+            v9 = (S1 *)((int)v9 + 4);
+        }
+        v14 = v40;
+L00401d74:
+        v14 = (S2 *)((int)v14 + 1);
+        v40 = v14;
+    } while ((int)v14 < this->f24);
+L00401d80:
     GlobalUnlock(this->f30);
     if (g_00430af4->fd4->f1090 == 0) {
-        v1 = 0x14;
+        v16 = 0x14;
         v17 = 0xa;
         goto L00401db3;
     }
-    v17 = 0x10;
     v16 = 0x10;
+    v17 = 0x10;
 L00401db3:
+    v40 = (S2 *)(int)(short)v16;
+    loc32.f4 = v40;
+    p1 = (S2 *)(int)(short)v17;
+    v20 = this->f1c;
     loc32.f0 = 0x10;
-    loc32.f4 = (S2 *)v16;
-    v3 = this->f1c;
-    p1 = (S2 *)(unsigned short)v17;
     loc40.f0 = 0x10;
-    loc40.f4 = p1 = p1;
-    loc48.f4 = (int)p1 + v3;
-    if (((int)p1 + v3) < (v3 - (int)p1 + this->f24)) {
-        do {
-            for (loc48.f0 = (v7 = this->f18) + 0x10; loc48.f0 < (this->f18 + this->f20 - 0x10); loc48.f0 += 0x10) {
-                this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
-            }
-            v26.i = (short)((int)(S2 *)v16 + loc48.f4);
-            loc48.f4 = (short)(loc48.f4 + (int)(S2 *)v16);
-        } while (v26.i < (this->f1c - (int)p1 + this->f24));
+    v21 = (int)p1 + v20;
+    p1 = p1;
+    loc40.f4 = p1;
+    loc48.f4 = v21;
+    if (v21 >= (v20 - (int)p1 + this->f24)) {
+        goto L00401e52;
     }
-    loc32.fc = (int)p1 + this->f1c;
+    do {
+        v23 = this->f18;
+        loc48.f0 = v23 + 0x10;
+        if (loc48.f0 >= (v23 + this->f20 - 0x10)) {
+            goto L00401e38;
+        }
+        do {
+            this->fn_00402440(v2, v4, v5, &loc40, &loc48, &loc32);
+            loc48.f0 += 0x10;
+        } while (loc48.f0 < (this->f18 + this->f20 - 0x10));
+        p1 = p1;
+L00401e38:
+        v25 = loc48.f4;
+        v26 = v25 + (int)v40;
+        loc48.f4 = v26;
+    } while (v26 < (this->f1c - (int)p1 + this->f24));
+L00401e52:
+    v28 = this->f1c;
     loc40.f0 = 0;
+    loc32.fc = (int)p1 + v28;
     loc48.f0 = this->f18;
     loc48.f4 = loc32.fc;
-    if (loc48.f4 < (this->f1c - (int)p1 + this->f24)) {
-        do {
-            this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
-            loc48.f4 = (int)(S2 *)v16 + (v29 = loc48.f4);
-        } while (v30.i < (this->f1c - (int)p1 + this->f24));
+    if (loc48.f4 >= (v28 - (int)p1 + this->f24)) {
+        goto L00401eb9;
     }
-    loc48.f0 = loc32.f8;
-    loc32.fc = v32 + (int)p1;
+    do {
+        this->fn_00402440(v2, v4, v5, &loc40, &loc48, &loc32);
+        v29 = loc48.f4;
+        v30 = v29 + (int)v40;
+        loc48.f4 = v30;
+    } while (v30 < (this->f1c - (int)p1 + this->f24));
+    p1 = p1;
+L00401eb9:
     loc40.f0 = 0x20;
-    loc48.f4 = loc32.fc;
+    v32 = this->f1c;
     loc32.f8 = this->f18 + this->f20 - 0x10;
-    if (loc48.f4 < (this->f1c - (int)p1 + this->f24)) {
-        do {
-            this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
-            loc48.f4 = v34;
-        } while (v34 < (this->f1c - (int)p1 + this->f24));
+    loc32.fc = (int)p1 + v32;
+    loc48.f0 = loc32.f8;
+    loc48.f4 = loc32.fc;
+    if (loc48.f4 >= (v32 - (int)p1 + this->f24)) {
+        goto L00401f2f;
     }
-    for (loc32.f8 = v37 = this->f18 + 0x10, (loc48.f0 = v37, (loc32.f4 = p1, loc48.f4 = this->f1c)); loc48.f0 < (this->f18 + this->f20 - 0x10); loc48.f0 += 0x10) {
-        this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
-    }
-    for (v16 = this->f18, (loc40.f4 = (S2 *)(v16 += (short)p1), (loc48.f4 = this->f24 - (short)p1 + this->f1c, loc48.f0 = v41 = this->f18 + 0x10)); loc48.f0 < (this->f20 + this->f18 - 0x10); loc48.f0 += 0x10) {
-        this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
-    }
-    loc48.f0 = this->f18;
+    do {
+        this->fn_00402440(v2, v4, v5, &loc40, &loc48, &loc32);
+        v33 = loc48.f4;
+        v34 = v33 + (int)v40;
+        loc48.f4 = v34;
+    } while (v34 < (this->f1c - (int)p1 + this->f24));
+    p1 = p1;
+L00401f2f:
+    loc40.f0 = 0x10;
+    v36 = this->f18;
     loc40.f4 = 0;
-    loc40.f0 = 0;
-    this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
+    loc32.f4 = p1;
+    v37 = v36 + 0x10;
+    loc32.f8 = v37;
+    loc48.f0 = v37;
     loc48.f4 = this->f1c;
-    this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
-    loc40.f0 = 0x20;
-    loc48.f4 = this->f1c;
-    loc40.f4 = (S2 *)this->f18;
-    loc48.f0 = this->f18;
-    this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
+    if (loc32.f8 >= (v36 + this->f20 - 0x10)) {
+        goto L00401f9c;
+    }
+    do {
+        this->fn_00402440(v2, v4, v5, &loc40, &loc48, &loc32);
+        loc48.f0 += 0x10;
+    } while (loc48.f0 < (this->f18 + this->f20 - 0x10));
+L00401f9c:
+    v39 = this->f18;
+    v40 = (S2 *)((int)v40 + (int)p1);
+    loc40.f4 = v40;
+    v41 = v39 + 0x10;
     loc48.f4 = this->f24 - (int)p1 + this->f1c;
-    loc48.f0 = this->f18 + this->f20 - (v0 = 0x10);
-    loc40.f4 = (S2 *)this->f18;
-    this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
-    v6 = this->f1c;
-    loc16.f0 = this->f18;
-    loc16.f4 = v6;
-    loc16.f8 = this->f18 + this->f20;
+    loc48.f0 = v41;
+    if (v41 >= (v39 + this->f20 - 0x10)) {
+        goto L00401fff;
+    }
+    do {
+        this->fn_00402440(v2, v4, v5, &loc40, &loc48, &loc32);
+        loc48.f0 += 0x10;
+    } while (loc48.f0 < (this->f18 + this->f20 - 0x10));
+L00401fff:
+    loc40.f0 = 0;
+    loc40.f4 = 0;
+    loc48.f0 = this->f18;
+    loc48.f4 = this->f1c;
+    this->fn_00402440(v2, v4, v5, &loc40, &loc48, &loc32);
+    loc40.f0 = 0x20;
+    loc40.f4 = 0;
+    loc48.f4 = this->f1c;
+    loc48.f0 = this->f18 + this->f20 - 0x10;
+    this->fn_00402440(v2, v4, v5, &loc40, &loc48, &loc32);
+    loc40.f4 = v40;
+    loc40.f0 = 0;
+    loc48.f0 = this->f18;
+    loc48.f4 = this->f24 - (int)p1 + this->f1c;
+    this->fn_00402440(v2, v4, v5, &loc40, &loc48, &loc32);
+    loc40.f4 = v40;
+    loc40.f0 = 0x20;
+    loc48.f4 = this->f24 - (int)p1 + this->f1c;
+    loc48.f0 = this->f18 + this->f20 - 0x10;
+    this->fn_00402440(v2, v4, v5, &loc40, &loc48, &loc32);
+    v42 = this->f18;
+    v43 = this->f1c;
+    loc16.f0 = v42;
+    loc16.f4 = v43;
+    loc16.fc = this->f24 + v43;
+    loc16.f8 = v42 + this->f20;
     InvalidateRect(g_00430af4->fd0->f1c, &loc16, 0);
-    loc16.fc = this->f24 + v6;
     UpdateWindow(g_00430af4->fd0->f1c);
     ((S4 *)((int)g_00430af4->fd0 + 0x3c))->fn_00402b30();
-    v12 = (S3 *)1;
-out:
-    return v12;
+    return (S3 *)1;
 }

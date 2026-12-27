@@ -1,6 +1,7 @@
 // 0x00407ab0 OPEN flags=/O2 size=236
-// GATE: byte 2 (address 0x00407ab2) differs; DISTANCE order=20 size=0 slots=0 regs_local=8 regs_eval=4 bytes=164
-// OPEN: statement order tuned
+// OPEN: first difference: byte 2 (address 0x00407ab2) differs
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=20 size=0 slots=0 regs_local=8 regs_eval=4 bytes=164
 struct tagRECT { long left, top, right, bottom; };
 struct CRect : public tagRECT
 {

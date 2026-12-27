@@ -1,7 +1,8 @@
 // 0x00407300 OPEN flags=/O2 size=404
 // The gate needs --symbols tables/eh_symbols.toml for this file.
-// GATE: byte 19 (address 0x00407313) differs; DISTANCE order=24 size=0 slots=0 regs_local=0 regs_eval=0 bytes=12
-// OPEN: the instructions are right. The locals sit at different stack offsets from the target.
+// OPEN: first difference: byte 19 (address 0x00407313) differs
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=24 size=0 slots=0 regs_local=0 regs_eval=0 bytes=12
 class Image
 {
 public:

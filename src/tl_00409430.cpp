@@ -1,6 +1,7 @@
 // 0x00409430 OPEN flags=/O2 size=1760
-// GATE: size differs: the object's function "?fn_00409430@S2@@QAEHXZ" is 2000 bytes, declared 1760 (if the 240 extra bytes are the file's own static init and exit code, declare behind=240 on the header line); DISTANCE order=622 size=240 slots=1 regs_local=11 regs_eval=19 bytes=880
-// OPEN: the closest spelling Reddington `search` found, at distance 915.8 (lower is closer). Names and types are guesses.
+// OPEN: first difference: size differs: the object's function "?fn_00409430@S2@@QAEHXZ" is 2000 bytes, declared 1760
+// Tried: Reddington search with --keep-meaning from a hand-written draft.
+// DISTANCE order=620 size=240 slots=1 regs_local=11 regs_eval=19 bytes=881
 typedef struct S1 S1;
 typedef struct S2 S2;
 struct S1 { unsigned char f0; };
@@ -23,7 +24,7 @@ int S2::fn_00409430(void)
     int v7;
 
     if (!this->f1048) {
-        if (this->f1044 != -1) {
+        if (-1 != this->f1044) {
             goto L004094cf;
         }
         v0 = this->f1054;
@@ -33,11 +34,11 @@ int S2::fn_00409430(void)
         v2 = v1->f0;
         v3 = (S1 *)((int)v1 + 1);
         this->f1054 = v3;
-        if (!((char)v2 & -0x80)) {
-            v4 = (char)v2;
-        } else {
+        if ((char)v2 & -0x80) {
             this->f1054 = (S1 *)((int)v3 + 1);
             v4 = v3->f0;
+        } else {
+            v4 = (char)v2;
         }
         v5 = this->f1044;
         v6 = this->f1054;

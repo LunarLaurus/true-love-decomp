@@ -1,7 +1,8 @@
 // 0x00408600 OPEN flags=/O2 size=172
 // SYMBOL: ?fn_00408600@S3@@QAEXXZ
-// GATE: byte 46 (address 0x0040862e) differs; DISTANCE order=4 size=0 slots=0 regs_local=0 regs_eval=1 bytes=8
-// OPEN: the two address terms are added in the other order; everything else agrees.
+// OPEN: first difference: byte 46 (address 0x0040862e) differs
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=4 size=0 slots=0 regs_local=0 regs_eval=1 bytes=8
 struct R
 {
     long left, top, right, bottom;

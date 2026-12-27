@@ -1,7 +1,8 @@
 // 0x00402190 OPEN flags=/O2 size=276
 // SYMBOL: ?fn_00402190@S4@@QAEHPAUSurface@@@Z
-// GATE: byte 82 (address 0x004021e2) differs; DISTANCE order=8 size=0 slots=0 regs_local=0 regs_eval=13 bytes=26
-// OPEN: size exact; registers in the copy loop are assigned differently.
+// OPEN: first difference: byte 82 (address 0x004021e2) differs
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=8 size=0 slots=0 regs_local=0 regs_eval=13 bytes=26
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
 struct tagRECT { long left, top, right, bottom; };

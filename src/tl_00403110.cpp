@@ -1,6 +1,7 @@
 // 0x00403110 OPEN flags=/O2 size=253
-// GATE: size differs: the object's function "?fn_00403110@S2@@QAEXPAUS3@@PAUS4@@PAUS1@@PAUS5@@@Z" is 224 bytes, declared 253; DISTANCE order=123 size=29 slots=26 regs_local=18 regs_eval=2 bytes=206
-// OPEN: the closest spelling Reddington `search` found, at distance 371.3 (lower is closer). Names and types are guesses.
+// OPEN: first difference: size differs: the object's function "?fn_00403110@S2@@QAEXPAUS3@@PAUS4@@PAUS1@@PAUS5@@@Z" is 224 bytes, declared 253
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=123 size=29 slots=26 regs_local=18 regs_eval=2 bytes=206
 #include <string.h>
 typedef struct S1 S1;
 typedef struct S2 S2;

@@ -1,7 +1,8 @@
 // 0x00403730 OPEN flags=/O2 size=427
 // SYMBOL: ?fn_00403730@S4@@QAEXPAE@Z
-// GATE: byte 36 (address 0x00403754) differs; DISTANCE order=22 size=0 slots=0 regs_local=1 regs_eval=4 bytes=56
-// OPEN: size exact; the loop counter and line position sit in each other's stack slots.
+// OPEN: first difference: byte 36 (address 0x00403754) differs
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=22 size=0 slots=0 regs_local=1 regs_eval=4 bytes=56
 extern "C" unsigned int strlen(const char*);
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };

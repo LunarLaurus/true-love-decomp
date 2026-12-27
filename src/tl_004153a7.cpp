@@ -1,6 +1,7 @@
 // 0x004153a7 OPEN flags=/O2 size=22
-// GATE: size differs: the object's function "?fn_004153a7@@YGXPAUS1@; DISTANCE order=30 size=42 slots=1 regs_local=1 regs_eval=0 bytes=18
-// OPEN: closest spelling Reddington search found (patches 0007 and 0008)
+// OPEN: first difference: size differs: the object's function "?fn_004153a7@@YGXPAUS1@@@Z" is 80 bytes, declared 22
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=35 size=58 slots=1 regs_local=0 regs_eval=2 bytes=17
 typedef struct S1 S1;
 typedef struct S2 S2;
 struct S1 { S1 *f0; };
@@ -11,13 +12,17 @@ extern "C" __declspec(dllimport) int __stdcall LeaveCriticalSection(int);
 
 void __stdcall fn_004153a7(S1 *p1)
 {
+    int v0;
     S2 *v1;
+    int v2;
 
+    LeaveCriticalSection(*(int *)((char *)v0 - 20) + 0x10);
     fn_0041643c(0, 0);
     if (p1) {
-        EnterCriticalSection((int)v1 + 0x10);
+        v2 = (int)v1 + 0x10;
+        EnterCriticalSection(v2);
         p1->f0 = v1->fc;
         v1->fc = p1;
-        LeaveCriticalSection((int)v1 + 0x10);
+        LeaveCriticalSection(v2);
     }
 }

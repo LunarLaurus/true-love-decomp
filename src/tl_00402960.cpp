@@ -1,6 +1,7 @@
 // 0x00402960 OPEN flags=/O2 size=460
-// GATE: size differs: the object's function "?fn_00402960@S@@QAEHPBD; DISTANCE order=63 size=4 slots=0 regs_local=32 regs_eval=10 bytes=234
-// OPEN: a register swap and one stack slot are left
+// OPEN: first difference: size differs: the object's function "?fn_00402960@S@@QAEHPBD@Z" is 464 bytes, declared 460
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=63 size=4 slots=0 regs_local=32 regs_eval=10 bytes=234
 void __cdecl operator delete(void*);
 struct Size { int cx; int cy; };
 class Image

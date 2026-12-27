@@ -1,7 +1,8 @@
 // 0x00413960 OPEN flags=/O2 size=286
 // SYMBOL: ?fn_00413960@S@@QAEXIUPOINT@@@Z
-// GATE: byte 190 differs; DISTANCE order=0 size=0 slots=0 regs_local=0 regs_eval=2 bytes=2
-// OPEN: hand-written from the target; one register differs in the scene test.
+// OPEN: first difference: byte 190 (address 0x00413a1e) differs
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=0 size=0 slots=0 regs_local=0 regs_eval=2 bytes=2
 struct POINT { long x, y; };
 struct Screen { char pad0[0x1044]; int scene; char pad1[0x48]; int alternate; int Plays() { return scene >= 0x64 && (scene <= 0x65 || scene == 0x67); } };
 struct View { void fn_00403b00(POINT*); void fn_00403e60(POINT*); void fn_00404360(); };

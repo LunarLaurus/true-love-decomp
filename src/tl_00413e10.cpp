@@ -1,7 +1,8 @@
 // 0x00413e10 OPEN flags=/O2 /GX size=276
 // The gate needs --symbols tables/eh_symbols.toml for this file.
-// GATE: size differs: 304 bytes, declared 276; DISTANCE order=28 size=28 slots=0 regs_local=0 regs_eval=0 bytes=17
-// OPEN: the body is right. The target has one exit sequence shared by both returns, and this has two.
+// OPEN: first difference: size differs: the object's function "?fn_00413e10@S@@QAEHH@Z" is 304 bytes, declared 276
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=28 size=28 slots=0 regs_local=0 regs_eval=0 bytes=17
 struct HDC__;
 struct HWND__;
 extern "C" __declspec(dllimport) HDC__* __stdcall GetDC(HWND__*);

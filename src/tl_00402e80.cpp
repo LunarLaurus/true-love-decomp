@@ -1,7 +1,8 @@
 // 0x00402e80 OPEN flags=/O2 size=208
 // The gate needs --symbols tables/eh_symbols.toml for this file.
-// GATE: byte 50 (address 0x00402eb2) differs; DISTANCE order=10 size=0 slots=0 regs_local=0 regs_eval=0 bytes=5
-// OPEN: the instructions are right. Two values are kept in different argument slots from the target.
+// OPEN: first difference: byte 50 (address 0x00402eb2) differs
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=10 size=0 slots=0 regs_local=0 regs_eval=0 bytes=5
 class Image
 {
 public:

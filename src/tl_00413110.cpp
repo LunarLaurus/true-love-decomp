@@ -1,6 +1,7 @@
 // 0x00413110 OPEN flags=/O2 size=323
-// GATE: byte 2 (address 0x00413112) differs; DISTANCE order=22 size=0 slots=0 regs_local=2 regs_eval=2 bytes=25
-// OPEN: stack layout and two loads differ
+// OPEN: first difference: byte 2 (address 0x00413112) differs
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=22 size=0 slots=0 regs_local=2 regs_eval=2 bytes=25
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
 struct tagRECT { long left, top, right, bottom; };

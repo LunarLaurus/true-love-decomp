@@ -1,6 +1,7 @@
 // 0x00407bc0 OPEN flags=/O2 size=2084
-// GATE: size differs: the object's function "?fn_00407bc0@S2@@QAEXXZ" is 2112 bytes, declared 2084 (if the 28 extra bytes are the file's own static init and exit code, declare behind=28 on the header line); DISTANCE order=555 size=28 slots=0 regs_local=29 regs_eval=112 bytes=1696
-// OPEN: the closest spelling Reddington `search` found, at distance 1765.4 (lower is closer). Names and types are guesses.
+// OPEN: first difference: size differs: the object's function "?fn_00407bc0@S2@@QAEXXZ" is 2112 bytes, declared 2084
+// Tried: Reddington search with --keep-meaning from a hand-written draft.
+// DISTANCE order=531 size=28 slots=0 regs_local=23 regs_eval=98 bytes=1710
 #include <string.h>
 typedef struct S1 S1;
 typedef struct S2 S2;
@@ -101,12 +102,12 @@ void S2::fn_00407bc0(void)
     S1 loc256;
 
     v0 = this->f98;
-    if (v0 <= 0) {
-        v44 = 0;
-        goto L00407bea;
+    if (v0 > 0) {
+        this->f98 = v0 - 1;
+        return;
     }
-    this->f98 = v0 - 1;
-    return;
+    v44 = 0;
+    goto L00407bea;
 L00407bea:
     if (this->fa0 != v44) {
         goto L00408060;
@@ -250,19 +251,19 @@ L00407e05:
 L00407e17:
     v13 = this->f74;
     v14 = v13->f0;
-    if (v14 == 0xa) {
-        goto L00407eba;
+    if (v14 != 0xa) {
+        loc332.f0 = v14;
+        this->f74 = (S1 *)((int)v13 + 1);
+        loc332.f1 = 0;
+        this->f78 -= 1;
+        if (!this->fc8) {
+            goto L00407e51;
+        }
+        v15 = this->fb0;
+        v16 = this->fac;
+        goto L00407e5d;
     }
-    loc332.f0 = v14;
-    this->f74 = (S1 *)((int)v13 + 1);
-    loc332.f1 = 0;
-    this->f78 -= 1;
-    if (!this->fc8) {
-        goto L00407e51;
-    }
-    v15 = this->fb0;
-    v16 = this->fac;
-    goto L00407e5d;
+    goto L00407eba;
 L00407e51:
     v15 = this->fa8;
     v16 = this->fa4;
@@ -320,9 +321,9 @@ L00407f50:
 L00407f87:
     this->fa4 += v30 / 2;
 L00407f99:
-    v31 = v31 - 1;
+    v31 -= 1;
     if (v31 != 0) {
-        v25 = (S1 *)((int)v25 + 1);
+        v25 += 1;
         goto L00407f32;
     }
 L00407f9c:
@@ -337,7 +338,7 @@ L00407fa8:
     loc312.f8 = v32 / 2 * v44 + v9 + 1;
     InvalidateRect(g_00430af4->fd0->f1c, &loc312, 0);
     UpdateWindow(g_00430af4->fd0->f1c);
-    this->f74 = (S1 *)((int)this->f74 + 1);
+    this->f74 += 1;
     this->f78 -= 1;
     goto L00408047;
 L0040801b:
@@ -366,10 +367,7 @@ L00408060:
         goto L004082bf;
     }
     v8 = v68->fbd8;
-    if (this->fc8 == v44) {
-        goto L0040809c;
-    }
-    if (this->f2c != v44) {
+    if ((v44 == this->fc8) || (this->f2c != v44)) {
         goto L0040809c;
     }
     this->fn_00401ca0(v8);
@@ -402,13 +400,10 @@ L004080f1:
         goto L00408117;
     }
     ((char *)&loc256)[v51] = v53;
-    v51 = v51 + 1;
+    v51 += 1;
     v55 = (S1 *)((int)v52 + 1);
     this->f74 = v55;
-    if (v51 == 0xff) {
-        goto L00408117;
-    }
-    if (((char *)&loc257)[v51] == 0x2d) {
+    if ((v51 == 0xff) || (((char *)&loc257)[v51] == 0x2d)) {
         goto L00408117;
     }
     if (v55->f0 != 0x20) {
@@ -419,10 +414,7 @@ L00408117:
     v57 = this->fn_004025d0(&loc264, &loc256, v51);
     v59 = v57->f0;
     v60 = v57->f4;
-    if (!this->fc8) {
-        goto L0040816b;
-    }
-    if ((this->fac + v59) < this->fbc) {
+    if (!this->fc8 || ((this->fac + v59) < this->fbc)) {
         goto L0040816b;
     }
     if (this->fn_00408a00() != 0) {
@@ -474,10 +466,7 @@ L00408270:
     v44 = 0;
     goto L00407bea;
 L00408290:
-    if (v5 <= v44) {
-        goto L004082ac;
-    }
-    if (v7->f0 != 6) {
+    if ((v5 <= v44) || (v7->f0 != 6)) {
         goto L004082ac;
     }
     this->f78 = v5 - 1;
@@ -507,7 +496,7 @@ L004082d4:
     v38->f74 = this->f74;
     v38->f98 = v44;
     v38->fa0 = v44;
-    if (v38->f9c == v44) {
+    if (v44 == v38->f9c) {
         goto L0040833c;
     }
     v38->fn_00407bc0();

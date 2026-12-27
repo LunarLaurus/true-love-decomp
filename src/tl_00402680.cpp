@@ -1,7 +1,8 @@
 // 0x00402680 OPEN flags=/O2 size=186
 // The gate needs --symbols tables/eh_symbols.toml for this file.
-// GATE: byte 137 (address 0x00402709) differs; DISTANCE order=0 size=0 slots=0 regs_local=7 regs_eval=1 bytes=8
-// OPEN: every instruction and its order is right. Only the registers holding the pointer and the counts differ.
+// OPEN: first difference: byte 137 (address 0x00402709) differs
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=0 size=0 slots=0 regs_local=7 regs_eval=1 bytes=8
 class Image
 {
 public:

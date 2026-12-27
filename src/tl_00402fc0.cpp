@@ -1,7 +1,8 @@
 // 0x00402fc0 OPEN flags=/O2 size=325
 // SYMBOL: ?fn_00402fc0@S2@@QAEXPAUtagPOINT@@PAUS1@@PAUtagRECT@@@Z
-// GATE: byte 7 (address 0x00402fc7) differs; DISTANCE order=38 size=0 slots=0 regs_local=12 regs_eval=18 bytes=173
-// OPEN: position copied as a point
+// OPEN: first difference: byte 7 (address 0x00402fc7) differs
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=38 size=0 slots=0 regs_local=12 regs_eval=18 bytes=173
 struct tagPOINT { long x, y; };
 struct tagRECT { long left, top, right, bottom; };
 extern "C" __declspec(dllimport) int __stdcall IntersectRect(tagRECT*, const tagRECT*, const tagRECT*);

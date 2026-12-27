@@ -1,7 +1,8 @@
 // 0x00408510 OPEN flags=/O2 size=228
 // SYMBOL: ?fn_00408510@S4@@QAEXXZ
-// GATE: byte 2 (address 0x00408512) differs; DISTANCE order=24 size=0 slots=0 regs_local=5 regs_eval=4 bytes=35
-// OPEN: one stack slot more than the target and the address terms are added in the other order.
+// OPEN: first difference: byte 2 (address 0x00408512) differs
+// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// DISTANCE order=24 size=0 slots=0 regs_local=5 regs_eval=4 bytes=35
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
 struct tagRECT { long left, top, right, bottom; };

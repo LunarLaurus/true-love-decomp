@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 620, 35,843 bytes of at most 134,749 (26.60 percent)
+Matched functions: 671, 45,144 bytes of at most 134,749 (33.50 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 620, 35,843 bytes (26.60 percent) | not recorded | contributor-claimed |
-| The program's own code | 690 | 77,776 | 321, 17,544 bytes (22.56 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 671, 45,144 bytes (33.50 percent) | not recorded | contributor-claimed |
+| The program's own code | 690 | 77,776 | 372, 26,845 bytes (34.52 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 401 | 37,195 | 299, 18,299 bytes (49.20 percent) | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -127,6 +127,9 @@ against the original and no byte masked.
 - Held back from the same work, though the gate printed `SAME`: 0x0041885b and 0x00418878 (run-time library code),
   0x00415fb3 and 0x0042509e (not function starts in `tables/functions.csv`). Nine more were `DIFFERENT` once their
   padding arrays were removed; 0x004055c0 and 0x004244c4 of them now match as seeds.
+- 27 December 2026: 51 more of the program's own functions, most of them C++ with exception frames (`/O2 /GX`).
+  The check needs `--symbols tables/eh_symbols.toml`. 0x0040bff0, 0x0040db00 and 0x0040dc60 also need
+  `patches/reddington/0001`.
 
 ## Next
 

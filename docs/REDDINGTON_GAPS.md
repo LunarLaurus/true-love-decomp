@@ -205,3 +205,14 @@ symbol file, all 14 suggestions that could be compared agreed with the entries m
   drafter could propose these entries instead of a person writing them.
 - A source that compiles to several functions needs the `// SYMBOL:` line. The list writer could choose the only symbol
   of the right size.
+
+## Search on near misses
+
+`search` refused 7 of 8 near misses written in C++, for `new`, `delete` or a helper function in the file.
+`patches/reddington/0002` fixes that. With it, all eight are searched and none matches yet. Still to add:
+
+- Sources a few bytes away only in stack slots (0x00402e80, 0x00407300) need moves that change which local or
+  argument gets which slot: splitting or merging a variable, and adding or removing a named intermediate.
+- 0x004054d0 and 0x00402680 differ only in register choice. No current move reaches them.
+- The search gives up on a source beyond `--furthest`, and reports "1 spellings". The line could say that the
+  distance limit stopped it.

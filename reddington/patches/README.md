@@ -24,5 +24,6 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0017 | `keep` and `score` read the switches from the first header line, so a source that also heads its clean-up routines is measured. |
 | 0018 | New command `diff`: the target's instructions beside a source's, registers kept, addresses masked. Replaces a project script. |
 | 0019 | New command `cleanups`: finds each function's exception clean-up routines through the target's unwind table and heads those that are `SAME`. Replaces three project scripts, and found 53 routines they had missed. |
+| 0020 | `--add-symbols`: writes the address the target implies for each new name into the symbol map, prints it and gates again. Opt-in; upstream leaves this to a person and need not take it. |
 
 The patches change Reddington code, which is under the Apache License 2.0.

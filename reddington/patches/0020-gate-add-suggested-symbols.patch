@@ -1,0 +1,303 @@
+From 63021197254dc623535e2589e114f8336720c344 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:31:02 +0000
+Subject: [PATCH] gate: add the symbol addresses the target implies, when asked
+
+--add-symbols writes to the symbol file the suggested entries for names it does
+not hold, prints each one and gates again. keep takes them out when it keeps
+nothing.
+---
+ cmd/reddington-x86gate/keep.go                | 17 ++++++-
+ cmd/reddington-x86gate/learn.go               | 42 ++++++++++++++++
+ cmd/reddington-x86gate/learn_test.go          | 14 ++++++
+ cmd/reddington-x86gate/main.go                |  8 +++-
+ docs/X86-GATE.md                              |  8 ++++
+ docs/settings.md                              |  1 +
+ internal/adapters/x86/gate/addsymbols.go      | 48 +++++++++++++++++++
+ internal/adapters/x86/gate/addsymbols_test.go | 28 +++++++++++
+ internal/settings/catalog_x86gate.go          |  3 ++
+ 9 files changed, 166 insertions(+), 3 deletions(-)
+ create mode 100644 cmd/reddington-x86gate/learn.go
+ create mode 100644 cmd/reddington-x86gate/learn_test.go
+ create mode 100644 internal/adapters/x86/gate/addsymbols.go
+ create mode 100644 internal/adapters/x86/gate/addsymbols_test.go
+
+diff --git a/cmd/reddington-x86gate/keep.go b/cmd/reddington-x86gate/keep.go
+index 280bb61..3dfb106 100644
+--- a/cmd/reddington-x86gate/keep.go
++++ b/cmd/reddington-x86gate/keep.go
+@@ -79,7 +79,19 @@ func runKeep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 	if err := os.WriteFile(*into, fresh, 0o644); err != nil { //nolint:gosec // G306: a source
+ 		return fail(err)
+ 	}
+-	after, err := gate.Check(context.Background(), cfg, runner)
++	// Entries added for a candidate that is not kept are taken out again.
++	var symbols []byte
++	if *c.addSymbols && *c.symbolsFile != "" {
++		if symbols, err = os.ReadFile(*c.symbolsFile); err != nil {
++			return fail(err)
++		}
++		defer func() {
++			if !written {
++				_ = os.WriteFile(*c.symbolsFile, symbols, 0o644) //nolint:gosec // G306: a project file
++			}
++		}()
++	}
++	after, added, err := c.check(&cfg, runner)
+ 	var compileErr *gate.CompileError
+ 	var refused *gate.RefusedError
+ 	switch {
+@@ -98,6 +110,9 @@ func runKeep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 		return fail(err)
+ 	}
+ 	written = true
++	for _, a := range added {
++		_, _ = fmt.Fprintf(stdout, "ADDED %s 0x%08x\n", a.Name, a.Address)
++	}
+ 	return 0
+ }
+ 
+diff --git a/cmd/reddington-x86gate/learn.go b/cmd/reddington-x86gate/learn.go
+new file mode 100644
+index 0000000..3fb6813
+--- /dev/null
++++ b/cmd/reddington-x86gate/learn.go
+@@ -0,0 +1,42 @@
++package main
++
++import (
++	"context"
++	"errors"
++
++	"reddington/internal/adapters/x86/gate"
++)
++
++// maxLearnRounds bounds how often one run of check gates again after adding entries.
++const maxLearnRounds = 3
++
++// check gates one function. With --add-symbols it also writes to the symbol file the addresses the target implies for
++// names the file does not hold, and gates again with them, until there is nothing more to add. It returns what it added.
++func (c *common) check(cfg *gate.Config, runner gate.Runner) (gate.Verdict, []gate.Added, error) {
++	if !*c.addSymbols {
++		v, err := gate.Check(context.Background(), *cfg, runner)
++		return v, nil, err
++	}
++	switch {
++	case *c.symbolsFile == "":
++		return gate.Verdict{}, nil, errors.New("--add-symbols needs --symbols")
++	case *c.symbolsSHA != "":
++		return gate.Verdict{}, nil, errors.New("--add-symbols writes the symbol file, so it cannot be pinned with --symbols-sha256")
++	}
++	var all []gate.Added
++	for round := 0; ; round++ {
++		cfg.Suggestions = &gate.Suggestions{}
++		v, err := gate.Check(context.Background(), *cfg, runner)
++		if err != nil || round == maxLearnRounds {
++			return v, all, err
++		}
++		added, err := gate.AddSymbols(*c.symbolsFile, cfg.Function.Source, cfg.Symbols, cfg.Suggestions)
++		if err != nil || len(added) == 0 {
++			return v, all, err
++		}
++		all = append(all, added...)
++		if cfg.Symbols, err = gate.LoadSymbols(*c.symbolsFile, ""); err != nil {
++			return v, all, err
++		}
++	}
++}
+diff --git a/cmd/reddington-x86gate/learn_test.go b/cmd/reddington-x86gate/learn_test.go
+new file mode 100644
+index 0000000..1015505
+--- /dev/null
++++ b/cmd/reddington-x86gate/learn_test.go
+@@ -0,0 +1,14 @@
++package main
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestAddSymbolsRefusesAPinnedFile(t *testing.T) {
++	scratch(t, "int f() { return 0; }")
++	got, _, errText := gateRun(t, &stub{}, "--add-symbols", "--symbols", "s.toml", "--symbols-sha256", strings.Repeat("0", 64))
++	if got != 3 || errText == "" {
++		t.Fatalf("exit %d, stderr %q", got, errText)
++	}
++}
+diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
+index 72da77d..7994bd6 100644
+--- a/cmd/reddington-x86gate/main.go
++++ b/cmd/reddington-x86gate/main.go
+@@ -12,7 +12,6 @@
+ package main
+ 
+ import (
+-	"context"
+ 	"errors"
+ 	"flag"
+ 	"fmt"
+@@ -91,6 +90,7 @@ type common struct {
+ 	functionsSHA, symbolsSHA                                        *string
+ 	maxMasked                                                       *int
+ 	strictPaths, fromNames, fromHeader, movedBlocks, suggestSymbols *bool
++	addSymbols                                                      *bool
+ 	includeDirs, importLibs                                         *[]string
+ }
+ 
+@@ -117,6 +117,7 @@ func addCommon(fs *flag.FlagSet) *common {
+ 		fromNames:       set.Bool(settings.X86SymbolsFromNames),
+ 		movedBlocks:     set.Bool(settings.X86MovedBlocks),
+ 		suggestSymbols:  set.Bool(settings.X86SuggestSymbols),
++		addSymbols:      set.Bool(settings.X86AddSymbols),
+ 		symbolsFile:     set.String(settings.X86SymbolsFile),
+ 	}
+ }
+@@ -238,7 +239,10 @@ func runSingle(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+ 	if *c.suggestSymbols {
+ 		cfg.Suggestions = &gate.Suggestions{}
+ 	}
+-	verdict, err := gate.Check(context.Background(), cfg, runner)
++	verdict, added, err := c.check(&cfg, runner)
++	for _, a := range added {
++		_, _ = fmt.Fprintf(stdout, "ADDED %s 0x%08x\n", a.Name, a.Address)
++	}
+ 	var compileErr *gate.CompileError
+ 	var refused *gate.RefusedError
+ 	switch {
+diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
+index 3b1df06..456ff24 100644
+--- a/docs/X86-GATE.md
++++ b/docs/X86-GATE.md
+@@ -565,6 +565,14 @@ function. The output is a disassembly of the program: read it, do not commit it.
+ routine and frame handler that no source heads yet as `<symbol>|cleanup:N`. Those that say `SAME` get a `MATCH` header
+ behind the parent's. No function list and no addresses are needed. Visual C++ frames only.
+ 
++## `--add-symbols`: fill the symbol map while matching
++
++`--suggest-symbols` prints the address the target implies for each name the map does not hold, and a person adds it.
++`--add-symbols` (single function and `keep`) adds it instead, prints an `ADDED name address` line for each and gates
++again. Names the references disagree about are left out. An added entry makes that reference resolve whatever the source
++meant by the name, so read the lines. `keep` takes them out again when it does not keep the candidate. It cannot be used
++with `--symbols-sha256`.
++
+ ## `port`: use what another program already matched
+ 
+ Two releases of a program, or two programs built from shared sources, hold many of the same functions at other addresses.
+diff --git a/docs/settings.md b/docs/settings.md
+index 011741d..066da29 100644
+--- a/docs/settings.md
++++ b/docs/settings.md
+@@ -299,6 +299,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | scaffold.publisher | --publisher | REDDINGTON_SCAFFOLD_PUBLISHER | empty | string | the game's publisher |
+ | scaffold.rights | --rights | REDDINGTON_SCAFFOLD_RIGHTS | empty | string | who holds the rights, for the disclaimer (default: the publisher) |
+ | scaffold.title | --title | flag only: a per-run argument | empty | string | the game's name |
++| x86gate.add_symbols | --add-symbols | flag only: it writes a file of the project | empty | boolean | single function and keep: add to --symbols the address the target implies for each new name, show it and gate again |
+ | x86gate.also | --also | flag only: it depends on the program | empty | list | search: another switch set some of the program's files were built with; a function is searched under the one its drafts come nearest with; repeat for several |
+ | x86gate.callees | --callees | flag only: a per-run mode | empty | boolean | libmatch: also name the functions below the 8-byte floor that a named library function calls |
+ | x86gate.candidate | --candidate | flag only: a per-run argument | empty | string | keep, diff: the source that holds the attempt at a function |
+diff --git a/internal/adapters/x86/gate/addsymbols.go b/internal/adapters/x86/gate/addsymbols.go
+new file mode 100644
+index 0000000..8793364
+--- /dev/null
++++ b/internal/adapters/x86/gate/addsymbols.go
+@@ -0,0 +1,48 @@
++package gate
++
++import (
++	"fmt"
++	"os"
++	"slices"
++	"strings"
++)
++
++// Added is one entry AddSymbols wrote to the symbol file.
++type Added struct {
++	Name    string
++	Address uint32
++}
++
++// AddSymbols appends to the symbol file an entry for every name the collector holds one address for and held does not
++// name. The names the compiler numbers within one file (_$E1 and the like) are scoped to source. It is for a person who
++// asks for it: an entry taken from the target makes that reference resolve whatever the source meant by the name, so each
++// one is returned to be shown and checked. It returns what it wrote.
++func AddSymbols(path, source string, held map[string]uint32, s *Suggestions) ([]Added, error) {
++	if s == nil {
++		return nil, nil
++	}
++	var added []Added
++	for name, address := range s.addr {
++		key := name
++		if strings.HasPrefix(name, "_$E") {
++			key = source + "|" + name
++		}
++		if _, ok := held[key]; !ok && !s.conflict[name] {
++			added = append(added, Added{Name: key, Address: address})
++		}
++	}
++	if len(added) == 0 {
++		return nil, nil
++	}
++	slices.SortFunc(added, func(a, b Added) int { return strings.Compare(a.Name, b.Name) })
++	raw, err := os.ReadFile(path) //nolint:gosec // G304: the symbol file the caller names
++	if err != nil {
++		return nil, err
++	}
++	var b strings.Builder
++	b.WriteString(strings.TrimRight(string(raw), "\n") + "\n")
++	for _, a := range added {
++		fmt.Fprintf(&b, "\n[[symbol]]\nname = %q\naddress = \"0x%08x\"\n", a.Name, a.Address)
++	}
++	return added, os.WriteFile(path, []byte(b.String()), 0o644) //nolint:gosec // G306: a project file
++}
+diff --git a/internal/adapters/x86/gate/addsymbols_test.go b/internal/adapters/x86/gate/addsymbols_test.go
+new file mode 100644
+index 0000000..55e1150
+--- /dev/null
++++ b/internal/adapters/x86/gate/addsymbols_test.go
+@@ -0,0 +1,28 @@
++package gate
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++func TestAddSymbolsWritesOnlyNewUnconflictedNamesAndScopesNumberedOnes(t *testing.T) {
++	path := filepath.Join(t.TempDir(), "s.toml")
++	if err := os.WriteFile(path, []byte("[[symbol]]\nname = \"held\"\naddress = \"0x00401000\"\n"), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	s := &Suggestions{}
++	s.add("held", 0x402000)
++	s.add("?f@@YAXXZ", 0x403000)
++	s.add("_$E1", 0x404000)
++	s.add("twice", 0x405000)
++	s.add("twice", 0x406000)
++	added, err := AddSymbols(path, "src/a.cpp", map[string]uint32{"held": 0x401000}, s)
++	if err != nil || len(added) != 2 || added[0].Name != "?f@@YAXXZ" || added[1].Name != "src/a.cpp|_$E1" {
++		t.Fatalf("added %v, %v", added, err)
++	}
++	got, err := LoadSymbols(path, "")
++	if err != nil || len(got) != 3 || got["?f@@YAXXZ"] != 0x403000 {
++		t.Fatalf("loaded %v, %v", got, err)
++	}
++}
+diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
+index 88f49c0..cec9502 100644
+--- a/internal/settings/catalog_x86gate.go
++++ b/internal/settings/catalog_x86gate.go
+@@ -42,6 +42,9 @@ var (
+ 	X86MovedBlocks = define(Spec{Key: "x86gate.moved_blocks", Command: "reddington-x86gate", Flag: "moved-blocks", Kind: KindBool,
+ 		FlagOnly: "a gate strictness: the environment must not loosen a verdict",
+ 		Help:     "compare a function that is not SAME again, following blocks a tool moved after linking; an equal one is SAME-MOVED, never SAME, and exits 4"})
++	// X86AddSymbols writes the suggested entries into the symbol file.
++	X86AddSymbols = define(Spec{Key: "x86gate.add_symbols", Command: "reddington-x86gate", Flag: "add-symbols", Kind: KindBool, FlagOnly: "it writes a file of the project",
++		Help: "single function and keep: add to --symbols the address the target implies for each new name, show it and gate again"})
+ 	// X86SuggestSymbols prints the symbol-file entries a run was missing.
+ 	X86SuggestSymbols = define(Spec{Key: "x86gate.suggest_symbols", Command: "reddington-x86gate", Flag: "suggest-symbols", Kind: KindBool,
+ 		FlagOnly: "it only adds report lines",
+-- 
+2.43.0
+

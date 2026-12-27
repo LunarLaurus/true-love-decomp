@@ -1,52 +1,40 @@
-// 0x0040d630 OPEN flags=/O2 size=210
-// GATE: size differs: the object's function "?fn_0040d630@S3@@QAEHXZ" is 144 bytes, declared 210; DISTANCE order=40 size=66 slots=0 regs_local=1 regs_eval=3 bytes=120
-// OPEN: the closest spelling Reddington `search` found, at distance 185.5 (lower is closer). Names and types are guesses.
-typedef struct S1 S1;
-typedef struct S2 S2;
-typedef struct S3 S3;
-typedef struct S4 S4;
-typedef struct S5 S5;
-struct S1 { unsigned char f0; };
-struct S2 { unsigned char f0; unsigned char f1; };
-struct S3 { int unk0[1041]; int f1044; int unk1048; int unk104c; int unk1050; S1 *f1054; int fn_0040d630(void); int fn_0040d710(void); };
-struct S4 { int unk0[52]; S5 *fd0; };
-struct S5 { int unk0[2361]; int f24e4; int f24e8; int f24ec; int f24f0; };
-extern S4 *g_00430af4;
-
-int S3::fn_0040d630(void)
+// 0x0040d630 MATCH flags=/O2 size=210
+inline int Read(const unsigned char* p) { int w; ((unsigned char*)&w)[1] = p[0]; ((unsigned char*)&w)[0] = p[1]; return w; }
+struct W { char pad0[0x24e4]; int f24e4; int f24e8; int f24ec; int f24f0; };
+struct G { char pad0[0xd0]; W* fd0; };
+extern G* g_00430af4;
+struct S
 {
-    S1 *v0;
-    unsigned char v1;
-    S1 *v2;
-    int v3;
-    S4 *v4;
-    int v5;
-    int v6;
-    S5 *v7;
-    S2 *v8;
+    // STAND-IN: S, layout between the named fields unknown
+    char pad_0000[0x1044];
+    int f1044;
+    char pad_1048[0xc];
+    unsigned char* f1054;
+    int fn_0040d630();
+    void fn_0040d710();
+};
 
-    v0 = this->f1054;
-    v1 = v0->f0;
-    v2 = (S1 *)((int)v0 + 1);
-    v3 = v1 - 0;
-    this->f1054 = v2;
-    if (v3) {
-        if (v3 - 1) {
-            goto L0040d6fa;
-        }
-        v4 = g_00430af4;
-        v5 = (int)v2 + 2;
-        v6 = v5 + 2;
-        v7 = v4->fd0;
-        v8 = (S2 *)(v6 + 2);
-        v7->f24e4 = *(char *)((char *)v6 - 3) & 0xffff;
-        v7->f24e8 = *(char *)((char *)v8 - 3) & 0xffff;
-        v7->f24ec = *(char *)((char *)v8 - 1) & 0xffff;
-        v7->f24f0 = v8->f1 & 0xffff;
-        this->f1044 = -1;
-        return 1;
+int S::fn_0040d630()
+{
+    int k = *f1054;
+    f1054++;
+    switch (k) {
+    case 0:
+        fn_0040d710();
+        break;
+    case 1: {
+        W* w = g_00430af4->fd0;
+        unsigned char* s = f1054;
+        w->f24e4 = Read(s) & 0xffff;
+        s += 2;
+        w->f24e8 = Read(s) & 0xffff;
+        s += 2;
+        w->f24ec = Read(s) & 0xffff;
+        s += 2;
+        w->f24f0 = Read(s) & 0xffff;
+        f1044 = -1;
+        break;
     }
-    this->fn_0040d710();
-L0040d6fa:
+    }
     return 1;
 }

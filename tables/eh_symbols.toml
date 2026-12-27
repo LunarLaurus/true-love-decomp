@@ -915,3 +915,23 @@ address = "0x0041d74b"
 [[symbol]]
 name = "_rand"
 address = "0x00415483"
+
+[[symbol]]
+name = "??0CFile@@QAE@XZ"
+address = "0x004209b5"
+
+[[symbol]]
+name = "?Open@CFile@@UAEHPBDIPAX@Z"
+address = "0x00420b67"
+
+[[symbol]]
+name = "?Write@CFile@@UAEXPBXI@Z"
+address = "0x00420cbe"
+
+[[symbol]]
+name = "??_7CGdiObject@@6B@"
+address = "0x00429620"
+
+[[symbol]]
+name = "?DeleteObject@CGdiObject@@QAEHXZ"
+address = "0x004223b2"

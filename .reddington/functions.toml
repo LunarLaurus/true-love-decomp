@@ -281,6 +281,14 @@ flags = "/O2"
 symbol = "fn_00403310"
 
 [[function]]
+name = "tl_00403450"
+source = "src/tl_00403450.cpp"
+address = "0x00403450"
+size = 202
+flags = "/O2 /GX"
+symbol = "?fn_00403450@S@@QAEXPBUtagRECT@@EPAVCPalette@@@Z"
+
+[[function]]
 name = "tl_00403520"
 source = "src/tl_00403520.cpp"
 address = "0x00403520"
@@ -1423,6 +1431,14 @@ address = "0x00409dd0"
 size = 44
 flags = "/O2"
 symbol = "fn_00409dd0"
+
+[[function]]
+name = "tl_00409f70"
+source = "src/tl_00409f70.cpp"
+address = "0x00409f70"
+size = 169
+flags = "/O2 /GX"
+symbol = "?fn_00409f70@S@@QAEXXZ"
 
 [[function]]
 name = "tl_0040a020"
@@ -7385,6 +7401,22 @@ flags = "/O2 /GX"
 symbol = "??1g_00429620@@UAE@XZ|cleanup:1"
 
 [[function]]
+name = "tl_00403450_00427020"
+source = "src/tl_00403450.cpp"
+address = "0x00427020"
+size = 8
+flags = "/O2 /GX"
+symbol = "?fn_00403450@S@@QAEXPBUtagRECT@@EPAVCPalette@@@Z|cleanup:0"
+
+[[function]]
+name = "tl_00403450_00427028"
+source = "src/tl_00403450.cpp"
+address = "0x00427028"
+size = 10
+flags = "/O2 /GX"
+symbol = "?fn_00403450@S@@QAEXPBUtagRECT@@EPAVCPalette@@@Z|cleanup:1"
+
+[[function]]
 name = "tl_004035d0_00427040"
 source = "src/tl_004035d0.cpp"
 address = "0x00427040"
@@ -7655,6 +7687,30 @@ address = "0x00427323"
 size = 10
 flags = "/O2 /GX"
 symbol = "?fn_00408dd0@S@@QAEXPBD@Z|cleanup:2"
+
+[[function]]
+name = "tl_00409f70_004273e0"
+source = "src/tl_00409f70.cpp"
+address = "0x004273e0"
+size = 8
+flags = "/O2 /GX"
+symbol = "?fn_00409f70@S@@QAEXXZ|cleanup:0"
+
+[[function]]
+name = "tl_00409f70_004273e8"
+source = "src/tl_00409f70.cpp"
+address = "0x004273e8"
+size = 8
+flags = "/O2 /GX"
+symbol = "?fn_00409f70@S@@QAEXXZ|cleanup:1"
+
+[[function]]
+name = "tl_00409f70_004273f0"
+source = "src/tl_00409f70.cpp"
+address = "0x004273f0"
+size = 10
+flags = "/O2 /GX"
+symbol = "?fn_00409f70@S@@QAEXXZ|cleanup:2"
 
 [[function]]
 name = "tl_0040d850_00427470"

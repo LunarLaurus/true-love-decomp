@@ -2079,6 +2079,14 @@ flags = "/O2"
 symbol = "fn_00410810"
 
 [[function]]
+name = "tl_00410a50"
+source = "src/tl_00410a50.cpp"
+address = "0x00410a50"
+size = 185
+flags = "/O2"
+symbol = "?fn_00410a50@S1@@QAEXHPAUtagPOINT@@PAUtagSIZE@@HHH@Z"
+
+[[function]]
 name = "tl_00410c70"
 source = "src/tl_00410c70.cpp"
 address = "0x00410c70"
@@ -2109,6 +2117,14 @@ address = "0x00413260"
 size = 111
 flags = "/O2"
 symbol = "fn_00413260"
+
+[[function]]
+name = "tl_004132d0"
+source = "src/tl_004132d0.cpp"
+address = "0x004132d0"
+size = 213
+flags = "/O2"
+symbol = "?fn_004132d0@S1@@QAEXEHH@Z"
 
 [[function]]
 name = "tl_004133b0"

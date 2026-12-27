@@ -1003,3 +1003,23 @@ address = "0x00421d7f"
 [[symbol]]
 name = "?FromHandle@CWnd@@SGPAV1@PAX@Z"
 address = "0x0041e52b"
+
+[[symbol]]
+name = "??0Bits@@QAE@H@Z"
+address = "0x00405350"
+
+[[symbol]]
+name = "??0Bytes@@QAE@H@Z"
+address = "0x00405260"
+
+[[symbol]]
+name = "??0List@@QAE@H@Z"
+address = "0x0040ea90"
+
+[[symbol]]
+name = "??0Script@@QAE@PBD00@Z"
+address = "0x00404a90"
+
+[[symbol]]
+name = "??0Table@@QAE@XZ"
+address = "0x0040ee60"

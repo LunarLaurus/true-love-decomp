@@ -1417,6 +1417,14 @@ flags = "/O2 /GX"
 symbol = "?fn_00408dd0@S@@QAEXPBD@Z"
 
 [[function]]
+name = "tl_00408ed0"
+source = "src/tl_00408ed0.cpp"
+address = "0x00408ed0"
+size = 982
+flags = "/O2 /GX"
+symbol = "??0Engine@@QAE@XZ"
+
+[[function]]
 name = "tl_004092b0"
 source = "src/tl_004092b0.cpp"
 address = "0x004092b0"
@@ -7871,6 +7879,94 @@ address = "0x00427323"
 size = 10
 flags = "/O2 /GX"
 symbol = "?fn_00408dd0@S@@QAEXPBD@Z|cleanup:2"
+
+[[function]]
+name = "tl_00408ed0_00427330"
+source = "src/tl_00408ed0.cpp"
+address = "0x00427330"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0Engine@@QAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_00408ed0_0042733b"
+source = "src/tl_00408ed0.cpp"
+address = "0x0042733b"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0Engine@@QAE@XZ|cleanup:1"
+
+[[function]]
+name = "tl_00408ed0_00427346"
+source = "src/tl_00408ed0.cpp"
+address = "0x00427346"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0Engine@@QAE@XZ|cleanup:2"
+
+[[function]]
+name = "tl_00408ed0_00427351"
+source = "src/tl_00408ed0.cpp"
+address = "0x00427351"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0Engine@@QAE@XZ|cleanup:3"
+
+[[function]]
+name = "tl_00408ed0_0042735c"
+source = "src/tl_00408ed0.cpp"
+address = "0x0042735c"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0Engine@@QAE@XZ|cleanup:4"
+
+[[function]]
+name = "tl_00408ed0_00427367"
+source = "src/tl_00408ed0.cpp"
+address = "0x00427367"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0Engine@@QAE@XZ|cleanup:5"
+
+[[function]]
+name = "tl_00408ed0_00427372"
+source = "src/tl_00408ed0.cpp"
+address = "0x00427372"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0Engine@@QAE@XZ|cleanup:6"
+
+[[function]]
+name = "tl_00408ed0_0042737d"
+source = "src/tl_00408ed0.cpp"
+address = "0x0042737d"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0Engine@@QAE@XZ|cleanup:7"
+
+[[function]]
+name = "tl_00408ed0_00427388"
+source = "src/tl_00408ed0.cpp"
+address = "0x00427388"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0Engine@@QAE@XZ|cleanup:8"
+
+[[function]]
+name = "tl_00408ed0_00427393"
+source = "src/tl_00408ed0.cpp"
+address = "0x00427393"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0Engine@@QAE@XZ|cleanup:9"
+
+[[function]]
+name = "tl_00408ed0_0042739e"
+source = "src/tl_00408ed0.cpp"
+address = "0x0042739e"
+size = 10
+flags = "/O2 /GX"
+symbol = "??0Engine@@QAE@XZ|cleanup:10"
 
 [[function]]
 name = "tl_00409e00_004273b0"

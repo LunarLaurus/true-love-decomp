@@ -903,3 +903,11 @@ address = "0x00426a70"
 [[symbol]]
 name = "_atexit"
 address = "0x004158f8"
+
+[[symbol]]
+name = "??1Frame@@QAE@XZ"
+address = "0x004151c0"
+
+[[symbol]]
+name = "??0CString@@QAE@ABU0@@Z"
+address = "0x0041d74b"

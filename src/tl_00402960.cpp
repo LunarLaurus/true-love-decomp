@@ -59,15 +59,15 @@ void S3::fn_00402960(int p1)
     this->fb90 = 0;
     return;
 L004029da:
-    v1->fn_00405240(v1->fn_004051e0() - 1);
-    v1->fn_004051c0(&loc28, 1);
     v3 = loc28.f0;
+    v1->fn_00405240(v1->fn_004051e0() - 1);
     v4 = v3 & 0xff;
-    this->fb90 = v4;
-    v1->fn_00405240(-1 - (v4 << 7));
+    v1->fn_004051c0(&loc28, 1);
     v5 = this->fb94;
     v17 = 0;
     v7 = v5->f4;
+    this->fb90 = v4;
+    v1->fn_00405240(-1 - (v4 << 7));
     v8 = v7->f4;
     loc28.fc = v8;
     if (this->fb90 <= 0) {
@@ -77,9 +77,9 @@ L004029da:
     v9 = v8 / 2;
     v10 = (S1 *)((int)this + 0xe);
     for (;;) {
-        v1->fn_004051c0((S2 *)((int)v10 - 0xe), 0x14);
         *(short *)((char *)v10 - 2) = (short)((*(char *)((char *)v10 - 1) & -0xff01) | ((unsigned char)*(char *)((char *)v10 - 2) << 8));
         *(short *)v10 = (short)((v10->f1 & -0xff01) | (v10->f0 << 8));
+        v1->fn_004051c0((S2 *)((int)v10 - 0xe), 0x14);
         *(short *)((char *)v10 + 2) = (short)(((v10->f3 & -0xff01) | (v10->f2 << 8)) << 3);
         *(short *)((char *)v10 + 4) = (short)((v10->f5 & -0xff01) | (v10->f4 << 8));
         v12 = (S2 *)((int)v10 + 0xa);

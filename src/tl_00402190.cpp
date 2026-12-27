@@ -49,8 +49,8 @@ int S4::fn_00402190(S5 *p1)
     }
     this->f2c = 0;
     v1 = p1->f4;
-    p1 = p1->f8;
     v2 = v1->f4;
+    p1 = p1->f8;
     if (this->f24 > 0) {
         v4 = 0;
         do {
@@ -76,9 +76,9 @@ L00402208:
     loc16.f0 = v12;
     loc16.f8 = this->f20 + v12;
     loc16.f4 = v13;
-    loc16.fc = this->f24 + v13;
-    InvalidateRect(g_00430af4->fd0->f1c, &loc16, 0);
     UpdateWindow(g_00430af4->fd0->f1c);
+    InvalidateRect(g_00430af4->fd0->f1c, &loc16, 0);
+    loc16.fc = this->f24 + v13;
     ((S3 *)((int)g_00430af4->fd0 + 0x3c))->fn_00402b30();
     return 1;
 }

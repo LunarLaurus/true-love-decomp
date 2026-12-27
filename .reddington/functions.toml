@@ -2789,6 +2789,14 @@ flags = "/O1"
 symbol = "fn_0041cd07"
 
 [[function]]
+name = "tl_0041cde3"
+source = "src/tl_0041cde3.cpp"
+address = "0x0041cde3"
+size = 267
+flags = "/O1 /GX"
+symbol = "?OnIdle@CWinThread@@QAEHJ@Z"
+
+[[function]]
 name = "tl_0041ceee"
 source = "src/tl_0041ceee.cpp"
 address = "0x0041ceee"
@@ -2835,6 +2843,14 @@ address = "0x0041d24d"
 size = 43
 flags = "/O1 /GX"
 symbol = "??1CCmdTarget@@UAE@XZ"
+
+[[function]]
+name = "tl_0041d37f"
+source = "src/tl_0041d37f.cpp"
+address = "0x0041d37f"
+size = 271
+flags = "/O1 /GX"
+symbol = "?OnCmdMsg@CCmdTarget@@UAEHIHPAXPAUAFX_CMDHANDLERINFO@@@Z"
 
 [[function]]
 name = "tl_0041d4a1"
@@ -4891,6 +4907,14 @@ flags = "/O1"
 symbol = "?GetIconWndClass@CFrameWnd@@QAEPBDKI@Z"
 
 [[function]]
+name = "tl_00423d0a"
+source = "src/tl_00423d0a.cpp"
+address = "0x00423d0a"
+size = 202
+flags = "/O1 /GX"
+symbol = "?LoadFrame@CFrameWnd@@QAEHIKPAVCWnd@@PAUCCreateContext@@@Z"
+
+[[function]]
 name = "tl_00423e0a"
 source = "src/tl_00423e0a.cpp"
 address = "0x00423e0a"
@@ -4987,12 +5011,28 @@ flags = "/O1"
 symbol = "fn_004245f1"
 
 [[function]]
+name = "tl_0042460f"
+source = "src/tl_0042460f.cpp"
+address = "0x0042460f"
+size = 385
+flags = "/O1 /GX"
+symbol = "?OnInitMenuPopup@CFrameWnd@@QAEXPAVCMenu@@IH@Z"
+
+[[function]]
 name = "tl_00424790"
 source = "src/tl_00424790.cpp"
 address = "0x00424790"
 size = 273
 flags = "/O1"
 symbol = "fn_00424790"
+
+[[function]]
+name = "tl_00424908"
+source = "src/tl_00424908.cpp"
+address = "0x00424908"
+size = 197
+flags = "/O1 /GX"
+symbol = "?OnSetMessageString@CFrameWnd@@QAEJIJ@Z"
 
 [[function]]
 name = "tl_004249e3"
@@ -6415,6 +6455,22 @@ address = "0x0042795b"
 size = 14
 flags = "/O1 /GX"
 symbol = "??1CFrameWnd@@UAE@XZ|cleanup:2"
+
+[[function]]
+name = "tl_00423d0a_00427974"
+source = "src/tl_00423d0a.cpp"
+address = "0x00427974"
+size = 8
+flags = "/O1 /GX"
+symbol = "?LoadFrame@CFrameWnd@@QAEHIKPAVCWnd@@PAUCCreateContext@@@Z|cleanup:0"
+
+[[function]]
+name = "tl_00424908_0042799c"
+source = "src/tl_00424908.cpp"
+address = "0x0042799c"
+size = 8
+flags = "/O1 /GX"
+symbol = "?OnSetMessageString@CFrameWnd@@QAEJIJ@Z|cleanup:0"
 
 [[function]]
 name = "tl_00424a2b_004279b0"

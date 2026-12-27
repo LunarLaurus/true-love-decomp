@@ -33,8 +33,8 @@ int S2::fn_00402850(void)
     if (v0 <= 0) {
         goto L00402950;
     }
-    v3 = -2 - (int)this;
     v5 = (S1 *)((int)this + 2);
+    v3 = -2 - (int)this;
 L00402883:
     if (!*(char *)((char *)v5 - 2)) {
         goto L00402930;

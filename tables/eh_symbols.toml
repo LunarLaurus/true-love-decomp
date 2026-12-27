@@ -542,3 +542,92 @@ address = "0x0041fabe"
 [[symbol]]
 name = "?NotifyFloatingWindows@CFrameWnd@@QAEXK@Z"
 address = "0x00423a09"
+
+[[symbol]]
+name = "?AfxCallWndProc@@YGJPAVCWnd@@PAXIIJ@Z"
+address = "0x0041e36a"
+
+[[symbol]]
+name = "?AfxLockTempMaps@@YGXXZ"
+address = "0x0042132c"
+
+[[symbol]]
+name = "?AfxUnlockTempMaps@@YGHH@Z"
+address = "0x00421335"
+
+[[symbol]]
+name = "?GetData@CThreadLocalObject@@QAEPAVCNoTrackObject@@P6GPAV2@XZ@Z"
+address = "0x004264a2"
+
+[[symbol]]
+name = "?SendMessageToDescendants@CWnd@@SGXPAXIIJHH@Z"
+address = "0x0041fb78"
+
+[[symbol]]
+name = "?ShowWindow@CWnd@@QAEHH@Z"
+address = "0x0041df4f"
+
+[[symbol]]
+name = "??0CCmdUI@@QAE@XZ"
+address = "0x0041d525"
+
+[[symbol]]
+name = "?AfxCancelModes@@YGXPAX@Z"
+address = "0x0042280b"
+
+[[symbol]]
+name = "?AfxGetThreadState@@YGPAUAFX_THREAD_STATE@@XZ"
+address = "0x004259cf"
+
+[[symbol]]
+name = "?DoUpdate@CCmdUI@@QAEXPAVCCmdTarget@@H@Z"
+address = "0x0041d6ea"
+
+[[symbol]]
+name = "?FromHandle@CMenu@@SGPAV1@PAX@Z"
+address = "0x0042162a"
+
+[[symbol]]
+name = "?GetTopLevelParent@CFrameWnd@@QBEPAV1@XZ"
+address = "0x0041fa96"
+
+[[symbol]]
+name = "?GetParentFrame@CWnd@@QBEPAVCFrameWnd@@XZ"
+address = "0x0041fa13"
+
+[[symbol]]
+name = "?SetWindowText@CWnd@@QAEXPBD@Z"
+address = "0x0041ded9"
+
+[[symbol]]
+name = "?AfxFindMessageEntry@@YGPBUAFX_MSGMAP_ENTRY@@PBU1@III@Z"
+address = "0x0041f2ea"
+
+[[symbol]]
+name = "?_AfxDispatchCmdMsg@@YGHPAVCCmdTarget@@IHPAX1IPAUAFX_CMDHANDLERINFO@@@Z"
+address = "0x0041d278"
+
+[[symbol]]
+name = "_memcmp"
+address = "0x00415fc0"
+
+[[symbol]]
+name = "?AfxEndDeferRegisterClass@@YGHJ@Z"
+address = "0x004206d0"
+
+[[symbol]]
+name = "?AfxExtractSubString@@YGHAAVCString@@PBDHD@Z"
+address = "0x0042112a"
+
+[[symbol]]
+name = "?GetIconWndClass@CFrameWnd@@QAEPBDKI@Z"
+address = "0x00423c87"
+
+
+[[symbol]]
+name = "?Create@CFrameWnd@@QAEHPBD0KABURECT@@PAVCWnd@@0KPAUCCreateContext@@@Z"
+address = "0x00423af7"
+
+[[symbol]]
+name = "?LoadAccelTable@CFrameWnd@@QAEHPBD@Z"
+address = "0x0042348c"

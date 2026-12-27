@@ -88,13 +88,13 @@ S3 *S5::fn_00401ca0(S2 *p1)
 L00401cfb:
     v10 = GlobalLock(this->f30);
     if (v10 != 0) {
-        this->f2c = 1;
-        v1 = p1->f4;
         v2 = p1->f8;
         v3 = v1->f8;
+        v1 = p1->f4;
         v4 = v1->f4;
         v5 = -v3;
         v40 = 0;
+        this->f2c = 1;
         if (this->f24 <= 0) {
             goto L00401d80;
         }
@@ -107,8 +107,8 @@ L00401cfb:
             v9 = (S1 *)((this->f1c + (int)v14) * v4 + this->f18 + v2);
             for (;;) {
                 v10->f0 = v9->f0;
-                v11 = (S2 *)((int)p1 + 4);
                 v10 = (S3 *)((int)v10 + 4);
+                v11 = (S2 *)((int)p1 + 4);
                 p1 = v11;
                 if ((int)v11 >= this->f20) {
                     break;
@@ -126,11 +126,11 @@ L00401d80:
             v16 = 0x10;
             v17 = 0x10;
 L00401db3:
-            v40 = (S2 *)(int)(short)v16;
             loc32.f4 = v40;
-            p1 = (S2 *)(int)(short)v17;
             v20 = this->f1c;
             loc32.f0 = 0x10;
+            v40 = (S2 *)(int)(short)v16;
+            p1 = (S2 *)(int)(short)v17;
             loc40.f0 = 0x10;
             v21 = (int)p1 + v20;
             p1 = p1;

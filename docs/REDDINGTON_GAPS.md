@@ -196,6 +196,10 @@ Each of these turned a hand-written attempt into a match on 27 December 2026.
 
 ### Gate and list
 
+Done in a local patch: `reddington-x86gate --suggest-symbols` prints the address the target implies for each name
+the symbol file lacks. The verdict does not change. On 0x00401b30, 0x004025d0, 0x00408a80 and 0x0040d850 with an empty
+symbol file, all 14 suggestions that could be compared agreed with the entries made by hand.
+
 - A symbol file entry is needed for every mangled class name. The addresses can be read from the exception data: each
   cleanup stub jumps to the destructor it needs, and `tables/mfc_functions.csv` names the MFC ones. The gate or the
   drafter could propose these entries instead of a person writing them.

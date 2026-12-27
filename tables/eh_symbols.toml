@@ -675,3 +675,15 @@ address = "0x00415e07"
 [[symbol]]
 name = "_sprintf"
 address = "0x00415a28"
+
+[[symbol]]
+name = "?FromHandle@CWnd@@SGPAU1@PAX@Z"
+address = "0x0041e52b"
+
+[[symbol]]
+name = "?FromHandle@CDC@@SGPAU1@PAX@Z"
+address = "0x00421d7f"
+
+[[symbol]]
+name = "?SelectPalette@CDC@@QAEPAUCPalette@@PAU2@H@Z"
+address = "0x00421f41"

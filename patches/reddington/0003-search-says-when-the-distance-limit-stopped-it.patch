@@ -1,0 +1,16 @@
+diff --git a/cmd/reddington-x86gate/search.go b/cmd/reddington-x86gate/search.go
+index ac1789d..99dcb26 100644
+--- a/cmd/reddington-x86gate/search.go
++++ b/cmd/reddington-x86gate/search.go
+@@ -309,6 +309,11 @@ func searchOne(cfg gate.Config, v *gate.Variants, w *drafts, starts map[uint32]b
+ 		s.detail = "no draft compiles"
+ 		return s, nil
+ 	}
++	// The search tries nothing further from a nearest draft beyond the limit. Saying only that nothing equal was found
++	// reads as if spellings had been tried.
++	if !res.Found && res.Best > furthest {
++		s.detail = fmt.Sprintf("not searched: the nearest draft is beyond --furthest %g", furthest)
++	}
+ 	text := res.Source
+ 	if res.Found {
+ 		f, err := csrc.Parse(text)

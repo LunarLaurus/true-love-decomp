@@ -214,5 +214,4 @@ symbol file, all 14 suggestions that could be compared agreed with the entries m
 - Sources a few bytes away only in stack slots (0x00402e80, 0x00407300) need moves that change which local or
   argument gets which slot: splitting or merging a variable, and adding or removing a named intermediate.
 - 0x004054d0 and 0x00402680 differ only in register choice. No current move reaches them.
-- The search gives up on a source beyond `--furthest`, and reports "1 spellings". The line could say that the
-  distance limit stopped it.
+- `patches/reddington/0003` makes the line say when `--furthest` stopped the search.

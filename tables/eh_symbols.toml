@@ -50,3 +50,31 @@ address = "0x00402d40"
 [[symbol]]
 name = "??1Member@@QAE@XZ"
 address = "0x00420aaa"
+
+[[symbol]]
+name = "??1Member@@UAE@XZ"
+address = "0x00420aaa"
+
+[[symbol]]
+name = "??0Frame@@QAE@XZ"
+address = "0x0041e124"
+
+[[symbol]]
+name = "??1Frame@@UAE@XZ"
+address = "0x0041eb9e"
+
+[[symbol]]
+name = "??0Part@@QAE@XZ"
+address = "0x00402810"
+
+[[symbol]]
+name = "??1Part@@QAE@XZ"
+address = "0x00402830"
+
+[[symbol]]
+name = "??1Store@@UAE@XZ"
+address = "0x004027d0"
+
+[[symbol]]
+name = "??_7Store@@6B@"
+address = "0x00429620"

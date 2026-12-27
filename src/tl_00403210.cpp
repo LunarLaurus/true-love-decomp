@@ -1,8 +1,8 @@
-// 0x00403210 OPEN flags=/O2 size=247
-// OPEN: the original copies pixels with a hand-written assembly block (lodsb and loop).
-// Visual C++ does not emit those instructions from C, and inline assembly is not allowed here.
-// The C below does what the block does. Names and types are guesses.
-// DISTANCE order=106 size=9 slots=25 regs_local=24 regs_eval=4 bytes=236
+// 0x00403210 OPEN flags=/O2 /Oy- size=247
+// OPEN: first difference: size differs: the object's function "?fn_00403210@S3@@QAE?AURect@@PAUPOINT@@PAUSurface@@PAU2@D@Z" is 272 bytes, declared 247.
+// Tried: hand rewrite; /Oy- keeps the frame pointer. The original copies pixels with a hand-written
+// assembly block, which C cannot produce and which is not allowed here. The C does what the block does.
+// DISTANCE order=104 size=25 slots=16 regs_local=25 regs_eval=8 bytes=215
 #include <string.h>
 struct POINT { long x, y; };
 struct Rect { int left, top, right, bottom; };

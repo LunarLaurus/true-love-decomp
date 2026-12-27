@@ -4,14 +4,14 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 439, 18,317 bytes of at most 134,749 (13.59 percent)
+Matched functions: 536, 26,395 bytes of at most 134,749 (19.59 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 439, 18,317 bytes (13.59 percent) | not recorded | contributor-claimed |
-| The program's own code | 690 | 77,776 | 267, 12,291 bytes (15.80 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 536, 26,395 bytes (19.59 percent) | not recorded | contributor-claimed |
+| The program's own code | 690 | 77,776 | 306, 15,478 bytes (19.90 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
-| Microsoft's MFC library | 401 | 37,195 | 172, 6,026 bytes (16.20 percent) | not recorded | contributor-claimed |
+| Microsoft's MFC library | 401 | 37,195 | 230, 10,917 bytes (29.35 percent) | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
 | Import thunks | 7 | 42 | 0, 0 bytes | not recorded | contributor-claimed |
 
@@ -136,3 +136,6 @@ against the original and no byte masked.
 3. Recover the layout of the object whose field at `+0x1044` is set to -1: 109 open functions (30,124 bytes) store -1
    there, and the same object holds the script pointer at `+0x1054`. None of them can be written without the fields in
    front of those two.
+- 97 more were matched on 2026-12-27: 94 written by `reddington-x86gate draft` and `search` (machine written: names, types and
+  layouts are invented and the source style needs a clean-up), 3 by hand. The gate, running Visual C++ 6.0 8168 under
+  wibo, gives `536 SAME ... 1124 resolved references, 0 masked` on the whole list.

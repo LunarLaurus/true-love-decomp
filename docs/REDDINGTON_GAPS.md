@@ -338,3 +338,13 @@ The drive check at 0x00401650 was changed after it was compiled. After `cmp eax,
 bytes stand where a conditional branch was, and a later `test eax, eax` is followed by an unconditional `jmp`. A scan of
 the program's own functions found no other run of `nop` inside code. A compiler does not write these bytes, so this
 function cannot match this copy. It needs the unpatched program; until then it stays open.
+
+The copy in use has SHA-256 `d76603ac149d9d11f89eb1f30b696575353be44e247306971da771b3c77852ad`. To check another copy:
+
+| Address | File offset | This copy | An unpatched copy should have |
+|---|---|---|---|
+| 0x004016b1 | 0x16b1 | `90 90 90 90 90 90` | a six-byte conditional branch (starts `0F 8x`), most likely `0F 85` |
+| 0x00401775 | 0x1775 | `EB 2A` | a two-byte conditional branch (`74` or `75`), most likely `75` |
+
+The right-hand column is what the surrounding code suggests, not something seen in an original. When a new copy arrives,
+gate every matched function against it again before counting anything, since it may differ elsewhere too.

@@ -102,3 +102,6 @@ Features: draft functions with exception frames; let `--symbols-from-names` name
   does not count. A way to pass held-back ranges would avoid sorting them out by hand.
 - `search` reads each `source` relative to the current folder, not to the `--functions` file, so a run from elsewhere
   refuses every draft with `no such file or directory`.
+- `stitch` refused 197 matched files, for example with `size differs` for 0x00401010 (112 bytes against 103), although
+  `regress` prints `SAME` for the same file. It seems to count the padding after the function; the cause is not checked.
+  What it did stitch, 10,295 bytes, gave an image equal to the original.

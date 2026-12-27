@@ -1,0 +1,313 @@
+From 728d4df4d35bc779d63e65ee13894aa4fa9eb8db Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:21:09 +0000
+Subject: [PATCH] gate: show the target and a source side by side
+
+diff compiles a source as the gate does and prints both sides' instructions,
+registers kept, addresses masked and jumps as offsets.
+---
+ cmd/reddington-x86gate/diff.go                | 55 +++++++++++
+ cmd/reddington-x86gate/main.go                |  2 +
+ docs/X86-GATE.md                              |  6 ++
+ docs/settings.md                              |  2 +-
+ internal/adapters/x86/gate/check.go           |  5 +
+ internal/adapters/x86/gate/listing.go         | 94 +++++++++++++++++++
+ internal/adapters/x86/gate/listing_test.go    | 23 +++++
+ internal/adapters/x86/gate/types.go           |  2 +
+ .../common/.claude/skills/reddington/SKILL.md |  1 +
+ internal/settings/catalog_x86gate.go          |  2 +-
+ 10 files changed, 190 insertions(+), 2 deletions(-)
+ create mode 100644 cmd/reddington-x86gate/diff.go
+ create mode 100644 internal/adapters/x86/gate/listing.go
+ create mode 100644 internal/adapters/x86/gate/listing_test.go
+
+diff --git a/cmd/reddington-x86gate/diff.go b/cmd/reddington-x86gate/diff.go
+new file mode 100644
+index 0000000..d9bd1fb
+--- /dev/null
++++ b/cmd/reddington-x86gate/diff.go
+@@ -0,0 +1,55 @@
++package main
++
++import (
++	"context"
++	"flag"
++	"fmt"
++	"io"
++	"os"
++	"strings"
++
++	"reddington/internal/adapters/x86/gate"
++	"reddington/internal/settings"
++)
++
++// runDiff shows a source's instructions beside the target's: what the compiler wrote differently, with registers as they
++// are, addresses masked and jumps as offsets. The function is read from the source's first line.
++func runDiff(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
++	fl := flag.NewFlagSet("reddington-x86gate diff", flag.ContinueOnError)
++	fl.SetOutput(io.Discard)
++	c := addCommon(fl)
++	candidate := c.set.String(settings.X86Candidate)
++	fail := func(err error) int { return usageError(stderr, "diff: "+err.Error()) }
++	if err := parse(fl, args, c, namedFlag{"--candidate", candidate}); err != nil {
++		return fail(err)
++	}
++	raw, err := os.ReadFile(*candidate)
++	if err != nil {
++		return fail(err)
++	}
++	fn, err := keptFunction(string(raw), *candidate)
++	if err != nil {
++		return fail(err)
++	}
++	if err := gate.CheckSwitchesFor(*c.compiler, *c.objFormat, strings.Fields(fn.Flags)); err != nil {
++		return fail(err)
++	}
++	cfg, err := c.loadShared(stderr)
++	if err != nil {
++		return fail(err)
++	}
++	cfg.Function, cfg.Listing = fn, &gate.Listing{}
++	v, err := gate.Check(context.Background(), cfg, runner)
++	if err != nil {
++		return fail(err)
++	}
++	if v.Same {
++		_, _ = fmt.Fprintln(stdout, "SAME "+v.Reason)
++		return 0
++	}
++	_, _ = fmt.Fprintf(stdout, "== 0x%08x target %d instructions, candidate %d\n", fn.Address, len(cfg.Listing.Target), len(cfg.Listing.Candidate))
++	for _, line := range cfg.Listing.Diff() {
++		_, _ = fmt.Fprintln(stdout, line)
++	}
++	return 1
++}
+diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
+index 466a45c..d3458e6 100644
+--- a/cmd/reddington-x86gate/main.go
++++ b/cmd/reddington-x86gate/main.go
+@@ -68,6 +68,8 @@ func run(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 			return runSearch(args[1:], stdout, stderr, runner)
+ 		case "score":
+ 			return runScore(args[1:], stdout, stderr, runner)
++		case "diff":
++			return runDiff(args[1:], stdout, stderr, runner)
+ 		case "keep":
+ 			return runKeep(args[1:], stdout, stderr, runner)
+ 		case "open":
+diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
+index 8d96690..5957e85 100644
+--- a/docs/X86-GATE.md
++++ b/docs/X86-GATE.md
+@@ -553,6 +553,12 @@ candidate's header, so no function list is needed.
+ that now say `SAME` before all others. No function list is needed. Run it after a new release of Reddington or a change
+ to a shared header.
+ 
++## `diff`: the two sides as instructions
++
++`diff --candidate src/f.cpp` compiles the source as the gate does and prints the target's instructions (`-`) beside the
++candidate's (`+`). Registers are as they are, addresses and call targets read `A`, and a jump shows its offset in the
++function. The output is a disassembly of the program: read it, do not commit it.
++
+ ## `port`: use what another program already matched
+ 
+ Two releases of a program, or two programs built from shared sources, hold many of the same functions at other addresses.
+diff --git a/docs/settings.md b/docs/settings.md
+index f9eb5ae..75671e5 100644
+--- a/docs/settings.md
++++ b/docs/settings.md
+@@ -301,7 +301,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | scaffold.title | --title | flag only: a per-run argument | empty | string | the game's name |
+ | x86gate.also | --also | flag only: it depends on the program | empty | list | search: another switch set some of the program's files were built with; a function is searched under the one its drafts come nearest with; repeat for several |
+ | x86gate.callees | --callees | flag only: a per-run mode | empty | boolean | libmatch: also name the functions below the 8-byte floor that a named library function calls |
+-| x86gate.candidate | --candidate | flag only: a per-run argument | empty | string | keep: the new attempt at a function |
++| x86gate.candidate | --candidate | flag only: a per-run argument | empty | string | keep, diff: the source that holds the attempt at a function |
+ | x86gate.candidates | --candidates | flag only: a per-run output path | tables/candidates.csv | string | the table of candidates |
+ | x86gate.check | --check | flag only: a per-run mode | empty | boolean | write nothing; exit 1 when the files are not current |
+ | x86gate.check_kind | --check-kind | flag only: a per-run argument | empty | string | libmatch --check: keep only the rows of the table whose kind column is this, such as function |
+diff --git a/internal/adapters/x86/gate/check.go b/internal/adapters/x86/gate/check.go
+index 3eb9524..08fc4f8 100644
+--- a/internal/adapters/x86/gate/check.go
++++ b/internal/adapters/x86/gate/check.go
+@@ -36,6 +36,11 @@ func Check(ctx context.Context, cfg Config, run Runner) (Verdict, error) {
+ 	}
+ 	syms := cfg.resolverFor(img)
+ 	v, err := compare(obj, cfg.Function, img, targetBytes, cfg.MaxMasked, syms)
++	if cfg.Listing != nil {
++		if f, serr := Select(obj, cfg.Function); serr == nil {
++			cfg.Listing.fill(targetBytes, f.Bytes, f.Mask)
++		}
++	}
+ 	if err != nil || v.Same || !cfg.MovedBlocks {
+ 		return v, err
+ 	}
+diff --git a/internal/adapters/x86/gate/listing.go b/internal/adapters/x86/gate/listing.go
+new file mode 100644
+index 0000000..a845a94
+--- /dev/null
++++ b/internal/adapters/x86/gate/listing.go
+@@ -0,0 +1,94 @@
++package gate
++
++import (
++	"fmt"
++	"regexp"
++	"strings"
++
++	"golang.org/x/arch/x86/x86asm"
++)
++
++// Listing is the two sides of a comparison as instructions, for a person to read beside each other. It is a disassembly
++// of the target, so it is for the screen of who holds the target and is never committed.
++type Listing struct {
++	Target, Candidate []string
++}
++
++var listingAddress = regexp.MustCompile(`0x[0-9a-f]{5,}`)
++
++// listed writes 32-bit code one instruction to a line. Jumps show their offset from the function's start, so that the
++// same jump reads the same on both sides; an address (of the module, or one a fixup covers) reads "A", and so does the
++// target of a call.
++func listed(code []byte, covered []bool) []string {
++	code = append([]byte(nil), code...)
++	for i := range code {
++		if i < len(covered) && covered[i] {
++			code[i] = 0x11 // what a fixup will fill reads as an address
++		}
++	}
++	var out []string
++	for pos := 0; pos < len(code); {
++		inst, err := x86asm.Decode(code[pos:], 32)
++		if err != nil || inst.Len < 1 {
++			out = append(out, "(data)")
++			break
++		}
++		line := x86asm.IntelSyntax(inst, uint64(pos), nil)
++		switch {
++		case inst.Op == x86asm.CALL:
++			if _, ok := inst.Args[0].(x86asm.Rel); ok {
++				line = "call A"
++			}
++		default:
++			if rel, ok := inst.Args[0].(x86asm.Rel); ok {
++				line = fmt.Sprintf("%s +0x%x", strings.ToLower(inst.Op.String()), pos+inst.Len+int(rel))
++			}
++		}
++		out = append(out, listingAddress.ReplaceAllString(line, "A"))
++		pos += inst.Len
++	}
++	return out
++}
++
++// Diff is the two listings merged on their longest common part: a line that only the target has starts "-", one only the
++// candidate has starts "+", and a shared line starts " ".
++func (l Listing) Diff() []string {
++	a, b := l.Target, l.Candidate
++	table := make([][]int, len(a)+1)
++	for i := range table {
++		table[i] = make([]int, len(b)+1)
++	}
++	for i := len(a) - 1; i >= 0; i-- {
++		for j := len(b) - 1; j >= 0; j-- {
++			if a[i] == b[j] {
++				table[i][j] = table[i+1][j+1] + 1
++			} else {
++				table[i][j] = max(table[i+1][j], table[i][j+1])
++			}
++		}
++	}
++	var out []string
++	i, j := 0, 0
++	for i < len(a) || j < len(b) {
++		switch {
++		case i < len(a) && j < len(b) && a[i] == b[j]:
++			out = append(out, " "+a[i])
++			i, j = i+1, j+1
++		case j == len(b) || (i < len(a) && table[i+1][j] >= table[i][j+1]):
++			out = append(out, "-"+a[i])
++			i++
++		default:
++			out = append(out, "+"+b[j])
++			j++
++		}
++	}
++	return out
++}
++
++// fill puts both sides of a comparison in the listing.
++func (l *Listing) fill(target []byte, candidate []byte, covered []bool) {
++	for len(candidate) > 0 && candidate[len(candidate)-1] == 0x90 && (len(covered) < len(candidate) || !covered[len(candidate)-1]) {
++		candidate = candidate[:len(candidate)-1]
++	}
++	l.Target, l.Candidate = listed(target, nil), listed(candidate, covered)
++}
+diff --git a/internal/adapters/x86/gate/listing_test.go b/internal/adapters/x86/gate/listing_test.go
+new file mode 100644
+index 0000000..14496fa
+--- /dev/null
++++ b/internal/adapters/x86/gate/listing_test.go
+@@ -0,0 +1,23 @@
++package gate
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestListingDiffKeepsWhatBothSidesShare(t *testing.T) {
++	var l Listing
++	// push ebp; mov eax, [address]; je +1; ret   against the same with push esi and a fixup over the address, and padding
++	target := []byte{0x55, 0xa1, 0x00, 0x10, 0x40, 0x00, 0x74, 0x01, 0x90, 0xc3}
++	ours := []byte{0x56, 0xa1, 0, 0, 0, 0, 0x74, 0x01, 0x90, 0xc3, 0x90, 0x90}
++	covered := make([]bool, len(ours))
++	for i := 2; i < 6; i++ {
++		covered[i] = true
++	}
++	l.fill(target, ours, covered)
++	got := strings.Join(l.Diff(), "\n")
++	want := "-push ebp\n+push esi\n mov eax, dword ptr [A]\n je +0x9\n nop\n ret"
++	if got != want {
++		t.Fatalf("got:\n%s\nwant:\n%s", got, want)
++	}
++}
+diff --git a/internal/adapters/x86/gate/types.go b/internal/adapters/x86/gate/types.go
+index 918bdc1..6e4383d 100644
+--- a/internal/adapters/x86/gate/types.go
++++ b/internal/adapters/x86/gate/types.go
+@@ -67,6 +67,8 @@ type Config struct {
+ 	// Suggestions, when set, collects the address the target implies for each name the symbol map does not hold. It never
+ 	// changes a verdict.
+ 	Suggestions *Suggestions
++	// Listing, when set, receives both sides as instructions. It never changes a verdict.
++	Listing *Listing
+ 
+ 	// lines asks the compiler for line numbers, which do not change the code. Only a search does.
+ 	lines bool
+diff --git a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+index dfc770d..fff19ca 100644
+--- a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
++++ b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+@@ -35,6 +35,7 @@ section the first time you use a command in a session.
+ | write a draft again with fewer gotos, doing the same | `unjump` |
+ | keep an attempt only when it matches or comes strictly nearer than the one kept | `keep` |
+ | see which open sources now match, and which are nearest | `score` |
++| see where the compiled instructions differ from the target | `diff` |
+ | reuse the matches of another release or program | `port` |
+ | prove a whole list | `regress` |
+ | prove the image, with the compiled bytes in it | `stitch` |
+diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
+index 2139fdd..38adccd 100644
+--- a/internal/settings/catalog_x86gate.go
++++ b/internal/settings/catalog_x86gate.go
+@@ -77,7 +77,7 @@ var (
+ 		Help: "name of the entry in the function list"})
+ 	// X86Candidate is the source keep tries.
+ 	X86Candidate = define(Spec{Key: "x86gate.candidate", Command: "reddington-x86gate", Flag: "candidate", FlagOnly: "a per-run argument",
+-		Help: "keep: the new attempt at a function"})
++		Help: "keep, diff: the source that holds the attempt at a function"})
+ 	// X86Note is the reason an attempt is still open.
+ 	X86Note = define(Spec{Key: "x86gate.note", Command: "reddington-x86gate", Flag: "note", FlagOnly: "a per-run argument",
+ 		Help: "keep: what still differs, written on the OPEN line"})
+-- 
+2.43.0
+

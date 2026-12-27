@@ -22,5 +22,6 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0015 | New command `keep`: gates a candidate and the kept source, and replaces it only on `SAME` or a strictly nearer DISTANCE. It writes the OPEN header and DISTANCE line itself. Replaces a project script. |
 | 0016 | New command `score`: gates every `OPEN` source of a folder and lists them nearest first, the ones that now match on top. 67 open functions take 6 seconds. |
 | 0017 | `keep` and `score` read the switches from the first header line, so a source that also heads its clean-up routines is measured. |
+| 0018 | New command `diff`: the target's instructions beside a source's, registers kept, addresses masked. Replaces a project script. |
 
 The patches change Reddington code, which is under the Apache License 2.0.

@@ -1,4 +1,4 @@
-// 0x00402680 MATCH flags=/O2 size=186
+// 0x00402680 OPEN flags=/O2 size=186
 // GATE: byte 135 (address 0x00402707) differs; DISTANCE order=2 size=0 slots=0 regs_local=8 regs_eval=4 bytes=14
 // OPEN: the flow is right. The target keeps the pointer in ecx and the row count in eax, and this has them the other way round.
 // Tried: 74 orders of the three assignments and loop forms.

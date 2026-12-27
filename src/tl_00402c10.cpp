@@ -1,7 +1,5 @@
-// 0x00402c10 OPEN flags=/O2 size=228
+// 0x00402c10 MATCH flags=/O2 size=228
 // SYMBOL: ?fn_00402c10@S3@@QAEXHE@Z
-// GATE: byte 33 differs; DISTANCE order=2 size=0 slots=0 regs_local=0 regs_eval=0 bytes=9
-// OPEN: only the order of the two stores in the show branch differs.
 struct tagPOINT { long x, y; };
 struct tagRECT { long left, top, right, bottom; };
 struct CRect : public tagRECT
@@ -45,7 +43,7 @@ void S3::fn_00402c10(int index, unsigned char state)
     item->state = state;
     if (state)
     {
-        item->frame = item->frames - 1;
+        items[index].frame = items[index].frames - 1;
         item->step = 0;
     }
     else if (old && !item->hidden)

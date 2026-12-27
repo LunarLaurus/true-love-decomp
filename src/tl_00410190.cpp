@@ -1,6 +1,6 @@
 // 0x00410190 OPEN flags=/O2 size=791
-// GATE: size differs: the object's function "?fn_00410190@S2@@QAEPAUS1@@PAU2@PAUS3@@@Z" is 736 bytes, declared 791; DISTANCE order=227 size=55 slots=0 regs_local=70 regs_eval=10 bytes=689
-// OPEN: the closest spelling Reddington `search` found, at distance 500.1 (lower is closer). Names and types are guesses.
+// GATE: size differs: the object's function "?fn_00410190@S2@@QAEPAU; DISTANCE order=179 size=23 slots=0 regs_local=62 regs_eval=15 bytes=710
+// OPEN: closest spelling Reddington search found (patches 0007 and 0008)
 typedef struct S1 S1;
 typedef struct S2 S2;
 typedef struct S3 S3;
@@ -14,154 +14,132 @@ struct S5 { int unk0; S1 *f4; int f8; };
 
 S1 *S2::fn_00410190(S1 *p1, S3 *p2)
 {
-    S4 *v0;
-    S5 *v1;
-    S1 *v2;
-    S1 *v3;
-    int v4;
+    int v1;
+    S1 *v4;
     S1 *v5;
-    int v6;
-    S1 *v7;
     S1 *v8;
-    S1 *v9;
-    S1 *v10;
+    S1 *v0;
+    S1 *v11;
+    int v12;
 
-    v0 = this->fbd8;
-    v1 = v0->f4;
-    v2 = this->f2444;
-    v3 = v1->f4;
-    v4 = v1->f8;
-    v5 = (S1 *)-v4;
-    if ((int)v2 >= 0) {
-        goto L00410206;
+    v1 = (int)this->f2444;
+    v0 = this->fbd8->f4->f4;
+    v11 = (S1 *)-this->fbd8->f4->f8;
+    if (v1 < 0) {
+        p1->f0 = (S1 *)-(int)0;
+        p1->f4 = 0;
+        p1->f8 = 0;
+        p1->fc = 0;
+        p2->f0 = (S1 *)((v12 = (int)v0) + (unsigned short)this->f2444);
+        p2->f4 = v11;
+        p1->f10 = 0;
+        p1->f14 = 0;
+        p1->f1c = 0;
+        p1->f18 = (S1 *)((int)this->f2444 + v12);
+        p2->fc = v11;
+        p2->f8 = (S1 *)-(int)this->f2444;
+        return 0;
     }
-    p1->f0 = (S1 *)-(int)v2;
-    p1->f8 = 0;
-    p1->f4 = 0;
-    p1->fc = 0;
-    p2->f0 = (S1 *)((int)this->f2444 + (int)v3);
-    p2->f4 = v5;
-    p1->f10 = 0;
-    p1->f14 = 0;
-    p1->f18 = (S1 *)((int)this->f2444 + (int)v3);
-    p1->f1c = 0;
-    p2->f8 = (S1 *)-(int)this->f2444;
-    p2->fc = v5;
-    return v5;
-L00410206:
-    if ((int)v2 <= 0) {
-        goto L0041025f;
-    }
-    p1->f0 = 0;
-    p1->f4 = 0;
-    p1->f8 = this->f2444;
-    p1->fc = 0;
-    p2->f0 = (S1 *)((int)v3 - (int)this->f2444);
-    p2->f4 = v5;
-    p1->f10 = (S1 *)((int)v3 - (int)this->f2444);
-    p1->f18 = 0;
-    p1->f14 = 0;
-    p1->f1c = 0;
-    p2->f8 = this->f2444;
-    p2->fc = v5;
-    return v5;
-L0041025f:
-    v6 = this->f2434;
-    if (v6 < 0xa) {
-        goto L004103f1;
-    }
-    if (v6 > 0xc) {
-        goto L004103f1;
-    }
-    v7 = this->f2448;
-    if ((int)v7 >= 0) {
-        goto L00410351;
-    }
-    if ((int)v7 <= -this->f24f0) {
+    if ((int)(S1 *)v1 <= 0) {
+        if ((this->f2434 < 0xa) || (this->f2434 > 0xc)) {
+            goto L004103f1;
+        }
+        v5 = this->f2448;
+        if ((int)this->f2448 >= 0) {
+            goto L00410351;
+        }
+        if ((int)this->f2448 > -this->f24f0) {
+            p1->f0 = this->f24e4;
+            p1->f4 = (S1 *)-(int)v5;
+            p1->f8 = this->f24e4;
+            v4 = this->f24e8;
+            p2->f0 = v0;
+            p1->fc = v4;
+            p2->f4 = (S1 *)(this->f24f0 + (int)this->f2448);
+        }
         goto L004102cb;
     }
-    p1->f0 = this->f24e4;
-    p1->f4 = (S1 *)-(int)v7;
-    p1->f8 = this->f24e4;
-    p1->fc = this->f24e8;
-    p2->f0 = v3;
-    p2->f4 = (S1 *)(this->f24f0 + (int)this->f2448);
-L004102cb:
-    v8 = this->f2448;
-    if ((int)v8 <= -this->f24f0) {
-        goto L0041031a;
-    }
-    p1->f10 = this->f24e4;
-    p1->f14 = 0;
-    p1->f18 = this->f24e4;
-    p1->f1c = (S1 *)(this->f24f0 + (int)this->f2448);
-    p2->f8 = v3;
-    p2->fc = (S1 *)-(int)this->f2448;
-    return p1;
-L0041031a:
-    p1->f10 = this->f24e4;
-    p1->f14 = (S1 *)(-0x12c - (int)v8);
-    p1->f18 = this->f24e4;
-    p1->f1c = this->f24e8;
-    p2->f8 = v3;
-    p2->fc = (S1 *)0x12c;
-    return (S1 *)0x12c;
-L00410351:
-    if ((int)v7 >= this->f24f0) {
-        goto L00410399;
-    }
-    p1->f0 = this->f24e4;
-    p1->f4 = this->f24e8;
-    p1->f8 = this->f24e4;
-    p1->fc = (S1 *)((int)this->f2448 + (int)this->f24e8);
-    p2->f0 = v3;
-    p2->f4 = (S1 *)((int)v5 - (int)this->f2448);
-L00410399:
-    p1->f10 = this->f24e4;
-    p1->f14 = (S1 *)(0x144 - (int)this->f2448);
-    p1->f18 = this->f24e4;
-    p1->f1c = this->f24e8;
-    v9 = this->f2448;
-    if ((int)v9 >= this->f24f0) {
-        goto L004103df;
-    }
-    p2->f8 = v3;
-    p2->fc = v9;
-    return v9;
-L004103df:
-    p2->f8 = v3;
-    p2->fc = (S1 *)0x12c;
-    return (S1 *)0x12c;
-L004103f1:
-    v10 = this->f2448;
-    if ((int)v10 >= 0) {
-        goto L00410450;
-    }
-    p1->f0 = 0;
-    p1->f4 = (S1 *)-(int)v10;
-    p1->f8 = 0;
-    p1->fc = 0;
-    p2->f0 = v3;
-    p2->f4 = (S1 *)((int)this->f2448 + (int)v5);
-    p1->f10 = 0;
-    p1->f14 = 0;
-    p1->f18 = 0;
-    p1->f1c = (S1 *)((int)this->f2448 + (int)v5);
-    p2->f8 = v3;
-    p2->fc = (S1 *)-(int)this->f2448;
-    return v5;
-L00410450:
     p1->f0 = 0;
     p1->f4 = 0;
-    p1->f8 = 0;
-    p1->fc = this->f2448;
-    p2->f0 = v3;
-    p2->f4 = (S1 *)((int)v5 - (int)this->f2448);
-    p1->f10 = 0;
-    p1->f14 = (S1 *)((int)v5 - (int)this->f2448);
+    p1->fc = 0;
+    p1->f8 = this->f2444;
+    p2->f0 = (S1 *)(v12 - (int)this->f2444);
+    p2->f4 = v11;
     p1->f18 = 0;
     p1->f1c = 0;
-    p2->f8 = v3;
-    p2->fc = this->f2448;
+    p1->f14 = 0;
+    p1->f10 = (S1 *)(v12 - (int)this->f2444);
+    p2->f8 = this->f2444;
+    p2->fc = 0;
     return 0;
+L004102cb:
+    if ((int)this->f2448 > -this->f24f0) {
+        p1->f10 = this->f24e4;
+        p1->f18 = this->f24e4;
+        p1->f14 = 0;
+        p1->f1c = (S1 *)(this->f24f0 + (int)this->f2448);
+        p2->fc = (S1 *)-(int)this->f2448;
+        p2->f8 = v0;
+        return p1;
+    }
+    p1->f18 = this->f24e4;
+    p1->f14 = (S1 *)(-0x12c - (int)v8);
+    p1->f10 = this->f24e4;
+    p1->f1c = this->f24e8;
+    p2->f8 = 0;
+    p2->fc = (S1 *)0x12c;
+    v11 = (S1 *)0x12c;
+    goto out;
+L00410351:
+    if ((int)v5 < this->f24f0) {
+        p1->f0 = this->f24e4;
+        p1->f8 = this->f24e4;
+        p2->f0 = 0;
+        p1->f4 = this->f24e8;
+        p1->fc = (S1 *)((int)this->f24e8 + (int)this->f2448);
+        p2->f4 = (S1 *)((int)p1 - (int)this->f2448);
+    }
+    p1->f14 = (S1 *)(0x144 - (int)this->f2448);
+    p1->f18 = this->f24e4;
+    p1->f10 = this->f24e4;
+    p1->f1c = this->f24e8;
+    if ((int)this->f2448 < this->f24f0) {
+        p2->fc = this->f2448;
+        p2->f8 = v0;
+        goto out;
+    }
+    p2->fc = (S1 *)0x12c;
+    v11 = (S1 *)0x12c;
+    p2->f8 = v0;
+    goto out;
+L004103f1:
+    if ((int)this->f2448 < 0) {
+        p1->f0 = 0;
+        p1->f4 = (S1 *)-(int)0;
+        p1->f8 = 0;
+        p1->fc = 0;
+        p2->f4 = (S1 *)((int)v11 + (int)this->f2448);
+        p2->f0 = v0;
+        p1->f10 = 0;
+        p1->f14 = 0;
+        p1->f1c = (S1 *)((int)v11 + (int)this->f2448);
+        p1->f18 = 0;
+        p2->fc = (S1 *)-(int)this->f2448;
+        p2->f8 = 0;
+        goto out;
+    }
+    p1->f8 = 0;
+    p1->f4 = 0;
+    p1->fc = this->f2448;
+    p2->f4 = (S1 *)((int)v11 - (int)this->f2448);
+    p2->f0 = 0;
+    p1->f14 = (S1 *)((int)v11 - (int)this->f2448);
+    p1->f18 = 0;
+    p1->f10 = 0;
+    p1->f1c = 0;
+    p2->fc = this->f2448;
+    p2->f8 = v0;
+    v11 = 0;
+out:
+    return v11;
 }

@@ -1,6 +1,6 @@
 // 0x00411ff0 OPEN flags=/O2 size=658
-// GATE: size differs: the object's function "?fn_00411ff0@S5@@QAEXXZ" is 672 bytes, declared 658 (if the 14 extra bytes are the file's own static init and exit code, declare behind=14 on the header line); DISTANCE order=126 size=14 slots=0 regs_local=43 regs_eval=33 bytes=555
-// OPEN: the closest spelling Reddington `search` found, at distance 377.0 (lower is closer). Names and types are guesses.
+// GATE: size differs: the object's function "?fn_00411ff0@S5@@QAEXXZ; DISTANCE order=108 size=14 slots=0 regs_local=43 regs_eval=26 bytes=552
+// OPEN: closest spelling Reddington search found (patches 0007 and 0008)
 typedef struct S1 S1;
 typedef struct S2 S2;
 typedef struct S3 S3;
@@ -14,9 +14,9 @@ typedef struct S10 S10;
 typedef struct S11 S11;
 struct S1 { int unk0; int unk4; int f8; };
 struct S2 { unsigned char f0; };
-struct S3 { unsigned char f0; };
-struct S4 { unsigned char f0; };
-struct S5 { int unk0; int unk4; int unk8; int unkc; int unk10; int unk14; int unk18; int f1c; int unk20[750]; S6 *fbd8; int unkbdc[1568]; unsigned char f245c; char unk245d; short unk245e; int f2460; int f2464; int f2468; int f246c; int f2470; int f2474; int f2478; int f247c; int unk2480; int f2484; int f2488; int f248c; int unk2490[25]; unsigned char f24f4; void fn_00411ff0(void); };
+struct S3 { char f0; };
+struct S4 { char f0; };
+struct S5 { int unk0; int unk4; int unk8; int unkc; int unk10; int unk14; int unk18; int f1c; int unk20[750]; S6 *fbd8; int unkbdc[1568]; unsigned char f245c; char unk245d; short unk245e; int f2460; int f2464; int f2468; int f246c; int f2470; int f2474; int f2478; int f247c; int unk2480; int f2484; int f2488; int f248c; int unk2490[25]; char f24f4; void fn_00411ff0(void); };
 struct S6 { int unk0; S7 *f4; };
 struct S7 { int unk0; int f4; };
 struct S8 { int unk0; int unk4; int f8; };
@@ -31,202 +31,128 @@ extern "C" __declspec(dllimport) int timeGetTime(void);
 
 void S5::fn_00411ff0(void)
 {
+    int v7;
+    int v6;
+    S3 *v4;
     int v0;
     int v1;
-    int v2;
-    int v4;
-    int v6;
-    int v7;
-    S6 *v9;
-    int v10;
-    int v11;
-    S7 *v12;
-    S8 *v13;
-    int v14;
-    int v15;
-    int v16;
-    int v17;
-    int v18;
-    int v19;
-    int v21;
+    int v5;
+    int v3;
     int v22;
+    int v32;
+    int v31;
+    int v14;
+    int v59;
+    int v18;
+    int v2;
     int v23;
     int v24;
-    int v25;
     int v26;
-    int v27;
+    char v50;
     int v28;
     int v29;
-    int v31;
-    int v32;
-    int v34;
-    int v37;
-    S2 *v38;
-    int v40;
-    int v42;
-    int v44;
-    S3 *v46;
-    S2 *v47;
-    int v48;
-    S4 *v49;
-    unsigned char v50;
+    S7 *v12;
     unsigned char v51;
-    unsigned char v52;
-    unsigned char v53;
-    int v54;
-    int v59;
-    int v60;
+    int v48;
+    S2 *v38;
     int v65;
-    int v67;
-    int v68;
-    int v69;
+    int v40;
+    int v44;
+    S2 *v47;
+    int v34;
+    S4 *v49;
+    int v27;
+    int v16;
+    unsigned char v52;
+    int v60;
+    int v42;
     S9 loc16;
+    int v68;
 
-    v0 = this->f2478;
+    v0 = v34 = this->f2478 / 2;
     v1 = this->f2484;
     v2 = this->f2488;
-    v34 = v0 / 2;
-    v4 = v34;
-    v67 = v34 / v1;
-    v6 = v2 + v1 - 1;
-    v7 = v6 / v2;
-    if (g_00430b24 >= v7) {
+    v5 = v34 / v1;
+    if ((g_00430b24 >= ((v3 = v2 + v1 - 1) / v2)) || !v2) {
         goto L004121e7;
     }
-    if (!v2) {
-        goto L004121e7;
-    }
-    v9 = this->fbd8;
-    v10 = this->f246c;
-    v11 = this->f2460;
-    v12 = v9->f4;
-    v13 = (S8 *)((int *)this)[v11 + 758];
-    v14 = v12->f4;
-    v15 = v10 * v14;
-    v16 = v13->f8;
-    v17 = v16 + v15;
-    v18 = this->f2468;
-    v19 = v17 + v18;
+    v14 = (v12 = this->fbd8->f4)->f4;
+    v6 = this->f246c * v12->f4 + (v16 = ((S8 *)((int *)this)[this->f2460 + 758])->f8) + (v18 = this->f2468);
     loc16.f0 = v14;
-    v21 = ((S1 *)((int *)this)[this->f2464 + 758])->f8 + this->f2474 * v14 + this->f2470;
-    v22 = this->f248c;
-    v23 = v22 * v1;
-    v24 = v23 << 4;
-    v25 = v24 + v23;
+    v7 = this->f2474 * v14 + ((S1 *)((int *)this)[this->f2464 + 758])->f8 + this->f2470;
+    v23 = (v22 = this->f248c) * v1;
     v26 = timeGetTime();
-    v27 = (unsigned int)v25 / this->f2484;
-    v28 = v27 + v26;
-    if ((unsigned int)timeGetTime() >= (unsigned int)v28) {
-        goto L004120d8;
+    if (timeGetTime() < (unsigned int)(v28 = (v27 = (unsigned int)((v24 = v23 << 4) + v23) / this->f2484) + v26)) {
+        do {
+        } while (timeGetTime() < (unsigned int)v28);
     }
-L004120ce:
-    if ((unsigned int)timeGetTime() < (unsigned int)v28) {
-        goto L004120ce;
-    }
-L004120d8:
-    v29 = this->f2488;
-    v31 = v29 * g_00430b24;
-    v32 = v29 + v31;
-    if (v67 < 0) {
+    v31 = g_00430b24 * (v29 = this->f2488);
+    if (v5 < 0) {
         goto L004121e7;
     }
-    v67 += 1;
+    v5++;
     v60 = v31;
-    v59 = v19;
+    v59 = v6;
 L00412102:
     if (v60 > v32) {
-        v34 = v34;
         goto L004121c2;
     }
-    v37 = v60 + v59;
-    v38 = (S2 *)(v37 + v34);
-    v40 = v21 - v59;
-    v42 = v60;
-    v44 = v34 - v60 - 1;
-    v59 = v59;
-    for (;;) {
-        if (v60 >= v4) {
-            v38 = v38;
+    for (v40 = v7 - v59, (v38 = (S2 *)(v60 + v59 + v34), (v42 = v60, (v44 = v34 - v60 - 1, v59 = v59))); ; v44--) {
+        if (v60 >= v0) {
             goto L004121a7;
         }
-        v46 = (S3 *)(v21 + v44);
+        v4 = (S3 *)(v7 + v44);
         if (this->f247c <= 0) {
-            v59 = v19;
             goto L004121a7;
         }
-        v47 = v38;
         v48 = 0;
-        v49 = (S4 *)(v44 + v59);
+        v49 = (S4 *)(v44 + v6);
+        v47 = v38;
 L0041214b:
         v50 = v47->f0;
-        v51 = this->f245c;
-        if (v50 == v51) {
-            if (v51 != 0xff) {
-                goto L00412163;
-            }
+        if (!(((v51 = this->f245c) == v47->f0) && (v51 != 0xff))) {
+            ((char *)v40)[(int)v47] = v50;
         }
-        ((char *)v40)[(int)v47] = v50;
-L00412163:
-        v52 = v49->f0;
-        v53 = this->f245c;
-        if (v52 != v53) {
-            goto L00412174;
+        if (!((this->f245c == (v52 = v49->f0)) && (this->f245c != 0xff))) {
+            v4->f0 = v52;
         }
-        if (v53 != 0xff) {
-            goto L0041217a;
-        }
-L00412174:
-        v46->f0 = v52;
-L0041217a:
-        v54 = loc16.f0;
-        v48 = v48 + 1;
-        v46 = (S3 *)((int)v46 + v54);
-        if (v48 < this->f247c) {
-            v47 = (S2 *)((int)v47 + v54);
-            v49 = (S4 *)((int)v49 + v54);
+        v4 += loc16.f0;
+        if ((v48 = 1 + (char)v48) < this->f247c) {
+            v47 += loc16.f0;
+            v49 += loc16.f0;
             goto L0041214b;
         }
+        v59 = v6;
         v42 = v31;
-        v59 = v19;
 L004121a7:
-        v60 = v60 + 1;
-        v38 = (S2 *)((int)v38 + 1);
+        v60++;
+        v38++;
         if (v60 > v32) {
             break;
         }
-        v44 -= 1;
     }
+    v34 = v0;
     v60 = v42;
-    v34 = v4;
 L004121c2:
-    v65 = this->f2484;
-    v60 = v60 + v65;
-    v31 = v60;
-    v67 = v67 - 1;
+    v60 += this->f2484;
     v32 += v65;
-    if (v67 != 0) {
+    v31 = v60;
+    if (--v5 != v65) {
         goto L00412102;
     }
 L004121e7:
-    if (this->f2464 != 0) {
-        goto L00412238;
+    if (this->f2464 == 0) {
+        loc16.f0 = v68 = this->f2470;
+        loc16.f4 = this->f2474;
+        loc16.f8 = this->f2478 + v68;
+        loc16.fc = this->f247c + this->f2474;
+        InvalidateRect(this->f1c, &loc16, 1);
+        UpdateWindow(this->f1c);
     }
-    v68 = this->f2470;
-    v69 = this->f2474;
-    loc16.f0 = v68;
-    loc16.f4 = v69;
-    loc16.f8 = this->f2478 + v68;
-    loc16.fc = this->f247c + v69;
-    InvalidateRect(this->f1c, &loc16, 1);
-    UpdateWindow(this->f1c);
-L00412238:
-    g_00430b24 += 1;
-    if (g_00430b24 < v7) {
-        goto L00412271;
+    if (++g_00430b24 < ((v3 = v2 + v1 - 1) / v2)) {
+        return;
     }
     g_00430af4->fd4->f1044 = -1;
     g_00430b24 = 0;
     this->f24f4 = 0;
-L00412271:
-    ;
 }

@@ -3,6 +3,8 @@
 // The gate needs --symbols tables/eh_symbols.toml for this file.
 // 0x00426fc0 MATCH flags=/O2 /GX size=8
 // SYMBOL: ?fn_004025d0@S@@QAE?AUCSize@@PBDH@Z|cleanup:0
+// 0x00426fc8 MATCH flags=/O2 /GX size=10
+// SYMBOL: ?fn_004025d0@S@@QAE?AUCSize@@PBDH@Z|cleanup:1
 struct HDC__;
 struct tagSIZE
 {

@@ -3,6 +3,8 @@
 // The gate needs --symbols tables/eh_symbols.toml for this file: it names CString's constructor and destructor.
 // 0x004272f0 MATCH flags=/O2 /GX size=8
 // SYMBOL: ?fn_00408d10@S@@QAEHPBDPAPAD@Z|cleanup:0
+// 0x004272f8 MATCH flags=/O2 /GX size=10
+// SYMBOL: ?fn_00408d10@S@@QAEHPBDPAPAD@Z|cleanup:1
 extern const char g_0042f41c[];
 class CString
 {

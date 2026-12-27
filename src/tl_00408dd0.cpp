@@ -5,6 +5,8 @@
 // SYMBOL: ?fn_00408dd0@S@@QAEXPBD@Z|cleanup:0
 // 0x00427318 MATCH flags=/O2 /GX size=11
 // SYMBOL: ?fn_00408dd0@S@@QAEXPBD@Z|cleanup:1
+// 0x00427323 MATCH flags=/O2 /GX size=10
+// SYMBOL: ?fn_00408dd0@S@@QAEXPBD@Z|cleanup:2
 #include <string.h>
 
 class CString

@@ -7,6 +7,8 @@
 // SYMBOL: ??0fn_00408b80@@QAE@XZ|cleanup:1
 // 0x004272d3 MATCH flags=/O2 /GX size=11
 // SYMBOL: ??0fn_00408b80@@QAE@XZ|cleanup:2
+// 0x004272de MATCH flags=/O2 /GX size=10
+// SYMBOL: ??0fn_00408b80@@QAE@XZ|cleanup:3
 class CString
 {
 public:

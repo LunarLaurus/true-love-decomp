@@ -11,6 +11,8 @@
 // SYMBOL: ??1Dialog@@UAE@XZ|cleanup:3
 // 0x00426ec2 MATCH flags=/O2 /GX size=14
 // SYMBOL: ??1Dialog@@UAE@XZ|cleanup:4
+// 0x00426ed0 MATCH flags=/O2 /GX size=10
+// SYMBOL: ??1Dialog@@UAE@XZ|cleanup:5
 class CString
 {
 public:

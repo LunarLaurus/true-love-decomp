@@ -3,6 +3,28 @@
 // OPEN: first difference: size differs: the object's function "?fn_004062f0@S@@QAEHH@Z" is 816 bytes, declared 769
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 // DISTANCE order=43 size=47 slots=0 regs_local=0 regs_eval=6 bytes=561
+// 0x004271d0 MATCH flags=/O2 /GX size=11
+// SYMBOL: ?fn_004062f0@S@@QAEHH@Z|cleanup:0
+// 0x004271db MATCH flags=/O2 /GX size=11
+// SYMBOL: ?fn_004062f0@S@@QAEHH@Z|cleanup:1
+// 0x004271e6 MATCH flags=/O2 /GX size=11
+// SYMBOL: ?fn_004062f0@S@@QAEHH@Z|cleanup:2
+// 0x004271f1 MATCH flags=/O2 /GX size=11
+// SYMBOL: ?fn_004062f0@S@@QAEHH@Z|cleanup:3
+// 0x00427206 MATCH flags=/O2 /GX size=11
+// SYMBOL: ?fn_004062f0@S@@QAEHH@Z|cleanup:5
+// 0x00427211 MATCH flags=/O2 /GX size=11
+// SYMBOL: ?fn_004062f0@S@@QAEHH@Z|cleanup:6
+// 0x0042721c MATCH flags=/O2 /GX size=11
+// SYMBOL: ?fn_004062f0@S@@QAEHH@Z|cleanup:7
+// 0x00427227 MATCH flags=/O2 /GX size=11
+// SYMBOL: ?fn_004062f0@S@@QAEHH@Z|cleanup:8
+// 0x00427232 MATCH flags=/O2 /GX size=11
+// SYMBOL: ?fn_004062f0@S@@QAEHH@Z|cleanup:9
+// 0x0042723d MATCH flags=/O2 /GX size=11
+// SYMBOL: ?fn_004062f0@S@@QAEHH@Z|cleanup:10
+// 0x00427248 MATCH flags=/O2 /GX size=11
+// SYMBOL: ?fn_004062f0@S@@QAEHH@Z|cleanup:11
 extern "C" __declspec(dllimport) void* __stdcall LoadMenuA(void*, const char*);
 extern "C" const char g_0042f3cc[];
 extern "C" const char g_0042f3c4[];

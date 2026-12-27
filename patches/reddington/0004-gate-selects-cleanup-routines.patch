@@ -1,0 +1,170 @@
+diff --git a/internal/adapters/x86/gate/cleanup.go b/internal/adapters/x86/gate/cleanup.go
+new file mode 100644
+index 0000000..bb74165
+--- /dev/null
++++ b/internal/adapters/x86/gate/cleanup.go
+@@ -0,0 +1,81 @@
++package gate
++
++import (
++	"fmt"
++	"regexp"
++	"slices"
++	"strconv"
++
++	"golang.org/x/arch/x86/x86asm"
++
++	"reddington/internal/adapters/x86/object"
++)
++
++// cleanupSymbol names one clean-up routine of a function compiled with C++ exception handling: the parent's symbol,
++// "|cleanup:" and the routine's position in the compiler's segment, from 0. Visual C++ writes the routines that
++// destroy locals and members, and last the frame handler, into a .text$x segment behind the function, under labels
++// ($L123) that change with every compile, so a list cannot name them any other way.
++var cleanupSymbol = regexp.MustCompile(`^(.+)\|cleanup:(\d+)$`)
++
++const cleanupSegment = ".text$x"
++
++// selectCleanup returns routine number index of the parent's clean-up segment as a function of its own.
++func selectCleanup(obj *object.Object, parent object.Function, index int) (object.Function, error) {
++	segment := -1
++	for _, fx := range parent.Fixups {
++		target := fx.TargetSegment - 1
++		if fx.Symbol != "" {
++			for _, p := range obj.Publics {
++				if p.Name == fx.Symbol {
++					target = p.Segment
++				}
++			}
++		}
++		if target >= 0 && target < len(obj.Segments) && obj.Segments[target].Name == cleanupSegment {
++			segment = target
++		}
++	}
++	if segment < 0 {
++		return object.Function{}, fmt.Errorf("%w: %q has no clean-up segment", object.ErrNotFound, parent.Name)
++	}
++	seg := obj.Segments[segment]
++	ends, err := routineEnds(seg)
++	if err != nil {
++		return object.Function{}, err
++	}
++	if index < 0 || index >= len(ends) {
++		return object.Function{}, fmt.Errorf("%w: %q has %d clean-up routines, so there is no routine %d",
++			object.ErrNotFound, parent.Name, len(ends), index)
++	}
++	start := uint32(0)
++	if index > 0 {
++		start = ends[index-1]
++	}
++	end := ends[index]
++	f := object.Function{Name: parent.Name + "|cleanup:" + strconv.Itoa(index), Segment: segment, Offset: start,
++		Bytes: slices.Clone(seg.Data[start:end]), Mask: slices.Clone(seg.Mask[start:end])}
++	for _, fx := range seg.Fixups {
++		if fx.Offset >= start && int(fx.Offset)+fx.Width <= int(end) {
++			fx.Offset -= start
++			f.Fixups = append(f.Fixups, fx)
++		}
++	}
++	return f, nil
++}
++
++// routineEnds cuts the segment after each ret and jmp: a clean-up routine is straight-line code that ends in one.
++func routineEnds(seg *object.Segment) ([]uint32, error) {
++	size := min(int(seg.Length), len(seg.Data), len(seg.Mask))
++	var ends []uint32
++	for at := 0; at < size; {
++		inst, err := x86asm.Decode(seg.Data[at:size], 32)
++		if err != nil {
++			return nil, fmt.Errorf("%w: the clean-up segment does not decode at byte %d: %w", object.ErrNotFound, at, err)
++		}
++		at += inst.Len
++		if inst.Op == x86asm.RET || inst.Op == x86asm.JMP {
++			ends = append(ends, uint32(at))
++		}
++	}
++	return ends, nil
++}
+diff --git a/internal/adapters/x86/gate/cleanup_test.go b/internal/adapters/x86/gate/cleanup_test.go
+new file mode 100644
+index 0000000..a2b19ce
+--- /dev/null
++++ b/internal/adapters/x86/gate/cleanup_test.go
+@@ -0,0 +1,30 @@
++package gate
++
++import (
++	"testing"
++
++	"reddington/internal/adapters/x86/object"
++)
++
++func TestACleanupRoutineIsSelectedByItsPosition(t *testing.T) {
++	// Two routines and a handler: "lea ecx,[ebp-4]; jmp", "ret", "mov eax,imm; jmp".
++	data := []byte{0x8d, 0x4d, 0xfc, 0xe9, 0, 0, 0, 0, 0xc3, 0xb8, 0, 0, 0, 0, 0xe9, 0, 0, 0, 0}
++	obj := &object.Object{Segments: []*object.Segment{
++		{Name: ".text", Code: true},
++		{Name: cleanupSegment, Code: true, Length: uint32(len(data)), Data: data, Mask: make([]bool, len(data)),
++			Fixups: []object.Fixup{{Offset: 4, Width: 4, Symbol: "a"}, {Offset: 15, Width: 4, Symbol: "b"}}},
++	}}
++	parent := object.Function{Name: "p", Fixups: []object.Fixup{{Offset: 1, Width: 4, TargetSegment: 2}}}
++	for index, want := range []struct{ offset, size, fixups int }{{0, 8, 1}, {8, 1, 0}, {9, 10, 1}} {
++		f, err := selectCleanup(obj, parent, index)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if int(f.Offset) != want.offset || len(f.Bytes) != want.size || len(f.Fixups) != want.fixups {
++			t.Errorf("routine %d: offset %d, %d bytes, %d fixups", index, f.Offset, len(f.Bytes), len(f.Fixups))
++		}
++	}
++	if _, err := selectCleanup(obj, parent, 3); err == nil {
++		t.Error("a routine past the end was selected")
++	}
++}
+diff --git a/internal/adapters/x86/gate/select.go b/internal/adapters/x86/gate/select.go
+index a973bbd..09a4743 100644
+--- a/internal/adapters/x86/gate/select.go
++++ b/internal/adapters/x86/gate/select.go
+@@ -5,6 +5,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"regexp"
++	"strconv"
+ 
+ 	"reddington/internal/adapters/x86/object"
+ )
+@@ -41,6 +42,17 @@ func Select(obj *object.Object, fn Function) (object.Function, error) {
+ 	if symbol == "" {
+ 		symbol = fn.Name
+ 	}
++	if m := cleanupSymbol.FindStringSubmatch(symbol); m != nil {
++		parent, err := obj.Find(m[1])
++		if err != nil {
++			return object.Function{}, err
++		}
++		index, err := strconv.Atoi(m[2])
++		if err != nil {
++			return object.Function{}, fmt.Errorf("%w: %w", object.ErrNotFound, err)
++		}
++		return selectCleanup(obj, parent, index)
++	}
+ 	f, err := obj.Find(symbol)
+ 	if errors.Is(err, object.ErrNotFound) && (fn.Symbol == "" || addressSpelledSymbol.MatchString(fn.Symbol)) {
+ 		// No symbol was declared, or the symbol is spelled with the address (fn_XXXXXXXX) and the compiler gave the function another
+diff --git a/internal/adapters/x86/gate/selfseg.go b/internal/adapters/x86/gate/selfseg.go
+index 0e42888..a876c27 100644
+--- a/internal/adapters/x86/gate/selfseg.go
++++ b/internal/adapters/x86/gate/selfseg.go
+@@ -68,6 +68,12 @@ func checkSelfSegment(obj *object.Object, f object.Function, fx object.Fixup, fn
+ 	found := binary.LittleEndian.Uint32(target[fx.Offset:])
+ 	site := fn.Address + fx.Offset
+ 
++	if fx.TargetSegment-1 != f.Segment && !seg.Code && isExceptionCode(obj.Segments[f.Segment]) {
++		// The frame handler itself is under test (a clean-up routine of its parent). Its table is judged as the parent
++		// judges it, from the handler: the whole chain is compared, to the same depth.
++		return checkExceptionCode(obj, f.Segment, f.Offset, fn.Address, site, img, syms, dt)
++	}
++
+ 	if seg.Code && !seg.Communal {
+ 		if fx.TargetSegment-1 != f.Segment {
+ 			if isExceptionCode(seg) {

@@ -50,6 +50,19 @@ def _progress():
     return module
 
 
+def _symbols(text: str) -> dict:
+    """The `// SYMBOL:` of each header: the one that follows it, before the next header."""
+    found, va = {}, None
+    for line in text.split("\n"):
+        header = re.match(r"// (0x[0-9a-fA-F]+) (?:MATCH|OPEN)\b", line)
+        if header:
+            va = int(header[1], 16)
+        symbol = re.match(r"// SYMBOL: (\S+)$", line)
+        if symbol and va is not None:
+            found[va] = symbol[1]
+    return found
+
+
 def collect(src_dir: Path) -> List[Item]:
     """Read every MATCH header under `src_dir`, in address order. A MATCH with no size or no flags is an error."""
     progress = _progress()
@@ -68,15 +81,17 @@ def collect(src_dir: Path) -> List[Item]:
             raise ListError(f"{entry.path.name}: MATCH with no flags")
         rel = entry.path.relative_to(src_dir).as_posix()
         stem = entry.path.stem
-        name = stem if paths.count(entry.path) == 1 else f"{stem}_{header.va:08x}"  # a file with several functions
+        # A file with several functions: the one the file is named for keeps the file's name.
+        own = stem == f"tl_{header.va:08x}"
+        name = stem if paths.count(entry.path) == 1 or own else f"{stem}_{header.va:08x}"
         # The function is named fn_<address> in its source. When it is not (a class member keeps its own name), the
         # symbol is left empty and the gate takes the object's only function.
         # A source whose compiler writes several functions (a destructor) names the one meant with `// SYMBOL: <name>`.
         text = entry.path.read_text(encoding="utf-8", errors="replace")
         symbol = f"fn_{header.va:08x}"
-        given = re.search(r"^// SYMBOL: (\S+)$", text, re.M)
-        if given and paths.count(entry.path) == 1:
-            symbol = given[1]
+        given = _symbols(text).get(header.va)
+        if given:
+            symbol = given
         elif symbol not in text:
             symbol = ""
         items.append(Item(name, f"src/{rel}", header.va, header.size, header.flags, symbol))

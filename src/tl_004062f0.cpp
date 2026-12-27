@@ -15,6 +15,7 @@ struct C00408b80
 };
 struct C00404a90
 {
+    // STAND-IN: C00404a90, id at +0x18, members before it unknown
     C00404a90(const char*, const char*, const char*); char pad[0x18]; short id; char rest[10];
 };
 struct C00414780
@@ -51,6 +52,7 @@ struct C0040eb70
 };
 struct C00408ed0
 {
+    // STAND-IN: C00408ed0, f1050 at +0x1050, members before it unknown
     C00408ed0(); char pad[0x1050]; int f1050; char rest[0x8c];
 };
 struct C00407290
@@ -59,6 +61,7 @@ struct C00407290
 };
 struct S
 {
+    // STAND-IN: S, bc at +0xbc, members before it unknown
     char pad00[0xbc];
     C00414780* bc;
     C00406ce0* c0;

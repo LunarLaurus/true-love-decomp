@@ -12,11 +12,14 @@ extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const R*, i
 extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
 struct Head { int size; int width; };
 struct Surface { int f0; Head* f4; unsigned char* f8; };
+// STAND-IN: View, f1c at +0x1c, members before it unknown
 struct View { char pad[0x1c]; void* f1c; char pad2[0xbb8]; Surface* fbd8; };
+// STAND-IN: App, fd0 at +0xd0, members before it unknown
 struct App { char pad[0xd0]; View* fd0; };
 extern App* g_00430af4;
 struct S3
 {
+    // STAND-IN: S3, f54 at +0x54, members before it unknown
     char pad[0x54];
     int* f54;
     int f58;

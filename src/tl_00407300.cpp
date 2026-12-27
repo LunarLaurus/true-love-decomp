@@ -39,6 +39,7 @@ extern "C" __declspec(dllimport) HICON__* __stdcall CreateCursor(HINSTANCE__*, i
 
 struct Game
 {
+    // STAND-IN: Game, ff8 at +0xf8, members before it unknown
     char pad_00[0xf8];
     Bank* ff8;
 };

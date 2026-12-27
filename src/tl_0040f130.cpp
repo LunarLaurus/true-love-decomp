@@ -50,6 +50,7 @@ struct Image
 };
 struct CWnd
 {
+    // STAND-IN: CWnd, m_hWnd at +0x1c, members before it unknown
     char pad[0x18];
     void* m_hWnd;
     char pad20[0xbb8];
@@ -60,6 +61,7 @@ struct CWnd
 struct View : public CWnd
 {
     Image* pages[17];
+    // STAND-IN: View, f181c at +0x181c, members before it unknown
     char pad[0x1810 - 0xbd8 - 0x44 + 0xc];
     CPalette* f181c;
     CPalette* f1820;

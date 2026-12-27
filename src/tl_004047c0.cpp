@@ -24,6 +24,7 @@ inline unsigned short Read(const unsigned char* p)
 }
 struct S
 {
+    // STAND-IN: S, items at +0xa0, members before it unknown
     char pad_0000[0xa0];
     Item* items;
     unsigned short count;

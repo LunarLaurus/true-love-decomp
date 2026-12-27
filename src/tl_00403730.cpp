@@ -17,7 +17,9 @@ extern "C" __declspec(dllimport) int __stdcall GetCursorPos(tagPOINT*);
 extern "C" __declspec(dllimport) int __stdcall ScreenToClient(void*, tagPOINT*);
 struct Surface;
 struct Text { char* fn_0040ee40(int); };
+// STAND-IN: View, hwnd at +0x1c, members before it unknown
 struct View { char pad[0x1c]; void* hwnd; char pad20[0xbb8]; Surface* fbd8;  void Invalidate_(const tagRECT* r, int e) { ::InvalidateRect(hwnd, r, e); } void Update_() { ::UpdateWindow(hwnd); } void Client_(tagPOINT* p) { ::ScreenToClient(hwnd, p); } };
+// STAND-IN: App, fd0 at +0xd0, members before it unknown
 struct App { char pad[0xd0]; View* fd0; };
 extern App* g_00430af4;
 struct S4

@@ -15,16 +15,21 @@ extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
 extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime();
 struct Info { unsigned long biSize; long biWidth; long biHeight; };
 struct Surface { int f0; Info* info; unsigned char* bits; };
+// STAND-IN: Screen, f1044 at +0x1044, members before it unknown
 struct Screen { char pad[0x1044]; int f1044; };
+// STAND-IN: App, fd4 at +0xd4, members before it unknown
 struct App { char pad[0xd4]; Screen* fd4; };
 extern App* g_00430af4;
 extern int g_00430b0c;
 struct S
 {
+    // STAND-IN: S, hwnd at +0x1c, members before it unknown
     char pad0[0x1c];
     void* hwnd;
+    // STAND-IN: S, surfaces at +0xbd8, members before it unknown
     char pad20[0xbb8];
     Surface* surfaces[1];
+    // STAND-IN: S, key at +0x245c, members before it unknown
     char padbdc[0x245c - 0xbdc];
     int key;
     int source;
@@ -36,6 +41,7 @@ struct S
     int step;
     int lines;
     int speed;
+    // STAND-IN: S, active at +0x24f4, members before it unknown
     char pad2490[0x24f4 - 0x2490];
     char active;
     void fn_00411190();

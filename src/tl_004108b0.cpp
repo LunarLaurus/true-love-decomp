@@ -12,6 +12,7 @@ extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const tagRE
 extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
 struct Head { int size; int width; };
 struct Surface { int f0; Head* head; unsigned char* bits; };
+// STAND-IN: Game, scene at +0x1044, members before it unknown
 struct Game { char pad[0x1044]; int scene; };
 struct App { int unk0[53]; Game* fd4; };
 extern App* g_00430af4;

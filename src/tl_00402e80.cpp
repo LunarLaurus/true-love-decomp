@@ -30,6 +30,7 @@ struct Bank
 
 struct Game
 {
+    // STAND-IN: Game, ff8 at +0xf8, members before it unknown
     char pad_00[0xf8];
     Bank* ff8;
 };

@@ -30,14 +30,17 @@ struct Bank
 
 struct Screen
 {
+    // STAND-IN: Screen, f1090 at +0x1090, members before it unknown
     char pad_0000[0x1090];
     int f1090;
 };
 
 struct Game
 {
+    // STAND-IN: Game, fd4 at +0xd4, members before it unknown
     char pad_00[0xd4];
     Screen* fd4;
+    // STAND-IN: Game, ff8 at +0xf8, members before it unknown
     char pad_d8[0x20];
     Bank* ff8;
 };
@@ -46,6 +49,7 @@ extern Game* g_00430af4;
 
 struct S
 {
+    // STAND-IN: S, f34 at +0x34, members before it unknown
     char pad_00[0x34];
     Image* f34;
     Image* f38;

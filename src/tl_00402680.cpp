@@ -30,6 +30,7 @@ struct Bank
 
 struct Game
 {
+    // STAND-IN: Game, ff8 at +0xf8, members before it unknown
     char pad_00[0xf8];
     Bank* ff8;
 };
@@ -38,6 +39,7 @@ extern Game* g_00430af4;
 
 struct S
 {
+    // STAND-IN: S, f3c at +0x3c, members before it unknown
     char pad_00[0x3c];
     Image* f3c;
     short f40;

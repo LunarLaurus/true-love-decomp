@@ -14,19 +14,25 @@ extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const tagRE
 extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
 struct Surface;
 struct Script { int f0; int f4; int columns; const char* fn_0040ee40(int id); };
+// STAND-IN: View, m_hWnd at +0x1c, members before it unknown
 struct View { char pad_0000[0x1c]; void* m_hWnd; char pad_0020[0xbb8]; Surface* fbd8; };
+// STAND-IN: App, fd0 at +0xd0, members before it unknown
 struct App { char pad_0000[0xd0]; View* fd0; char pad_00d4[0x28]; Script* ffc; };
 extern App* g_00430af4;
 struct S
 {
+    // STAND-IN: S, size at +0xc, members before it unknown
     char pad_0000[0xc];
     int size;
+    // STAND-IN: S, f2c at +0x2c, members before it unknown
     char pad_0010[0x1c];
     int f2c;
+    // STAND-IN: S, fac at +0xac, members before it unknown
     char pad_0030[0x7c];
     int fac;
     int x;
     int y;
+    // STAND-IN: S, fc4 at +0xc4, members before it unknown
     char pad_00b8[0xc];
     int fc4;
     int fc8;

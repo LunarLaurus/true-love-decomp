@@ -21,6 +21,7 @@ struct Bank
     void fn_004051c0(void* into, int count);
     void fn_00405130();
 };
+// STAND-IN: App, ff8 at +0xf8, members before it unknown
 struct App { char pad_0000[0xf8]; Bank* ff8; };
 extern App* g_00430af4;
 inline unsigned short Read(const unsigned char* p) { return (p[0] << 8) | p[1]; }

@@ -17,6 +17,7 @@ extern "C" const char g_0042f0b0[];
 int __stdcall fn_00422c75(const char*, unsigned int, unsigned int);
 struct CWnd
 {
+    // STAND-IN: CWnd, m_hWnd at +0x1c, members before it unknown
     char pad[0x18];
     void* m_hWnd;
     char pad20[0x1c];
@@ -37,8 +38,10 @@ ModuleState* __stdcall fn_00425c01();
 extern App* g_00430af4;
 struct S
 {
+    // STAND-IN: S, app at +0x1c, members before it unknown
     char pad0[0x1c];
     App* app;
+    // STAND-IN: S, title at +0x16c, members before it unknown
     char pad20[0x14c];
     char* title;
     int f170;

@@ -35,8 +35,10 @@ struct S
     int f104c;
     unsigned char* f1050;
     unsigned char* f1054;
+    // STAND-IN: S, f1064 at +0x1064, members before it unknown
     char pad_1058[0xc];
     int f1064;
+    // STAND-IN: S, f1074 at +0x1074, members before it unknown
     char pad_1068[0xc];
     char f1074[9];
     char f107d[9];

@@ -24,6 +24,7 @@ struct S
     // STAND-IN: S, layout between the named fields unknown
     char pad_0000[0x1044];
     int f1044;
+    // STAND-IN: S, f1054 at +0x1054, members before it unknown
     char pad_1048[0xc];
     unsigned char* f1054;
     void fn_0040d710();

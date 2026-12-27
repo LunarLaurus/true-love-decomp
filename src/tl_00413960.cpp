@@ -4,6 +4,7 @@
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 // DISTANCE order=0 size=0 slots=0 regs_local=0 regs_eval=2 bytes=2
 struct POINT { long x, y; };
+// STAND-IN: Screen, scene at +0x1044, members before it unknown
 struct Screen { char pad0[0x1044]; int scene; char pad1[0x48]; int alternate; int Plays() { return scene >= 0x64 && (scene <= 0x65 || scene == 0x67); } };
 struct View { void fn_00403b00(POINT*); void fn_00403e60(POINT*); void fn_00404360(); };
 struct Other { void fn_00405a40(POINT*); void fn_00405c10(POINT*); void fn_00405fc0(); };
@@ -14,6 +15,7 @@ extern App* g_00430af4;
 struct Base { int fn_0041e492(); };
 struct S : public Base
 {
+    // STAND-IN: S, busy at +0x2434, members before it unknown
     char pad0[0x2434];
     int busy;
     int unk2438;

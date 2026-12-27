@@ -15,8 +15,10 @@ struct Head { int size; int width; };
 struct Surface { int f0; Head* head; unsigned char* bits; };
 struct S
 {
+    // STAND-IN: S, m_hWnd at +0x1c, members before it unknown
     char pad_0000[0x1c];
     void* m_hWnd;
+    // STAND-IN: S, pages at +0xbd8, members before it unknown
     char pad_0020[0xbb8];
     Surface* pages[4];
     void fn_00410b10(int from, tagPOINT* at, tagSIZE* size, int to, tagPOINT* where, unsigned char color);

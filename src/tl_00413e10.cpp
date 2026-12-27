@@ -36,8 +36,10 @@ public:
 
 struct S
 {
+    // STAND-IN: S, f1c at +0x1c, members before it unknown
     char pad_0000[0x1c];
     HWND__* f1c;
+    // STAND-IN: S, fbe0 at +0xbe0, members before it unknown
     char pad_0020[0xbc0];
     Image* fbe0[14];
     void fn_00413f30();

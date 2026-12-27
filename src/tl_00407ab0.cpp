@@ -13,16 +13,20 @@ extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const tagRE
 extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
 struct Head { int size; int width; };
 struct Surface { int f0; Head* head; unsigned char* bits; };
+// STAND-IN: View, m_hWnd at +0x1c, members before it unknown
 struct View { char pad_0000[0x1c]; void* m_hWnd; char pad_0020[0xbb8]; Surface* fbd8; };
+// STAND-IN: App, fd0 at +0xd0, members before it unknown
 struct App { char pad_0000[0xd0]; View* fd0; };
 extern App* g_00430af4;
 struct S
 {
+    // STAND-IN: S, x at +0x18, members before it unknown
     char pad_0000[0x18];
     int x;
     int y;
     int width;
     int height;
+    // STAND-IN: S, memory at +0x30, members before it unknown
     char pad_0028[8];
     void* memory;
     void fn_00407ab0();

@@ -18,7 +18,9 @@ extern "C" __declspec(dllimport) int __stdcall GlobalUnlock(void*);
 struct Info { unsigned long biSize; long biWidth; };
 struct Surface { int f0; Info* info; unsigned char* bits; };
 struct Panel { void fn_00402b30(); };
+// STAND-IN: View, hwnd at +0x1c, members before it unknown
 struct View { char pad[0x1c]; void* hwnd; char pad20[0x1c]; Panel panel; char pad2[0xb98]; Surface* fbd8; };
+// STAND-IN: App, fd0 at +0xd0, members before it unknown
 struct App { char pad[0xd0]; View* fd0; };
 extern App* g_00430af4;
 struct Sprite { int f0; int f4; unsigned char* bits; };

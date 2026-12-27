@@ -86,3 +86,19 @@ address = "0x004232ff"
 [[symbol]]
 name = "??1Frame4232@@UAE@XZ"
 address = "0x004233dd"
+
+[[symbol]]
+name = "??0CDC@@QAE@XZ"
+address = "0x00421cdd"
+
+[[symbol]]
+name = "??1CDC@@UAE@XZ"
+address = "0x00421dfc"
+
+[[symbol]]
+name = "??0CBrush@@QAE@K@Z"
+address = "0x004223c8"
+
+[[symbol]]
+name = "?Attach@CDC@@QAEHPAUHDC__@@@Z"
+address = "0x00421d94"

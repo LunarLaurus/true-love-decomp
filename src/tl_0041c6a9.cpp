@@ -1,26 +1,26 @@
-// 0x0041c6a9 MATCH flags=/O2 size=32
-struct P
+// 0x0041c6a9 MATCH flags=/O1 /GX size=32
+// SYMBOL: ?RemoveAll@CPtrList@@QAEXXZ
+struct CPlex
 {
-    void fn_0041c7d0();
+    void FreeDataChain();
 };
 
-struct S
+class CPtrList
 {
-    int f0;
-    int f4;
-    int f8;
-    int fc;
-    int f10;
-    P* f14;
-    void fn_0041c6a9();
+public:
+    void RemoveAll();
+    void* vt;
+    void* m_pNodeHead;
+    void* m_pNodeTail;
+    int m_nCount;
+    void* m_pNodeFree;
+    CPlex* m_pBlocks;
 };
 
-void S::fn_0041c6a9()
+void CPtrList::RemoveAll()
 {
-    fc = 0;
-    f10 = 0;
-    f8 = 0;
-    f4 = 0;
-    f14->fn_0041c7d0();
-    f14 = 0;
+    m_nCount = 0;
+    m_pNodeHead = m_pNodeTail = m_pNodeFree = 0;
+    m_pBlocks->FreeDataChain();
+    m_pBlocks = 0;
 }

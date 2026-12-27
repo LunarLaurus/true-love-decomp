@@ -290,3 +290,99 @@ address = "0x00414fa1"
 [[symbol]]
 name = "?Open@CFile@@QAEHPBDIPAVCFileException@@@Z"
 address = "0x00420b67"
+
+[[symbol]]
+name = "__TI2PAVCMemoryException@@"
+address = "0x0042c3c8"
+
+[[symbol]]
+name = "__TI2PAVCResourceException@@"
+address = "0x0042c0d0"
+
+[[symbol]]
+name = "?FreeDataChain@CPlex@@QAEXXZ"
+address = "0x0041c7d0"
+
+[[symbol]]
+name = "??_7CPtrList@@6B@"
+address = "0x00429e88"
+
+[[symbol]]
+name = "?RemoveAll@CPtrList@@QAEXXZ"
+address = "0x0041c6a9"
+
+[[symbol]]
+name = "??_7CMapPtrToPtr@@6B@"
+address = "0x00429e54"
+
+[[symbol]]
+name = "?RemoveAll@CMapPtrToPtr@@QAEXXZ"
+address = "0x0041c86e"
+
+[[symbol]]
+name = "??_7CDC@@6B@"
+address = "0x00429520"
+
+[[symbol]]
+name = "?Detach@CDC@@QAEPAXXZ"
+address = "0x00421dcb"
+
+[[symbol]]
+name = "??_7CPaintDC@@6B@"
+address = "0x00429598"
+
+[[symbol]]
+name = "?Attach@CDC@@QAEHPAX@Z"
+address = "0x00421d94"
+
+[[symbol]]
+name = "??1CGdiObject@@UAE@XZ"
+address = "0x00402770"
+
+[[symbol]]
+name = "??_7CBrush@@6B@"
+address = "0x00429610"
+
+[[symbol]]
+name = "??1CFile@@UAE@XZ"
+address = "0x00420aaa"
+
+[[symbol]]
+name = "??_7CMemFile@@6B@"
+address = "0x00429cb8"
+
+[[symbol]]
+name = "?Close@CMemFile@@QAEXXZ"
+address = "0x00422fe1"
+
+[[symbol]]
+name = "??0CCmdTarget@@QAE@XZ"
+address = "0x0041d233"
+
+[[symbol]]
+name = "??1CCmdTarget@@UAE@XZ"
+address = "0x0041d24d"
+
+[[symbol]]
+name = "??_7CWinThread@@6B@"
+address = "0x00428b90"
+
+[[symbol]]
+name = "?CommonConstruct@CWinThread@@QAEXXZ"
+address = "0x0042577d"
+
+[[symbol]]
+name = "??_7_AFX_CTL3D_STATE@@6B@"
+address = "0x00428c10"
+
+[[symbol]]
+name = "??_7_AFX_CTL3D_THREAD@@6B@"
+address = "0x00428c18"
+
+[[symbol]]
+name = "??_7_AFX_WIN_STATE@@6B@"
+address = "0x00428ac0"
+
+[[symbol]]
+name = "??_7AFX_MODULE_THREAD_STATE@@6B@"
+address = "0x00428d3c"

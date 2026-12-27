@@ -164,3 +164,10 @@ About 30 methods read big-endian words from a script pointer. Each matched once 
 that returns the value, with the pointer advanced outside it (`0x0040de30`, `0x0040d490`, `0x0040e1e0`). `draft` writes
 the byte stores in line and `search` does not introduce a helper. A rewrite that does would cover the family.
 
+## Exception frames in `draft`
+
+Reddington 0.92.0 `draft` refuses a function that reads `fs:[0]` (`segment FS`), so no C++ function with an exception
+frame gets a draft. A local patch makes a load of `fs:[0]` read as 0 and drops the stores to it, which is enough to draft
+the body: 367 of 437 unmatched functions draft with it. The drafts carry no destructors, so they are a starting point
+and do not match as written. Example: 0x004035d0 (126 bytes, `/O2 /GX`).
+

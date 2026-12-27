@@ -1,0 +1,29 @@
+From 07f3344cf52282f7bd01232f338eda2e8bdac99a Mon Sep 17 00:00:00 2001
+From: LunarLaurus <noreply@example.invalid>
+Date: Sun, 27 Dec 2026 15:44:43 +0000
+Subject: [PATCH] gate: find a variant by a decorated symbol inside its
+ namespace
+
+---
+ internal/adapters/x86/gate/variants.go | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/internal/adapters/x86/gate/variants.go b/internal/adapters/x86/gate/variants.go
+index d625a5f..5985adc 100644
+--- a/internal/adapters/x86/gate/variants.go
++++ b/internal/adapters/x86/gate/variants.go
+@@ -245,6 +245,11 @@ func (v *Variants) collect(obj *object.Object, fn Function, texts []string, live
+ 	if symbol == "" {
+ 		symbol = fmt.Sprintf("fn_%08x", fn.Address)
+ 	}
++	// A decorated symbol carries its signature, and inside `namespace vN` the signature changes with the namespace. The
++	// name and its scopes, up to the "@@", are what stays.
++	if strings.HasPrefix(symbol, "?") {
++		symbol, _, _ = strings.Cut(symbol[1:], "@@")
++	}
+ 	of := map[int][]object.Function{}
+ 	for _, f := range all {
+ 		if m := variantName.FindStringSubmatch(f.Name); m != nil && namesSymbol(f.Name[:strings.Index(f.Name, m[0])+1], symbol) {
+-- 
+2.43.0
+

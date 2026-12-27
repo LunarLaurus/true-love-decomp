@@ -11,5 +11,7 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0004 | Gate: a list entry `symbol|cleanup:N` checks routine N of a function's exception clean-up segment, the frame handler included. |
 | 0005 | A symbol map entry `source|symbol` holds for one source only, for the static initialiser names the compiler numbers per file. |
 | 0006 | New permuter rewrite `flip-conditional`: exchanges the arms of a `?:`. |
+| 0007 | Source reader: member functions defined inside a class, and `T name(args);`. Without it `search` refuses most C++ drafts. |
+| 0008 | `search` with a decorated `SYMBOL:` found none of its own spellings in a batch and reported that no draft compiles. |
 
 The patches change Reddington code, which is under the Apache License 2.0.

@@ -489,6 +489,14 @@ flags = "/O2 /GX"
 symbol = "??1T404@@QAE@XZ"
 
 [[function]]
+name = "tl_00404d70"
+source = "src/tl_00404d70.cpp"
+address = "0x00404d70"
+size = 953
+flags = "/O2 /GX"
+symbol = "?fn_00404d70@Script@@QAEPAVCFile@@PBD@Z"
+
+[[function]]
 name = "tl_00405130"
 source = "src/tl_00405130.cpp"
 address = "0x00405130"
@@ -7655,6 +7663,102 @@ address = "0x00427113"
 size = 10
 flags = "/O2 /GX"
 symbol = "??1T404@@QAE@XZ|cleanup:2"
+
+[[function]]
+name = "tl_00404d70_00427120"
+source = "src/tl_00404d70.cpp"
+address = "0x00427120"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00404d70@Script@@QAEPAVCFile@@PBD@Z|cleanup:0"
+
+[[function]]
+name = "tl_00404d70_0042712b"
+source = "src/tl_00404d70.cpp"
+address = "0x0042712b"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00404d70@Script@@QAEPAVCFile@@PBD@Z|cleanup:1"
+
+[[function]]
+name = "tl_00404d70_00427136"
+source = "src/tl_00404d70.cpp"
+address = "0x00427136"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00404d70@Script@@QAEPAVCFile@@PBD@Z|cleanup:2"
+
+[[function]]
+name = "tl_00404d70_00427141"
+source = "src/tl_00404d70.cpp"
+address = "0x00427141"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00404d70@Script@@QAEPAVCFile@@PBD@Z|cleanup:3"
+
+[[function]]
+name = "tl_00404d70_0042714c"
+source = "src/tl_00404d70.cpp"
+address = "0x0042714c"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00404d70@Script@@QAEPAVCFile@@PBD@Z|cleanup:4"
+
+[[function]]
+name = "tl_00404d70_00427157"
+source = "src/tl_00404d70.cpp"
+address = "0x00427157"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00404d70@Script@@QAEPAVCFile@@PBD@Z|cleanup:5"
+
+[[function]]
+name = "tl_00404d70_00427162"
+source = "src/tl_00404d70.cpp"
+address = "0x00427162"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00404d70@Script@@QAEPAVCFile@@PBD@Z|cleanup:6"
+
+[[function]]
+name = "tl_00404d70_0042716d"
+source = "src/tl_00404d70.cpp"
+address = "0x0042716d"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00404d70@Script@@QAEPAVCFile@@PBD@Z|cleanup:7"
+
+[[function]]
+name = "tl_00404d70_00427178"
+source = "src/tl_00404d70.cpp"
+address = "0x00427178"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00404d70@Script@@QAEPAVCFile@@PBD@Z|cleanup:8"
+
+[[function]]
+name = "tl_00404d70_00427183"
+source = "src/tl_00404d70.cpp"
+address = "0x00427183"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00404d70@Script@@QAEPAVCFile@@PBD@Z|cleanup:9"
+
+[[function]]
+name = "tl_00404d70_0042718e"
+source = "src/tl_00404d70.cpp"
+address = "0x0042718e"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00404d70@Script@@QAEPAVCFile@@PBD@Z|cleanup:10"
+
+[[function]]
+name = "tl_00404d70_00427199"
+source = "src/tl_00404d70.cpp"
+address = "0x00427199"
+size = 10
+flags = "/O2 /GX"
+symbol = "?fn_00404d70@Script@@QAEPAVCFile@@PBD@Z|cleanup:11"
 
 [[function]]
 name = "tl_004060d0_004271b0"

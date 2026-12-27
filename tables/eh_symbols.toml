@@ -1023,3 +1023,11 @@ address = "0x00404a90"
 [[symbol]]
 name = "??0Table@@QAE@XZ"
 address = "0x0040ee60"
+
+[[symbol]]
+name = "??H@YG?AVCString@@ABV0@PBD@Z"
+address = "0x0041db9a"
+
+[[symbol]]
+name = "?Find@CString@@QBEHD@Z"
+address = "0x0041dd9f"

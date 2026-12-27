@@ -1,32 +1,38 @@
-// 0x0040a050 OPEN flags=/O2 size=214
-// GATE: size differs: the object's function "?fn_0040a050@S3@@QAEHXZ" is 176 bytes, declared 214; DISTANCE order=31 size=38 slots=0 regs_local=3 regs_eval=8 bytes=146
-// OPEN: the closest spelling Reddington `search` found, at distance 115.8 (lower is closer). Names and types are guesses.
-typedef struct S1 S1;
-typedef struct S2 S2;
-typedef struct S3 S3;
-typedef struct S4 S4;
-typedef struct S5 S5;
-typedef struct S6 S6;
-struct S1 { unsigned short f0; };
-struct S2 { unsigned char f0; unsigned char f1; };
-struct S3 { int unk0; int unk4; int unk8; int unkc; S5 *f10; int unk14[1028]; short unk1024; unsigned short f1026; int unk1028; int unk102c; int unk1030; int unk1034; int unk1038; int unk103c; int unk1040; int f1044; int unk1048; int unk104c; int unk1050; S2 *f1054; int fn_0040a050(void); };
-struct S4 { int unk0[54]; S6 *fd8; };
-struct S5 { int fn_0040eef0(S1 *); };
-struct S6 { int fn_004022d0(short, short, short, int); };
-extern S4 *g_00430af4;
-
-int S3::fn_0040a050(void)
+// 0x0040a050 MATCH flags=/O2 size=214
+inline unsigned short ReadW(const unsigned char* p) { unsigned short w; ((unsigned char*)&w)[1] = p[0]; ((unsigned char*)&w)[0] = p[1]; return w; }
+struct M { void fn_0040eef0(unsigned short*); };
+struct W { void fn_004022d0(unsigned short, unsigned short, unsigned short, int); };
+struct G { char pad0[0xd8]; W* fd8; };
+extern G* g_00430af4;
+struct S
 {
-    ((S1 *)((int)this + 0x1020))->f0 = (short)this->f1054->f1;
-    this->f1054 = (S2 *)((int)this->f1054 + 2);
-    this->f10->fn_0040eef0((S1 *)((int)this + 0x1020));
-    ((S1 *)((int)this + 0x1022))->f0 = (short)this->f1054->f1;
-    this->f1054 = (S2 *)((int)this->f1054 + 2);
-    this->f10->fn_0040eef0((S1 *)((int)this + 0x1022));
-    ((S1 *)((int)this + 0x1024))->f0 = (short)this->f1054->f1;
-    this->f10->fn_0040eef0((S1 *)((int)this + 0x1024));
-    this->f1026 = 0x3c;
-    g_00430af4->fd8->fn_004022d0(((S1 *)((int)this + 0x1020))->f0, ((S1 *)((int)this + 0x1022))->f0, ((S1 *)((int)this + 0x1024))->f0, 0x3c);
-    this->f1044 = -1;
+    // STAND-IN: S, layout between the named fields unknown
+    char pad_0000[0x10];
+    M* f10;
+    char pad_0014[0x100c];
+    unsigned short f1020;
+    unsigned short f1022;
+    unsigned short f1024;
+    unsigned short f1026;
+    char pad_1028[0x1c];
+    int f1044;
+    char pad_1048[0xc];
+    unsigned char* f1054;
+    int fn_0040a050();
+};
+
+int S::fn_0040a050()
+{
+    f1020 = ReadW(f1054);
+    f1054 += 2;
+    f10->fn_0040eef0(&f1020);
+    f1022 = ReadW(f1054);
+    f1054 += 2;
+    f10->fn_0040eef0(&f1022);
+    f1024 = ReadW(f1054);
+    f10->fn_0040eef0(&f1024);
+    f1026 = 0x3c;
+    g_00430af4->fd8->fn_004022d0(f1020, f1022, f1024, 0x3c);
+    f1044 = -1;
     return 1;
 }

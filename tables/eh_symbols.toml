@@ -671,3 +671,7 @@ address = "0x00428ac8"
 [[symbol]]
 name = "__strdup"
 address = "0x00415e07"
+
+[[symbol]]
+name = "_sprintf"
+address = "0x00415a28"

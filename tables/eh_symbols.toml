@@ -807,3 +807,39 @@ address = "0x00401b20"
 [[symbol]]
 name = "??3D00425cf3@@SAXPAX@Z"
 address = "0x004209a6"
+
+[[symbol]]
+name = "??0T00425e45@@QAE@XZ"
+address = "0x00421cdd"
+
+[[symbol]]
+name = "??_7T00425e68@@6B@"
+address = "0x00429620"
+
+[[symbol]]
+name = "??_7T00426a7b@@6B@"
+address = "0x00429ee4"
+
+[[symbol]]
+name = "??_7D00425eeb@@6B@"
+address = "0x004296a8"
+
+[[symbol]]
+name = "??_7D00426a9b@@6B@"
+address = "0x00429efc"
+
+[[symbol]]
+name = "??0B00425e9a@@QAE@XZ"
+address = "0x00421cdd"
+
+[[symbol]]
+name = "??_7D00425e9a@@6B@"
+address = "0x00429630"
+
+[[symbol]]
+name = "??0T00425fd6@@QAE@XZ"
+address = "0x004232ff"
+
+[[symbol]]
+name = "??3T00425fd6@@SGXPAX@Z"
+address = "0x00401b20"

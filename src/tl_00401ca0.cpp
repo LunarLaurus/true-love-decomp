@@ -1,5 +1,5 @@
 // 0x00401ca0 OPEN flags=/O2 size=1231
-// GATE: size differs: the object's function "?fn_00401ca0@S5@@QAEPAU; DISTANCE order=192 size=47 slots=2 regs_local=1 regs_eval=83 bytes=1031
+// GATE: size differs: the object's function "?fn_00401ca0@S5@@QAEPAU; DISTANCE order=190 size=47 slots=2 regs_local=1 regs_eval=83 bytes=1029
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
 struct Short { short i; };
 typedef struct S1 S1;
@@ -15,7 +15,7 @@ typedef struct S10 S10;
 typedef struct S11 S11;
 typedef struct S12 S12;
 typedef struct S13 S13;
-struct S1 { unsigned int f0; };
+struct S1 { int f0; };
 struct S2 { int unk0; S6 *f4; int f8; };
 struct S3 { int f0; };
 struct S4 { int fn_00402b30(void); };
@@ -27,7 +27,7 @@ struct S9 { int f0; S2 *f4; int f8; int fc; };
 struct S10 { int f0; int f4; int f8; int fc; };
 struct S11 { int unk0[52]; S12 *fd0; S13 *fd4; };
 struct S12 { int unk0; int unk4; int unk8; int unkc; int unk10; int unk14; int unk18; int f1c; };
-struct S13 { int unk0[1060]; unsigned int f1090; };
+struct S13 { int unk0[1060]; int f1090; };
 extern S11 *g_00430af4;
 extern "C" __declspec(dllimport) S3 *__stdcall GlobalLock(int);
 extern "C" __declspec(dllimport) int __stdcall GlobalUnlock(int);
@@ -36,14 +36,14 @@ extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
 
 S3 *S5::fn_00401ca0(S2 *p1)
 {
+    int v6;
     int v3;
-    int v0;
-    int v7;
     S2 *v2;
+    S3 *v12;
+    int v0;
     int v8;
     S7 loc48;
-    S3 *v14;
-    S3 *v12;
+    int v17;
     S9 loc32;
     int v1;
     int v41;
@@ -51,15 +51,13 @@ S3 *S5::fn_00401ca0(S2 *p1)
     unsigned char v29;
     int v16;
     int v34;
-    int v20;
+    int v37;
     Short v26;
     int v32;
-    short v30;
-    int v37;
+    Short v30;
     S1 *v9;
     S8 loc40;
-    int v43;
-    int v17;
+    int v7;
     int v5;
     S10 loc16;
 
@@ -69,7 +67,6 @@ S3 *S5::fn_00401ca0(S2 *p1)
     if (!this->f2c) {
         if (g_00430af4->fd4->f1090 != 0) {
             if (this->f38 == 0) {
-                v14 = 0;
                 goto out;
             }
             goto L00401cfb;
@@ -85,7 +82,7 @@ L00401cfb:
     }
     v5 = -p1->f4->f8;
     v4 = p1->f4->f4;
-    v8 = (int)p1->f8;
+    v8 = p1->f8;
     this->f2c = 1;
     if (this->f24 > 0) {
         do {
@@ -114,12 +111,12 @@ L00401cfb:
 L00401db3:
     loc32.f0 = 0x10;
     loc32.f4 = (S2 *)v16;
+    v3 = this->f1c;
     p1 = (S2 *)(unsigned short)v17;
-    v20 = this->f1c;
     loc40.f0 = 0x10;
     loc40.f4 = p1 = p1;
-    loc48.f4 = (int)p1 + v20;
-    if (((int)p1 + v20) < (v20 - (int)p1 + this->f24)) {
+    loc48.f4 = (int)p1 + v3;
+    if (((int)p1 + v3) < (v3 - (int)p1 + this->f24)) {
         do {
             for (loc48.f0 = (v7 = this->f18) + 0x10; loc48.f0 < (this->f18 + this->f20 - 0x10); loc48.f0 += 0x10) {
                 this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
@@ -135,27 +132,24 @@ L00401db3:
     if (loc48.f4 < (this->f1c - (int)p1 + this->f24)) {
         do {
             this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
-            loc48.f4 = (v29 = loc48.f4) + (int)(S2 *)v16;
-        } while (v30 < (this->f1c - (int)p1 + this->f24));
-        p1 = p1;
+            loc48.f4 = (int)(S2 *)v16 + (v29 = loc48.f4);
+        } while (v30.i < (this->f1c - (int)p1 + this->f24));
     }
     loc48.f0 = loc32.f8;
-    loc40.f0 = 0x20;
     loc32.fc = v32 + (int)p1;
+    loc40.f0 = 0x20;
     loc48.f4 = loc32.fc;
     loc32.f8 = this->f18 + this->f20 - 0x10;
     if (loc48.f4 < (this->f1c - (int)p1 + this->f24)) {
         do {
-            v3 = loc48.f4;
             this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
             loc48.f4 = v34;
         } while (v34 < (this->f1c - (int)p1 + this->f24));
-        p1 = p1;
     }
     for (loc32.f8 = v37 = this->f18 + 0x10, (loc48.f0 = v37, (loc32.f4 = p1, loc48.f4 = this->f1c)); loc48.f0 < (this->f18 + this->f20 - 0x10); loc48.f0 += 0x10) {
         this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
     }
-    for (v16 = this->f18, (loc40.f4 = (S2 *)(v16 += (int)p1), (loc48.f4 = this->f24 - (int)p1 + this->f1c, loc48.f0 = v41 = this->f18 + 0x10)); loc48.f0 < (this->f20 + this->f18 - 0x10); loc48.f0 += 0x10) {
+    for (v16 = this->f18, (loc40.f4 = (S2 *)(v16 += (short)p1), (loc48.f4 = this->f24 - (short)p1 + this->f1c, loc48.f0 = v41 = this->f18 + 0x10)); loc48.f0 < (this->f20 + this->f18 - 0x10); loc48.f0 += 0x10) {
         this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
     }
     loc48.f0 = this->f18;
@@ -170,15 +164,15 @@ L00401db3:
     loc48.f0 = this->f18;
     this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
     loc48.f4 = this->f24 - (int)p1 + this->f1c;
-    loc40.f4 = (S2 *)this->f18;
     loc48.f0 = this->f18 + this->f20 - (v0 = 0x10);
+    loc40.f4 = (S2 *)this->f18;
     this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
-    v43 = this->f1c;
+    v6 = this->f1c;
     loc16.f0 = this->f18;
-    loc16.f4 = v43;
+    loc16.f4 = v6;
     loc16.f8 = this->f18 + this->f20;
     InvalidateRect(g_00430af4->fd0->f1c, &loc16, 0);
-    loc16.fc = this->f24 + v43;
+    loc16.fc = this->f24 + v6;
     UpdateWindow(g_00430af4->fd0->f1c);
     ((S4 *)((int)g_00430af4->fd0 + 0x3c))->fn_00402b30();
     v12 = (S3 *)1;

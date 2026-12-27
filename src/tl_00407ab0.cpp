@@ -1,82 +1,52 @@
 // 0x00407ab0 OPEN flags=/O2 size=236
-// GATE: size differs: the object's function "?fn_00407ab0@S3@@QAEXXZ" is 272 bytes, declared 236 (if the 36 extra bytes are the file's own static init and exit code, declare behind=36 on the header line); DISTANCE order=55 size=36 slots=0 regs_local=4 regs_eval=13 bytes=165
-// OPEN: the closest spelling Reddington `search` found, at distance 174.2 (lower is closer). Names and types are guesses.
-typedef struct S1 S1;
-typedef struct S2 S2;
-typedef struct S3 S3;
-typedef struct S4 S4;
-typedef struct S5 S5;
-typedef struct S6 S6;
-typedef struct S7 S7;
-typedef struct S8 S8;
-struct S1 { int f0; };
-struct S2 { int f0; };
-struct S3 { int unk0; int unk4; int unk8; int unkc; int unk10; int unk14; int f18; int f1c; int f20; int f24; int unk28; int unk2c; int f30; void fn_00407ab0(void); };
-struct S4 { int unk0[52]; S5 *fd0; };
-struct S5 { int unk0; int unk4; int unk8; int unkc; int unk10; int unk14; int unk18; int f1c; int unk20[750]; S6 *fbd8; };
-struct S6 { int unk0; S8 *f4; int f8; };
-struct S7 { int f0; int f4; int f8; int fc; };
-struct S8 { int unk0; int f4; };
-extern S4 *g_00430af4;
-extern "C" __declspec(dllimport) S2 *__stdcall GlobalLock(int);
-extern "C" __declspec(dllimport) int __stdcall GlobalUnlock(int);
-extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, S7 *, int);
-extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
-
-void S3::fn_00407ab0(void)
+// GATE: byte 2 (address 0x00407ab2) differs; DISTANCE order=24 size=0 slots=0 regs_local=0 regs_eval=9 bytes=28
+// OPEN: one stack slot and register roles differ
+struct tagRECT { long left, top, right, bottom; };
+struct CRect : public tagRECT
 {
-    S2 *v0;
-    S4 *v1;
-    S5 *v2;
-    S6 *v3;
-    int v4;
-    int v5;
-    int v7;
-    S1 *v8;
-    int v11;
-    int v12;
-    int v16;
-    int v17;
-    S7 loc16;
-
-    v0 = GlobalLock(this->f30);
-    if (!v0) {
-        goto L00407b97;
-    }
-    v1 = g_00430af4;
-    v2 = v1->fd0;
-    v3 = v2->fbd8;
-    v4 = v3->f8;
-    v5 = v3->f4->f4;
-    for (v7 = 0; v7 < this->f24; v7 = v7 + 1) {
-        if (this->f20 <= 0) {
-            goto L00407b2f;
-        }
-        v8 = (S1 *)((this->f1c + v7) * v5 + this->f18 + v4);
-        v12 = 0;
-        for (;;) {
-            v11 = v0->f0;
-            v0->f0 = v8->f0;
-            v8->f0 = v11;
-            v12 = v12 + 4;
-            v0 = (S2 *)((int)v0 + 4);
-            if (v12 >= this->f20) {
-                break;
+    CRect(int l, int t, int r, int b) { left = l; top = t; right = r; bottom = b; }
+};
+extern "C" __declspec(dllimport) void* __stdcall GlobalLock(void*);
+extern "C" __declspec(dllimport) int __stdcall GlobalUnlock(void*);
+extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const tagRECT*, int);
+extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
+struct Head { int size; int width; };
+struct Surface { int f0; Head* head; unsigned char* bits; };
+struct View { char pad_0000[0x1c]; void* m_hWnd; char pad_0020[0xbb8]; Surface* fbd8; };
+struct App { char pad_0000[0xd0]; View* fd0; };
+extern App* g_00430af4;
+struct S
+{
+    char pad_0000[0x18];
+    int x;
+    int y;
+    int width;
+    int height;
+    char pad_0028[8];
+    void* memory;
+    void fn_00407ab0();
+};
+void S::fn_00407ab0()
+{
+    unsigned long* save = (unsigned long*)GlobalLock(memory);
+    if (save) {
+        Surface* screen = g_00430af4->fd0->fbd8;
+        unsigned char* bits = screen->bits;
+        int pitch = screen->head->width;
+        unsigned long* to = save;
+        for (int row = 0; row < height; row++) {
+            unsigned long* at = (unsigned long*)(bits + (y + row) * pitch + x);
+            for (int i = 0; i < width; i += 4) {
+                unsigned long t = *at;
+                *at = *to;
+                *to = t;
+                to++;
+                at++;
             }
-            v8 = (S1 *)((int)v8 + 4);
         }
-L00407b2f:
-        ;
+        GlobalUnlock(memory);
+        CRect area(x, y, x + width, y + height);
+        InvalidateRect(g_00430af4->fd0->m_hWnd, &area, 0);
+        UpdateWindow(g_00430af4->fd0->m_hWnd);
     }
-    GlobalUnlock(this->f30);
-    v16 = this->f18;
-    v17 = this->f1c;
-    loc16.f0 = v16;
-    loc16.f8 = this->f20 + v16;
-    loc16.f4 = v17;
-    loc16.fc = this->f24 + v17;
-    InvalidateRect(g_00430af4->fd0->f1c, &loc16, 0);
-    UpdateWindow(g_00430af4->fd0->f1c);
-L00407b97:
-    ;
 }

@@ -1,0 +1,192 @@
+From 087b8db5c9873c2172b3e665381a197d5c132342 Mon Sep 17 00:00:00 2001
+From: LunarLaurus <noreply@example.invalid>
+Date: Sun, 27 Dec 2026 21:39:53 +0000
+Subject: [PATCH] unjump: turn jumps to a switch's shared tail into breaks
+
+A tail that the cases of a switch jump to becomes the default case, ways out that one goto leads to may be longer, and the
+flow check no longer minds the order in which cases are written.
+---
+ internal/permute/flow.go      | 13 ++++-
+ internal/permute/goto.go      | 90 +++++++++++++++++++++++++++++++++--
+ internal/permute/goto_test.go |  1 +
+ 3 files changed, 98 insertions(+), 6 deletions(-)
+
+diff --git a/internal/permute/flow.go b/internal/permute/flow.go
+index bb3ac59..2c44c9e 100644
+--- a/internal/permute/flow.go
++++ b/internal/permute/flow.go
+@@ -1,6 +1,7 @@
+ package permute
+ 
+ import (
++	"sort"
+ 	"strings"
+ 
+ 	"reddington/internal/csrc"
+@@ -131,7 +132,17 @@ func (g *flow) stmt(s *csrc.Stmt, next *flowStep, a after) *flowStep {
+ 			cases = append(cases, c.E.String())
+ 			ways = append(ways, at)
+ 		}
+-		return &flowStep{does: "switch " + s.E.String() + " " + strings.Join(cases, ","), to: append(ways, other)}
++		// the order in which the cases are written does nothing
++		order := make([]int, len(cases))
++		for i := range order {
++			order[i] = i
++		}
++		sort.Slice(order, func(i, j int) bool { return cases[order[i]] < cases[order[j]] })
++		names, to := make([]string, len(order)), make([]*flowStep, len(order))
++		for i, k := range order {
++			names[i], to[i] = cases[k], ways[k]
++		}
++		return &flowStep{does: "switch " + s.E.String() + " " + strings.Join(names, ","), to: append(to, other)}
+ 	case csrc.Return:
+ 		if s.E == nil {
+ 			return a.ret
+diff --git a/internal/permute/goto.go b/internal/permute/goto.go
+index d740276..2e8e264 100644
+--- a/internal/permute/goto.go
++++ b/internal/permute/goto.go
+@@ -11,7 +11,7 @@ import (
+ // a short way out where several gotos share it. Every change is checked against the flow of the source it started from, and
+ // one that SameFlow cannot confirm is left out.
+ func Unjump(f *csrc.File) *csrc.File {
+-	ways := []func(*change) bool{bringHome, dropNeedless, gotoToIf, gotoToElse, gotoToBreak, gotoToContinue, changeLoopFromLabel,
++	ways := []func(*change) bool{bringHome, dropNeedless, gotoToIf, gotoToElse, gotoToBreak, gotoToDefault, gotoToContinue, changeLoopFromLabel,
+ 		backToLoop, copyWayOut}
+ 	best := f.Clone()
+ 	for round := 0; round < 400 && gotos(best) > 0; round++ {
+@@ -87,6 +87,57 @@ func gotoToBreak(c *change) bool {
+ 	return false
+ }
+ 
++// gotoToDefault: "switch (x) { case 1: break; case 2: a; goto L; } y; L:" is
++// "switch (x) { case 2: a; break; case 1: default: y; break; } L:".
++func gotoToDefault(c *change) bool {
++	for _, p := range c.places() {
++		s, l := p.stmt(), *p.list
++		if s.Kind != csrc.Switch {
++			continue
++		}
++		at := p.at + 1
++		for at < len(l) && l[at].Kind != csrc.Label && l[at].Kind != csrc.Case {
++			at++
++		}
++		if at == len(l) || l[at].Kind != csrc.Label || at == p.at+1 {
++			continue
++		}
++		var kept, group, moved []*csrc.Stmt
++		for _, q := range s.Body {
++			switch {
++			case q.Kind == csrc.Case && q.E == nil:
++				return false
++			case q.Kind == csrc.Case:
++				group = append(group, q)
++			case q.Kind == csrc.Break && len(group) > 0: // a value that goes straight to what follows the switch
++				moved, group = append(moved, group...), nil
++			default:
++				kept = append(append(kept, group...), q)
++				group = nil
++			}
++		}
++		if len(kept) == 0 || !leaves(last(kept)) {
++			continue
++		}
++		body := append(append(kept, group...), moved...)
++		body = append(body, &csrc.Stmt{Kind: csrc.Case})
++		body = append(body, l[p.at+1:at]...)
++		if !leaves(last(body)) {
++			body = append(body, &csrc.Stmt{Kind: csrc.Break})
++		}
++		label := l[at].Label
++		s.Body = body
++		own(&s.Body, false, func(q place) {
++			if t := q.stmt(); t.Kind == csrc.Goto && t.Label == label {
++				(*q.list)[q.at] = &csrc.Stmt{Kind: csrc.Break}
++			}
++		})
++		place{p.list, p.at + 1}.replace(at - p.at - 1)
++		return true
++	}
++	return false
++}
++
+ // gotoToContinue: a goto to the end of a loop's body, from directly inside it, is a continue.
+ func gotoToContinue(c *change) bool {
+ 	for _, p := range c.places() {
+@@ -158,24 +209,38 @@ func backToLoop(c *change) bool {
+ 	return false
+ }
+ 
+-// maxWayOut is how many statements a way out may have to be copied to a goto that leads to it.
+-const maxWayOut = 6
++// maxWayOut is how many statements a way out may have to be copied to a goto that leads to it. One that a single goto
++// leads to may have more: nothing is said twice for long.
++const (
++	maxWayOut    = 6
++	maxOneWayOut = 40
++)
+ 
+ // copyWayOut puts a copy of the short run from a label to its return in the place of a goto there.
+ func copyWayOut(c *change) bool {
+ 	runs := map[string][]*csrc.Stmt{}
++	from := map[string]int{}
++	for _, p := range c.places() {
++		if s := p.stmt(); s.Kind == csrc.Goto {
++			from[s.Label]++
++		}
++	}
+ 	for _, p := range c.places() {
+ 		s, l := p.stmt(), *p.list
+ 		if s.Kind != csrc.Label {
+ 			continue
+ 		}
+ 		var run []*csrc.Stmt
+-		for i := p.at + 1; i < len(l) && len(run) < maxWayOut; i++ {
++		most := maxWayOut
++		if from[s.Label] == 1 {
++			most = maxOneWayOut
++		}
++		for i := p.at + 1; i < len(l) && len(run) < most; i++ {
+ 			k := l[i].Kind
+ 			if k == csrc.Label {
+ 				continue
+ 			}
+-			if k != csrc.Simple && k != csrc.Return {
++			if k != csrc.Simple && k != csrc.Return && !onlyComputes(l[i]) {
+ 				break
+ 			}
+ 			run = append(run, l[i])
+@@ -193,3 +258,18 @@ func copyWayOut(c *change) bool {
+ 	}
+ 	return false
+ }
++
++// onlyComputes is an "if" whose arms only compute and return.
++func onlyComputes(s *csrc.Stmt) bool {
++	if s.Kind != csrc.If {
++		return false
++	}
++	for _, l := range [][]*csrc.Stmt{s.Body, s.Else} {
++		for _, q := range l {
++			if q.Kind != csrc.Simple && q.Kind != csrc.Return && !onlyComputes(q) {
++				return false
++			}
++		}
++	}
++	return true
++}
+diff --git a/internal/permute/goto_test.go b/internal/permute/goto_test.go
+index b339de5..e180cf2 100644
+--- a/internal/permute/goto_test.go
++++ b/internal/permute/goto_test.go
+@@ -22,6 +22,7 @@ func TestUnjumpRemovesEveryGoto(t *testing.T) {
+ 		"continue": "L: g(); if (a) { a--; goto L; } h(); if (b) { b--; goto L; } return 0;",
+ 		"break":    "for (;;) { if (a) goto L; g(); a = h(); } L: return b;",
+ 		"next":     "while (a) { if (b) goto N; g(); N: ; } return b;",
++		"default":  "switch (a) { case 1: break; case 2: a = g(); goto L; case 3: a = h(); goto L; } a = k(); L: m(a); return 0;",
+ 		"way out":  "if (a) goto fail; g(); if (b) goto fail; h(); return 1; fail: k(); return 0;",
+ 	} {
+ 		f := gotoFile(t, body)
+-- 
+2.43.0
+

@@ -1,0 +1,468 @@
+From 909f7386d59f1f7473056837007660660af5ac64 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:04:19 +0000
+Subject: [PATCH] gate: keep the best attempt at a function
+
+keep gates a candidate and the source already kept, and replaces it only when
+the candidate matches or is strictly nearer. It writes the header and the
+DISTANCE line from the gate's own answer.
+---
+ cmd/reddington-x86gate/keep.go                | 205 ++++++++++++++++++
+ cmd/reddington-x86gate/keep_test.go           |  74 +++++++
+ cmd/reddington-x86gate/main.go                |  24 +-
+ docs/X86-GATE.md                              |   9 +
+ docs/settings.md                              |   4 +-
+ .../common/.claude/skills/reddington/SKILL.md |   1 +
+ internal/settings/catalog_x86gate.go          |   8 +-
+ 7 files changed, 317 insertions(+), 8 deletions(-)
+ create mode 100644 cmd/reddington-x86gate/keep.go
+ create mode 100644 cmd/reddington-x86gate/keep_test.go
+
+diff --git a/cmd/reddington-x86gate/keep.go b/cmd/reddington-x86gate/keep.go
+new file mode 100644
+index 0000000..bc3bed4
+--- /dev/null
++++ b/cmd/reddington-x86gate/keep.go
+@@ -0,0 +1,205 @@
++package main
++
++import (
++	"context"
++	"errors"
++	"flag"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"regexp"
++	"strconv"
++	"strings"
++
++	"reddington/internal/adapters/x86/gate"
++	"reddington/internal/settings"
++)
++
++var (
++	keepHeader = regexp.MustCompile(`^// 0x([0-9a-fA-F]{8}) (MATCH|OPEN)\b(.*?) size=([0-9]+)`)
++	keepSymbol = regexp.MustCompile(`(?m)^// SYMBOL: (\S+)\s*$`)
++)
++
++// runKeep holds the rule "keep the best attempt at every function": it gates a candidate and the source already kept, and
++// writes the candidate over it only when the gate says it matches, or scores it strictly nearer, or there was no attempt
++// and at least a tenth of its bytes are right. The header of what it writes says MATCH only for SAME; an open one carries
++// the DISTANCE line. Exit 0: the candidate was written. Exit 1: the kept source stays.
++func runKeep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
++	fl := flag.NewFlagSet("reddington-x86gate keep", flag.ContinueOnError)
++	fl.SetOutput(io.Discard)
++	c := addCommon(fl)
++	candidate := c.set.String(settings.X86Candidate)
++	into := c.set.String(settings.X86Into)
++	note := c.set.String(settings.X86Note)
++	fail := func(err error) int { return usageError(stderr, "keep: "+err.Error()) }
++	if err := parse(fl, args, c, namedFlag{"--candidate", candidate}, namedFlag{"--into", into}); err != nil {
++		return fail(err)
++	}
++	*c.fromHeader = true
++	fresh, err := os.ReadFile(*candidate)
++	if err != nil {
++		return fail(err)
++	}
++	fn, err := keptFunction(string(fresh), *into)
++	if err != nil {
++		return fail(err)
++	}
++	cfg, err := c.loadShared(stderr)
++	if err != nil {
++		return fail(err)
++	}
++	cfg.Function = fn
++
++	old, err := os.ReadFile(*into)
++	had := err == nil
++	if err != nil && !errors.Is(err, fs.ErrNotExist) {
++		return fail(err)
++	}
++	var before *gate.Verdict
++	if had {
++		// A kept source that no longer compiles proves nothing, so anything that does may replace it.
++		if v, err := gate.Check(context.Background(), cfg, runner); err == nil {
++			before = &v
++		}
++	}
++	written := false
++	defer func() {
++		switch {
++		case written:
++		case had:
++			_ = os.WriteFile(*into, old, 0o644) //nolint:gosec // G306: a source
++		default:
++			_ = os.Remove(*into)
++		}
++	}()
++	if err := os.WriteFile(*into, fresh, 0o644); err != nil { //nolint:gosec // G306: a source
++		return fail(err)
++	}
++	after, err := gate.Check(context.Background(), cfg, runner)
++	var compileErr *gate.CompileError
++	var refused *gate.RefusedError
++	switch {
++	case errors.As(err, &compileErr), errors.As(err, &refused):
++		_, _ = fmt.Fprintln(stdout, "COMPILE-FAILED "+oneLine(err.Error()))
++		return 2
++	case err != nil:
++		return fail(err)
++	}
++	line, keep := judgeKeep(had, before, after, fn.Size)
++	_, _ = fmt.Fprintln(stdout, line)
++	if !keep {
++		return 1
++	}
++	if err := os.WriteFile(*into, []byte(keptText(string(fresh), after, *note)), 0o644); err != nil { //nolint:gosec // G306: a source
++		return fail(err)
++	}
++	written = true
++	return 0
++}
++
++// keptFunction reads the function a candidate describes from its own header.
++func keptFunction(text, into string) (gate.Function, error) {
++	first, _, _ := strings.Cut(text, "\n")
++	m := keepHeader.FindStringSubmatch(first)
++	if m == nil {
++		return gate.Function{}, errors.New("the candidate's first line is not \"// 0xADDRESS OPEN flags=... size=N\"")
++	}
++	address, err := strconv.ParseUint(m[1], 16, 32)
++	if err != nil {
++		return gate.Function{}, err
++	}
++	size, err := strconv.Atoi(m[4])
++	if err != nil {
++		return gate.Function{}, err
++	}
++	fn := gate.Function{
++		Name: strings.TrimSuffix(filepath.Base(into), filepath.Ext(into)), Source: filepath.ToSlash(into),
++		AddressText: "0x" + m[1], Address: uint32(address), Size: size,
++	}
++	if s := keepSymbol.FindStringSubmatch(text); s != nil {
++		fn.Symbol = s[1]
++	}
++	return fn, nil
++}
++
++// judgeKeep says whether the candidate replaces what is kept, and why.
++func judgeKeep(had bool, before *gate.Verdict, after gate.Verdict, size int) (string, bool) {
++	matched := func(v gate.Verdict) bool { return v.Same && v.Masked == 0 }
++	switch {
++	case before != nil && matched(*before):
++		return "STAYS the kept source already matches", false
++	case matched(after):
++		return "KEPT match: SAME " + after.Reason, true
++	case after.Distance == nil:
++		return "STAYS the candidate could not be measured: " + oneLine(after.Reason), false
++	}
++	d := *after.Distance
++	switch {
++	case before != nil && before.Distance != nil && nearer(d, *before.Distance):
++		return fmt.Sprintf("KEPT nearer: DISTANCE %s (was DISTANCE %s)", d, before.Distance), true
++	case before != nil && before.Distance != nil:
++		return fmt.Sprintf("STAYS not nearer: DISTANCE %s (kept DISTANCE %s)", d, before.Distance), false
++	case had && before != nil:
++		return "STAYS the kept source could not be measured, compare by hand: DISTANCE " + d.String(), false
++	}
++	// The length of what was compiled is only known to within d.Size, so the shorter reading is taken.
++	if right := size - d.Size - d.Bytes; right*10 < size-d.Size || right <= 0 {
++		return "STAYS a first attempt needs a tenth of its bytes right: DISTANCE " + d.String(), false
++	}
++	return "KEPT first attempt: DISTANCE " + d.String(), true
++}
++
++// nearer compares two distances field by field, the first field that differs deciding.
++func nearer(a, b gate.Distance) bool {
++	x := []int{a.Order, a.Size, a.Slots, a.RegsLocal, a.RegsEval, a.Bytes}
++	y := []int{b.Order, b.Size, b.Slots, b.RegsLocal, b.RegsEval, b.Bytes}
++	for i := range x {
++		if x[i] != y[i] {
++			return x[i] < y[i]
++		}
++	}
++	return false
++}
++
++// keptText is the candidate with its header made to say what the gate said.
++func keptText(text string, v gate.Verdict, note string) string {
++	lines := strings.Split(text, "\n")
++	state := "OPEN"
++	if v.Same && v.Masked == 0 {
++		state = "MATCH"
++	}
++	lines[0] = keepHeader.ReplaceAllString(lines[0], "// 0x${1} "+state+"${3} size=${4}")
++	head := []string{lines[0]}
++	rest := lines[1:]
++	for len(rest) > 0 && strings.HasPrefix(rest[0], "// SYMBOL:") {
++		head, rest = append(head, rest[0]), rest[1:]
++	}
++	var body []string
++	old := ""
++	comments := true
++	for _, l := range rest {
++		comments = comments && strings.HasPrefix(l, "//")
++		switch {
++		case comments && strings.HasPrefix(l, "// OPEN:"):
++			old = strings.TrimSpace(strings.TrimPrefix(l, "// OPEN:"))
++		case comments && strings.HasPrefix(l, "// DISTANCE "):
++		default:
++			body = append(body, l)
++		}
++	}
++	if state == "OPEN" {
++		if note == "" {
++			note = old
++		}
++		if note == "" {
++			note = "does not match yet."
++		}
++		head = append(head, "// OPEN: "+note)
++		if v.Distance != nil {
++			head = append(head, "// DISTANCE "+v.Distance.String())
++		}
++	}
++	return strings.Join(append(head, body...), "\n")
++}
+diff --git a/cmd/reddington-x86gate/keep_test.go b/cmd/reddington-x86gate/keep_test.go
+new file mode 100644
+index 0000000..c2b7b1b
+--- /dev/null
++++ b/cmd/reddington-x86gate/keep_test.go
+@@ -0,0 +1,74 @@
++package main
++
++import (
++	"bytes"
++	"os"
++	"strings"
++	"testing"
++
++	"reddington/internal/adapters/x86/x86fixture"
++)
++
++const keptHead = "// 0x00401000 OPEN flags=-3 size=10\n// SYMBOL: f\n"
++
++func keepRun(t *testing.T, s *stub, extra ...string) (int, string, string) {
++	t.Helper()
++	args := append([]string{"keep", "--target", "WIDGET.EXE", "--compiler-dir", "cc", "--candidate", "cand.cpp", "--into", "src/f.cpp"}, extra...)
++	var out, errb bytes.Buffer
++	code := run(args, &out, &errb, s)
++	return code, out.String(), errb.String()
++}
++
++func put(t *testing.T, name, text string) {
++	t.Helper()
++	if err := os.WriteFile(name, []byte(text), 0o600); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func built(c []byte) *stub {
++	return &stub{object: x86fixture.OMF([]x86fixture.Func{{Name: "@f$qv", Code: c}})}
++}
++
++func TestKeepWritesAMatchAsAMatch(t *testing.T) {
++	scratch(t, "")
++	if err := os.Remove("src/f.cpp"); err != nil {
++		t.Fatal(err)
++	}
++	put(t, "cand.cpp", keptHead+"// OPEN: old words\nint f() { return 0; }\n")
++	got, out, errText := keepRun(t, built(code))
++	text, _ := os.ReadFile("src/f.cpp")
++	want := "// 0x00401000 MATCH flags=-3 size=10\n// SYMBOL: f\nint f() { return 0; }\n"
++	if got != 0 || string(text) != want {
++		t.Fatalf("exit %d, stdout %q, stderr %q, kept %q", got, out, errText, text)
++	}
++}
++
++func TestKeepWritesAFirstAttemptWithItsDistance(t *testing.T) {
++	scratch(t, "")
++	if err := os.Remove("src/f.cpp"); err != nil {
++		t.Fatal(err)
++	}
++	put(t, "cand.cpp", keptHead+"int f() { return 1; }\n")
++	near := append([]byte{}, code...)
++	near[0] = 0x56
++	got, out, errText := keepRun(t, built(near), "--note", "the first register differs")
++	text, _ := os.ReadFile("src/f.cpp")
++	want := keptHead + "// OPEN: the first register differs\n// DISTANCE order="
++	if got != 0 || !strings.HasPrefix(string(text), want) || !strings.Contains(out, "KEPT first attempt") {
++		t.Fatalf("exit %d, stdout %q, stderr %q, kept %q", got, out, errText, text)
++	}
++}
++
++func TestKeepLeavesAnAttemptThatIsNotNearer(t *testing.T) {
++	old := keptHead + "int f() { return 2; }\n"
++	scratch(t, old)
++	put(t, "cand.cpp", keptHead+"int f() { return 1; }\n")
++	near := append([]byte{}, code...)
++	near[0] = 0x56
++	got, out, errText := keepRun(t, built(near))
++	text, _ := os.ReadFile("src/f.cpp")
++	if got != 1 || string(text) != old || !strings.Contains(out, "not nearer") {
++		t.Fatalf("exit %d, stdout %q, stderr %q, kept %q", got, out, errText, text)
++	}
++}
+diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
+index 2d5088a..8c64a84 100644
+--- a/cmd/reddington-x86gate/main.go
++++ b/cmd/reddington-x86gate/main.go
+@@ -66,6 +66,8 @@ func run(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 			return runUnjump(args[1:], stdout, stderr)
+ 		case "search":
+ 			return runSearch(args[1:], stdout, stderr, runner)
++		case "keep":
++			return runKeep(args[1:], stdout, stderr, runner)
+ 		case "open":
+ 			return runOpen(args[1:], stdout, stderr)
+ 		case "typeinfo":
+@@ -157,6 +159,16 @@ func (c *common) load(stderr io.Writer) (gate.Config, []gate.Function, error) {
+ 	if err != nil {
+ 		return gate.Config{}, nil, err
+ 	}
++	cfg, err := c.loadShared(stderr)
++	if err != nil {
++		return gate.Config{}, nil, err
++	}
++	return cfg, list, nil
++}
++
++// loadShared is load without the function list, for a mode that reads its function from a source.
++func (c *common) loadShared(stderr io.Writer) (gate.Config, error) {
++	var err error
+ 	cfg := gate.Config{
+ 		Target: *c.target, CompilerDir: *c.compilerDir, CompilerProgram: *c.compilerProgram, CompilerKind: *c.compilerKind,
+ 		Runner: *c.runnerMode, ObjFormat: *c.objFormat, Compiler: *c.compiler, MaxMasked: *c.maxMasked,
+@@ -166,7 +178,7 @@ func (c *common) load(stderr io.Writer) (gate.Config, []gate.Function, error) {
+ 	if cfg.Compiler != "" {
+ 		ev, err := gate.CheckEvidence(cfg.Target, cfg.Compiler, cfg.ObjFormat)
+ 		if err != nil {
+-			return gate.Config{}, nil, err
++			return gate.Config{}, err
+ 		}
+ 		_, _ = fmt.Fprintln(stderr, "NOTE "+ev.Line)
+ 	}
+@@ -174,22 +186,22 @@ func (c *common) load(stderr io.Writer) (gate.Config, []gate.Function, error) {
+ 	case *c.symbolsFile == "":
+ 	case strings.EqualFold(filepath.Ext(*c.symbolsFile), ".sym"): // a 16-bit program's MAPSYM file
+ 		if cfg.Symbols, err = gate.LoadMapSym(*c.symbolsFile, *c.symbolsSHA); err != nil {
+-			return gate.Config{}, nil, err
++			return gate.Config{}, err
+ 		}
+ 	default:
+ 		if cfg.Symbols, err = gate.LoadSymbols(*c.symbolsFile, *c.symbolsSHA); err != nil {
+-			return gate.Config{}, nil, err
++			return gate.Config{}, err
+ 		}
+ 		if err := gate.ValidateSymbolsInImage(*c.target, cfg.Symbols); err != nil {
+-			return gate.Config{}, nil, err
++			return gate.Config{}, err
+ 		}
+ 	}
+ 	if len(*c.importLibs) > 0 {
+ 		if cfg.Imports, err = gate.LoadImportLibs(*c.importLibs); err != nil {
+-			return gate.Config{}, nil, err
++			return gate.Config{}, err
+ 		}
+ 	}
+-	return cfg, list, nil
++	return cfg, nil
+ }
+ 
+ func runSingle(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
+index 4d4b10d..439c1ab 100644
+--- a/docs/X86-GATE.md
++++ b/docs/X86-GATE.md
+@@ -534,6 +534,15 @@ dead code behind it, so when the nearest spelling still differs, `search` tries
+ all of them, for Borland only. It then tries the `permute` generator's line rewrites of that spelling, and the same
+ source under the other switch sets common for the compiler: a function need not be built as its neighbours were.
+ 
++## `keep`: the best attempt at a function stays
++
++`keep --candidate new.cpp --into src/f.cpp` gates the source already kept and the candidate, and writes the candidate
++over the kept one only when the gate says `SAME`, or scores it strictly nearer (the DISTANCE fields in order), or nothing
++was kept and at least a tenth of its bytes are right. The header of what it writes says `MATCH` only for `SAME` with
++nothing masked; an open one carries `// OPEN: <--note>` and the `DISTANCE` line. A kept `MATCH` is never replaced. Exit 0
++when the candidate was written, 1 when the kept source stays. The address, size, switches and symbol come from the
++candidate's header, so no function list is needed.
++
+ ## `port`: use what another program already matched
+ 
+ Two releases of a program, or two programs built from shared sources, hold many of the same functions at other addresses.
+diff --git a/docs/settings.md b/docs/settings.md
+index 0305632..02f0014 100644
+--- a/docs/settings.md
++++ b/docs/settings.md
+@@ -301,6 +301,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | scaffold.title | --title | flag only: a per-run argument | empty | string | the game's name |
+ | x86gate.also | --also | flag only: it depends on the program | empty | list | search: another switch set some of the program's files were built with; a function is searched under the one its drafts come nearest with; repeat for several |
+ | x86gate.callees | --callees | flag only: a per-run mode | empty | boolean | libmatch: also name the functions below the 8-byte floor that a named library function calls |
++| x86gate.candidate | --candidate | flag only: a per-run argument | empty | string | keep: the new attempt at a function |
+ | x86gate.candidates | --candidates | flag only: a per-run output path | tables/candidates.csv | string | the table of candidates |
+ | x86gate.check | --check | flag only: a per-run mode | empty | boolean | write nothing; exit 1 when the files are not current |
+ | x86gate.check_kind | --check-kind | flag only: a per-run argument | empty | string | libmatch --check: keep only the rows of the table whose kind column is this, such as function |
+@@ -330,7 +331,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.import_lib | --import-lib | flag only: it selects what the gate resolves against | empty | list | an import library (such as LIBW.LIB) that names a 16-bit program's calls into other modules; repeat for several |
+ | x86gate.include_dir | --include-dir | flag only: it selects what the gate compiles against | empty | list | a project include directory, relative to the working tree and inside it; repeat for several |
+ | x86gate.inline_csv | --inline-csv | flag only: a per-run output path | empty | string | also write the inline functions the compiler wrote that SAME functions proved equal to the target |
+-| x86gate.into | --into | flag only: a per-run argument | empty | string | a project's source folder to copy the accepted sources into; a file there is never replaced |
++| x86gate.into | --into | flag only: a per-run argument | empty | string | rounds: a project's source folder to copy the accepted sources into (a file there is never replaced); keep: the source that holds the best attempt |
+ | x86gate.jobs | --jobs | REDDINGTON_X86GATE_JOBS | 2 | integer | functions checked at once (1 to 4; more is cut to 4) |
+ | x86gate.json | --json | flag only: a per-run mode | empty | boolean | write a machine-readable report instead of one line per function |
+ | x86gate.keep | --keep | REDDINGTON_X86GATE_KEEP | 3 | integer | how many matched functions to list per function |
+@@ -344,6 +345,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.max_masked | --max-masked | flag only: a gate strictness: the environment must not loosen a verdict | 0 | integer | how many fixup-covered bytes a SAME may contain |
+ | x86gate.max_rounds | --max-rounds | REDDINGTON_X86GATE_MAX_ROUNDS | 32 | integer | the most candidates of each function to try |
+ | x86gate.moved_blocks | --moved-blocks | flag only: a gate strictness: the environment must not loosen a verdict | empty | boolean | compare a function that is not SAME again, following blocks a tool moved after linking; an equal one is SAME-MOVED, never SAME, and exits 4 |
++| x86gate.note | --note | flag only: a per-run argument | empty | string | keep: what still differs, written on the OPEN line |
+ | x86gate.obj_format | --obj-format | flag only: it selects what the gate compares | empty | string | omf (Borland, the default) or coff (MSVC); a --compiler profile implies it |
+ | x86gate.out | --out | flag only: a per-run output path | empty | string | where the subcommand writes its output (a file or a new folder, see docs/X86-GATE.md) |
+ | x86gate.record | --record | flag only: a per-run argument | .reddington/scaffold.toml | string | open: the scaffold record to read prefix and code_end from, when the flags are not given |
+diff --git a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+index d80a6e9..1deee35 100644
+--- a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
++++ b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+@@ -33,6 +33,7 @@ section the first time you use a command in a session.
+ | find handwritten functions and write their assembler sources | `asm` |
+ | turn a draft that is close into a match (the permuter) | `search` |
+ | write a draft again with fewer gotos, doing the same | `unjump` |
++| keep an attempt only when it matches or comes strictly nearer than the one kept | `keep` |
+ | reuse the matches of another release or program | `port` |
+ | prove a whole list | `regress` |
+ | prove the image, with the compiled bytes in it | `stitch` |
+diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
+index 3c89ea5..5fca271 100644
+--- a/internal/settings/catalog_x86gate.go
++++ b/internal/settings/catalog_x86gate.go
+@@ -75,6 +75,12 @@ var (
+ 	// X86Function names one function of the list.
+ 	X86Function = define(Spec{Key: "x86gate.function", Command: "reddington-x86gate", Flag: "function", FlagOnly: "a per-run argument",
+ 		Help: "name of the entry in the function list"})
++	// X86Candidate is the source keep tries.
++	X86Candidate = define(Spec{Key: "x86gate.candidate", Command: "reddington-x86gate", Flag: "candidate", FlagOnly: "a per-run argument",
++		Help: "keep: the new attempt at a function"})
++	// X86Note is the reason an attempt is still open.
++	X86Note = define(Spec{Key: "x86gate.note", Command: "reddington-x86gate", Flag: "note", FlagOnly: "a per-run argument",
++		Help: "keep: what still differs, written on the OPEN line"})
+ 	// X86FlagsFile is the switch override file.
+ 	X86FlagsFile = define(Spec{Key: "x86gate.flags_file", Command: "reddington-x86gate", Flag: "flags-file",
+ 		Default: ".reddington/flags", FlagOnly: "it selects the switch set the gate compares",
+@@ -154,7 +160,7 @@ var (
+ 		FlagOnly: "a per-run mode", Help: "also lift whole functions to candidate source (branches, calls, locals); use with a larger --max-rounds"})
+ 	// X86Into is the folder rounds copies accepted sources to.
+ 	X86Into = define(Spec{Key: "x86gate.into", Command: "reddington-x86gate", Flag: "into", FlagOnly: "a per-run argument",
+-		Help: "a project's source folder to copy the accepted sources into; a file there is never replaced"})
++		Help: "rounds: a project's source folder to copy the accepted sources into (a file there is never replaced); keep: the source that holds the best attempt"})
+ 	// X86Twins adds the twin passes to the rounds.
+ 	X86Twins = define(Spec{Key: "x86gate.twins", Command: "reddington-x86gate", Flag: "twins", Kind: KindBool,
+ 		FlagOnly: "a per-run mode", Help: "after the seed rounds, rewrite matched sources onto functions whose code differs only in addresses, until none is new"})
+-- 
+2.43.0
+

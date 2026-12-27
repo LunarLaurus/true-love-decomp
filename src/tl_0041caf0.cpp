@@ -1,8 +1,8 @@
 // 0x0041caf0 OPEN flags=/O1 size=119
 // SYMBOL: ?fn_0041caf0@@YGHPAUW@@PAUtagMSG@@@Z
-// OPEN: first difference: byte 1 (address 0x0041caf1) differs
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=8 size=0 slots=0 regs_local=3 regs_eval=4 bytes=30
+// OPEN: first difference: byte 1 (address 0x0041caf1) differs.
+// Tried: the second message is 0xF (WM_PAINT), read from the subtract chain; hand-written spellings and search otherwise.
+// DISTANCE order=6 size=0 slots=0 regs_local=4 regs_eval=4 bytes=30
 struct tagMSG { void* hwnd; unsigned int message; unsigned int wParam; long lParam; };
 struct CRuntimeClass;
 extern "C" const CRuntimeClass g_00429d98;
@@ -23,7 +23,7 @@ int __stdcall fn_0041caf0(W* wnd, tagMSG* m)
     switch (m->message)
     {
     case 1:
-    case 0x10:
+    case 0xf:
         return fn_0041cfc6(wnd, m);
     default:
     {

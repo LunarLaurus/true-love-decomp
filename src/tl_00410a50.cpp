@@ -18,7 +18,7 @@ struct S6 { int f0; int f4; int f8; int fc; };
 struct S7 { int f0; int f4; int f8; int fc; };
 struct S8 { int f0; int unk4; int unk8; int unkc; };
 extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, S7 *, int);
-extern "C" __declspec(dllimport) S2 *UpdateWindow(int);
+extern "C" __declspec(dllimport) S2 *__stdcall UpdateWindow(int);
 
 S2 *S1::fn_00410a50(S2 *p1, S3 *p2, S4 *p3, int p4, int p5, int p6)
 {

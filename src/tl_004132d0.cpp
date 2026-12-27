@@ -13,7 +13,7 @@ struct S4 { int f0; int unk4; int unk8; int unkc; };
 struct S5 { int fn_00403110(S4 *, S2 *, int, S3 *); };
 extern int g_00430af0;
 extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, int, int);
-extern "C" __declspec(dllimport) int UpdateWindow(int);
+extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
 
 void S1::fn_004132d0(int p1, int p2, int p3)
 {

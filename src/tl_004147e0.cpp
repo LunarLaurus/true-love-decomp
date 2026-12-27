@@ -13,7 +13,7 @@ extern S4 *g_00430af4;
 extern "C" __declspec(dllimport) int __stdcall GlobalAlloc(int, int);
 extern "C" __declspec(dllimport) int __stdcall GlobalFree(int);
 extern "C" __declspec(dllimport) int __stdcall GlobalLock(int);
-extern "C" __declspec(dllimport) int waveOutOpen(int, int, int, int, int, int);
+extern "C" __declspec(dllimport) int __stdcall waveOutOpen(int, int, int, int, int, int);
 
 int S1::fn_004147e0(S2 *p1, int p2, S3 *p3)
 {

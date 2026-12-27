@@ -21,7 +21,7 @@ extern S4 *g_00430af4;
 extern "C" __declspec(dllimport) S2 *__stdcall GlobalLock(int);
 extern "C" __declspec(dllimport) int __stdcall GlobalUnlock(int);
 extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, S7 *, int);
-extern "C" __declspec(dllimport) int UpdateWindow(int);
+extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
 
 void S3::fn_00407ab0(void)
 {

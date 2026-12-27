@@ -28,7 +28,7 @@ extern S9 *g_00430af4;
 extern "C" __declspec(dllimport) int __stdcall GetCursorPos(S6 *);
 extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, S8 *, int);
 extern "C" __declspec(dllimport) int __stdcall ScreenToClient(int, S6 *);
-extern "C" __declspec(dllimport) int UpdateWindow(int);
+extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
 
 int S4::fn_00403730(S1 *p1)
 {

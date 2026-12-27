@@ -246,3 +246,47 @@ address = "0x00420d82"
 [[symbol]]
 name = "?ConcatCopy@CString@@QAEXHPBDH0@Z"
 address = "0x0041daf6"
+
+[[symbol]]
+name = "?DeleteTemp@CHandleMap@@QAEXXZ"
+address = "0x00421553"
+
+[[symbol]]
+name = "?LoadString@CString@@QAEHI@Z"
+address = "0x0042107f"
+
+[[symbol]]
+name = "?GetBuffer@CString@@QAEPADH@Z"
+address = "0x0041dd08"
+
+[[symbol]]
+name = "?ReleaseBuffer@CString@@QAEXH@Z"
+address = "0x0041dd57"
+
+[[symbol]]
+name = "??1CNoTrackObject@@UAE@XZ"
+address = "0x00414f84"
+
+[[symbol]]
+name = "??_7ThreadState@@6B@"
+address = "0x00428d3c"
+
+[[symbol]]
+name = "?RemoveHead@CPtrList@@QAEPAXXZ"
+address = "0x0041c78c"
+
+[[symbol]]
+name = "?AddTail@CPtrList@@QAEXPAX@Z"
+address = "0x0041c763"
+
+[[symbol]]
+name = "?GetParentFrame@Item@@QAEPAV1@XZ"
+address = "0x0041fa13"
+
+[[symbol]]
+name = "??1CFileException@@UAE@XZ"
+address = "0x00414fa1"
+
+[[symbol]]
+name = "?Open@CFile@@QAEHPBDIPAVCFileException@@@Z"
+address = "0x00420b67"

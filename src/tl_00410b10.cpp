@@ -1,6 +1,6 @@
 // 0x00410b10 OPEN flags=/O2 size=345
-// GATE: size differs: the object's function "?fn_00410b10@S@@QAEXHPA; DISTANCE order=99 size=7 slots=0 regs_local=1 regs_eval=8 bytes=226
-// OPEN: one stack slot and the pixel pointer offset differ
+// GATE: size differs: the object's function "?fn_00410b10@S@@QAEXHPA; DISTANCE order=99 size=7 slots=0 regs_local=1 regs_eval=8 bytes=223
+// OPEN: statement order tuned
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
 struct tagRECT { long left, top, right, bottom; };
@@ -36,13 +36,13 @@ void S::fn_00410b10(int from, tagPOINT* at, tagSIZE* size, int to, tagPOINT* whe
                 d[2] = color;
                 d[3] = color;
                 d[pitch + 0] = color;
-                d[pitch + 1] = color;
-                d[pitch + 2] = color;
-                d[pitch + 3] = color;
                 d[pitch * 2 + 0] = color;
+                d[pitch + 1] = color;
+                d[pitch + 3] = color;
+                d[pitch + 2] = color;
                 d[pitch * 2 + 1] = color;
-                d[pitch * 2 + 2] = color;
                 d[pitch * 2 + 3] = color;
+                d[pitch * 2 + 2] = color;
                 d[pitch * 3 + 0] = color;
                 d[pitch * 3 + 1] = color;
                 d[pitch * 3 + 2] = color;

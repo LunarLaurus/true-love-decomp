@@ -1,6 +1,6 @@
 // 0x00407ab0 OPEN flags=/O2 size=236
-// GATE: byte 2 (address 0x00407ab2) differs; DISTANCE order=24 size=0 slots=0 regs_local=0 regs_eval=9 bytes=28
-// OPEN: one stack slot and register roles differ
+// GATE: byte 2 (address 0x00407ab2) differs; DISTANCE order=20 size=0 slots=0 regs_local=8 regs_eval=4 bytes=164
+// OPEN: statement order tuned
 struct tagRECT { long left, top, right, bottom; };
 struct CRect : public tagRECT
 {
@@ -32,10 +32,9 @@ void S::fn_00407ab0()
     if (save) {
         Surface* screen = g_00430af4->fd0->fbd8;
         unsigned char* bits = screen->bits;
-        int pitch = screen->head->width;
         unsigned long* to = save;
         for (int row = 0; row < height; row++) {
-            unsigned long* at = (unsigned long*)(bits + (y + row) * pitch + x);
+            unsigned long* at = (unsigned long*)(bits + (y + row) * (screen->head->width) + x);
             for (int i = 0; i < width; i += 4) {
                 unsigned long t = *at;
                 *at = *to;

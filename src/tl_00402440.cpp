@@ -1,7 +1,4 @@
-// 0x00402440 OPEN flags=/O2 size=234
-// OPEN: first difference: byte 14 (address 0x0040244e) differs.
-// Tried: hand rewrite with declaration and increment orders.
-// DISTANCE order=16 size=0 slots=0 regs_local=12 regs_eval=0 bytes=95
+// 0x00402440 MATCH flags=/O2 size=234
 struct POINT { long x, y; };
 struct SIZE { long cx, cy; };
 struct Surface { int f0; int f4; char* bits; };
@@ -20,10 +17,9 @@ void S5::fn_00402440(char* bits, int pitch, int, POINT* cell, POINT* at, SIZE* s
 {
     char* src;
     if (!g_00430af4->fd4->night)
-        src = f34->bits + cell->y * 96;
+        src = f34->bits + cell->y * 96 + cell->x;
     else
-        src = f38->bits + cell->y * 96;
-    src += cell->x;
+        src = f38->bits + cell->y * 96 + cell->x;
     char* mask = src + 48;
     char* dst = at->y * pitch + bits + at->x;
     for (int y = 0; y < size->cy; y++)

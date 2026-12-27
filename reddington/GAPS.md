@@ -363,3 +363,9 @@ Seen with small test functions and Visual C++ 6.0 build 8168:
 
 `0x00413fd0` has a 0x60-byte frame, so neither condition explains it. A feature that would help: `search` reporting
 "the target shares its exit" and trying the source shapes that lead to that.
+
+## Parameter widths and spare slots
+
+Visual C++ 6 reuses a dead parameter's slot for a local, and which slot it picks depends on the declared width of the
+parameters. `0x00402e80` differed only in slot offsets until its last parameter was 16 bits wide. Patch 0021 lets
+`search` try this. A caller declares the same type and has to be changed by hand: `search` works on one file.

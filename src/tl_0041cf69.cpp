@@ -1,6 +1,4 @@
-// 0x0041cf69 OPEN flags=/O1 size=93
-// GATE: DIFFERENT, ours is 89 bytes against 93
-// OPEN: the original tests the window pointer a second time; ours threads the jump past it
+// 0x0041cf69 MATCH flags=/O1 size=93
 // SYMBOL: ?fn_0041cf69@@YGHPAUtagMSG@@@Z
 struct tagMSG { void* hwnd; unsigned int message; };
 struct W
@@ -44,7 +42,7 @@ struct W
     virtual int v36(tagMSG*);
     int pad[6];
     void* m_hWnd;
-    void* Handle() const { return m_hWnd; }
+    void* Handle() const { return this == 0 ? 0 : m_hWnd; }
     static W* __stdcall fn_0041e52b(void*);
     W* fn_0041fa96();
 };
@@ -57,7 +55,7 @@ int __stdcall fn_0041cf69(tagMSG* m)
     if (!m->hwnd && fn_0041ceee(m))
         return 1;
     W* w = fn_00414d20();
-    if (w && fn_0041fe9a(w->Handle(), m))
+    if (fn_0041fe9a(w->Handle(), m))
         return 1;
     if (w && W::fn_0041e52b(m->hwnd)->fn_0041fa96() != w)
         return w->v36(m);

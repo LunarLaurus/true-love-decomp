@@ -122,3 +122,11 @@ address = "0x0042858c"
 [[symbol]]
 name = "??1CFont@@UAE@XZ"
 address = "0x004027d0"
+
+[[symbol]]
+name = "??0Image@@QAE@XZ"
+address = "0x00402d30"
+
+[[symbol]]
+name = "?FromHandle@CDC@@SGPAV1@PAUHDC__@@@Z"
+address = "0x00421d7f"

@@ -1,0 +1,65 @@
+// 0x00413e10 OPEN flags=/O2 /GX size=276
+// The gate needs --symbols tables/eh_symbols.toml for this file.
+// GATE: size differs: 304 bytes, declared 276; DISTANCE order=28 size=28 slots=0 regs_local=0 regs_eval=0 bytes=17
+// OPEN: the body is right. The target has one exit sequence shared by both returns, and this has two.
+struct HDC__;
+struct HWND__;
+extern "C" __declspec(dllimport) HDC__* __stdcall GetDC(HWND__*);
+extern "C" __declspec(dllimport) int __stdcall ReleaseDC(HWND__*, HDC__*);
+
+class CDC
+{
+public:
+    static CDC* __stdcall FromHandle(HDC__* dc);
+    virtual ~CDC();
+    HDC__* m_hDC;
+};
+
+struct Size
+{
+    int cx;
+    int cy;
+};
+
+class Image
+{
+public:
+    Image();
+    ~Image();
+    int fn_00402d60(CDC* dc, Size* size);
+    void fn_00402e30(int value);
+    int f0;
+    void* f4;
+    void* f8;
+};
+
+struct S
+{
+    char pad_0000[0x1c];
+    HWND__* f1c;
+    char pad_0020[0xbc0];
+    Image* fbe0[14];
+    void fn_00413f30();
+    int fn_00413e10(int count);
+};
+
+int S::fn_00413e10(int count)
+{
+    fn_00413f30();
+    CDC* dc = CDC::FromHandle(GetDC(f1c));
+    for (int i = 2; i < count + 2; i++) {
+        fbe0[i - 2] = new Image;
+        Size size;
+        size.cx = 640;
+        size.cy = 400;
+        if (!fbe0[i - 2]->fn_00402d60(dc, &size)) {
+            delete fbe0[i - 2];
+            fbe0[i - 2] = 0;
+            ReleaseDC(f1c, dc->m_hDC);
+            return 0;
+        }
+        fbe0[i - 2]->fn_00402e30(0);
+    }
+    ReleaseDC(f1c, dc->m_hDC);
+    return 1;
+}

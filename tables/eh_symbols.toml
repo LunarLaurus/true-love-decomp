@@ -1031,3 +1031,11 @@ address = "0x0041db9a"
 [[symbol]]
 name = "?Find@CString@@QBEHD@Z"
 address = "0x0041dd9f"
+
+[[symbol]]
+name = "?Close@CFile@@QAEXXZ"
+address = "0x00420d82"
+
+[[symbol]]
+name = "?Open@CFile@@QAEHPBDIPAX@Z"
+address = "0x00420b67"

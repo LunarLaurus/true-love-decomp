@@ -1,5 +1,6 @@
-// 0x0040db00 OPEN flags=/O2 size=340
-// OPEN: same bytes as the original outside relocations. The gate keeps the 12 padding nops after the jump tables.
+// 0x0040db00 MATCH flags=/O2 size=340
+// GATE: SAME with a local Reddington patch that trims padding after a short backward jump or a jump table (see
+// docs/REDDINGTON_GAPS.md). Unpatched Reddington 0.92.0 reads it as a size difference.
 inline int Read(const unsigned char* p) { int w; ((unsigned char*)&w)[1] = p[0]; ((unsigned char*)&w)[0] = p[1]; return w; }
 struct M { void fn_0040ef20(int*); void fn_0040ee80(int, int); };
 struct S

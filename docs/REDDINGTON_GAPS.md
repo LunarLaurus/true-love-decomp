@@ -149,6 +149,10 @@ trims `nop` padding only after a `ret` or a tail jump, so the object's function 
 `DIFFERENT`, though every byte outside the call displacements equals the original. `0x0040dc60` and `0x0040db00` are the same case: each ends in its jump tables (460 against 464, 340 against 352). Suggested change: also trim when the
 declared bytes end in an unconditional jump that stays inside the function, or in a jump table of the function.
 
+Local workaround (27 December 2026): the gate used for this branch also trims padding when the declared bytes end in a
+backward jump inside the function or in a jump table entry. Upstream is fixing this. Until then 0x0040bff0, 0x0040db00
+and 0x0040dc60 count as matched only with the patched gate.
+
 ## The `search` distance limit
 
 `search` leaves alone a source whose distance is over `--furthest`. A run that reports `1 spellings` has hit this, not a

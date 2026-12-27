@@ -23,13 +23,10 @@ void S2::fn_00406ba0(int p1)
     if (this->fd4->f1044 == 0x60) {
         if (this->fc0->fn_00407160() == 0) {
             this->fd4->f1044 = -1;
-            goto L00406c04;
-        }
-        if (this->fc0->fn_00407260(p1)) {
+        } else if (this->fc0->fn_00407260(p1)) {
             this->fd4->f1044 = -1;
         }
     }
-L00406c04:
     v1 = (S1 *)((int)this + 0xdc);
     for (v0 = 5; v0 != 0; v1 = (S1 *)((int)v1 + 4), v0--) {
         v1->f0->fn_00407ba0();

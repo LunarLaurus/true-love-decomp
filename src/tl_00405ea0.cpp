@@ -24,13 +24,12 @@ void S1::fn_00405ea0(void)
     }
     switch (this->fa8) {
     case 2:
-        goto L00405ecd;
+        break;
     case 1:
         goto L00405ee1;
     default:
         return;
     }
-L00405ecd:
     this->fn_00402170();
     this->fn_004055d0(this->f6c);
     return;

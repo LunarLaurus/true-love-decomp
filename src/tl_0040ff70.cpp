@@ -20,11 +20,10 @@ void S1::fn_0040ff70(int p1, int p2, int p3)
 
     if (g_00430acc) {
         AnimatePalette(this->f181c->f4, p1, p2, p3);
-        goto L0040fff0;
+    } else {
+        SetPaletteEntries(this->f181c->f4, p1, p2, p3);
+        InvalidateRect(this->f1c, 0, 0);
     }
-    SetPaletteEntries(this->f181c->f4, p1, p2, p3);
-    InvalidateRect(this->f1c, 0, 0);
-L0040fff0:
     v0->fn_00421f41(v1, 0);
     ReleaseDC(this->f1c, v0->f4);
 }

@@ -1,7 +1,7 @@
 // 0x0040b070 OPEN flags=/O2 size=2256
-// OPEN: first difference: size differs: the object's function "?fn_0040b070@S2@@QAEHXZ" is 2176 bytes, declared 2256
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=612 size=80 slots=0 regs_local=6 regs_eval=105 bytes=1865
+// OPEN: first difference: byte 2 (address 0x0040b072) differs.
+// Tried: hand-written spellings, then reddington-x86gate unjump.
+// DISTANCE order=562 size=0 slots=1 regs_local=4 regs_eval=86 bytes=1954
 typedef struct S1 S1;
 typedef struct S2 S2;
 typedef struct S3 S3;
@@ -150,7 +150,6 @@ int S2::fn_0040b070(void)
     S5 loc16;
     S21 loc8;
 
-L0040b070:
     v0 = this->f1054;
     this->f1054 = (S1 *)((int)v0 + 1);
     *(char *)&loc208 = v0->f0;
@@ -200,16 +199,42 @@ L0040b070:
     loc228.f0 = v8 & 0xfff8;
     loc232.f0 = v9 & 0xfff8;
     if ((unsigned int)(v7 & 0xff) > 32) {
-        goto L0040b8fc;
+        this->f1044 = -1;
+        return 1;
     }
-L0040b203:
     switch (v7 & 0xff) {
     case 0:
-        goto L0040b212;
+        break;
     case 1:
-        goto L0040b28d;
+        if (v1 == 0x10) {
+            loc240.f4 = -1;
+        }
+        v45 = loc256.f0;
+        loc96.f0 = v9 & 0xfff8 & 0xffff;
+        loc96.f4 = loc252.f0 & 0xffff;
+        v46 = loc248.f0;
+        loc176.f0 = v45 & 0xffff;
+        v47 = loc260.f0;
+        loc176.f4 = v46 & 0xffff;
+        loc48.f0 = v8 & 0xfff8 & 0xffff;
+        loc48.f4 = v47 & 0xffff;
+        g_00430af4->fd0->fn_00410c70(1, *(int *)((char *)&loc240 + 4) & 0xff, *(int *)((char *)&loc248 + 4) & 0xff, &loc48, &loc176, v3 & 0xff, &loc96, 0, 0, 0);
+        return 1;
     case 2:
-        goto L0040b34b;
+        v40 = loc256.f0;
+        loc200.f0 = v9 & 0xfff8 & 0xffff;
+        v41 = loc252.f0;
+        loc80.f0 = v40 & 0xffff;
+        v42 = loc260.f0;
+        loc200.f4 = v41 & 0xffff;
+        v43 = loc248.f0;
+        loc144.f0 = v8 & 0xfff8 & 0xffff;
+        v44 = *(int *)((char *)&loc240 + 4);
+        loc144.f4 = v42 & 0xffff;
+        loc80.f4 = v43 & 0xffff;
+        g_00430af4->fd0->fn_00410a50(*(int *)((char *)&loc248 + 4) & 0xff, &loc144, &loc80, v3 & 0xff, &loc200, v44);
+        this->f1044 = -1;
+        return 1;
     case 3:
     case 4:
     case 5:
@@ -223,15 +248,69 @@ L0040b203:
     case 0x11:
     case 0x12:
     case 0x13:
-        goto L0040b8fc;
+        this->f1044 = -1;
+        return 1;
     case 6:
-        goto L0040b3e7;
+        v36 = loc256.f0;
+        loc16.f0 = v9 & 0xfff8 & 0xffff;
+        loc16.f4 = loc252.f0 & 0xffff;
+        v37 = loc248.f0;
+        loc128.f0 = v36 & 0xffff;
+        v38 = loc260.f0;
+        loc64.f0 = v8 & 0xfff8 & 0xffff;
+        loc128.f4 = v37 & 0xffff;
+        v39 = *(int *)((char *)&loc248 + 4);
+        loc64.f4 = v38 & 0xffff;
+        g_00430af4->fd0->fn_004109a0(v39 & 0xff, &loc64, &loc128, 0x10, &loc16);
+        this->f1044 = -1;
+        return 1;
     case 7:
-        goto L0040b47e;
+        v32 = loc252.f0;
+        loc112.f0 = v9 & 0xfff8 & 0xffff;
+        v33 = loc256.f0;
+        loc112.f4 = v32 & 0xffff;
+        v34 = loc248.f0;
+        loc192.f0 = v8 & 0xfff8 & 0xffff;
+        v35 = loc260.f0;
+        loc32.f4 = v34 & 0xffff;
+        loc32.f0 = v33 & 0xffff;
+        loc192.f4 = v35 & 0xffff;
+        v51 = 0x10;
+        v52 = &loc192;
+        v53 = &loc32;
+        v54 = v3 & 0xff;
+        v55 = &loc112;
+        g_00430af4->fd0->fn_004109a0(v51, v52, v53, v54, v55);
+        this->f1044 = -1;
+        return 1;
     case 8:
-        goto L0040b50c;
+        v29 = loc256.f0;
+        loc184.f0 = v9 & 0xfff8 & 0xffff;
+        loc184.f4 = loc252.f0 & 0xffff;
+        v30 = loc248.f0;
+        loc168.f0 = v29 & 0xffff;
+        v31 = loc260.f0;
+        loc152.f0 = v8 & 0xfff8 & 0xffff;
+        loc168.f4 = v30 & 0xffff;
+        loc152.f4 = v31 & 0xffff;
+        g_00430af4->fd0->fn_00412a90(*(int *)((char *)&loc240 + 4) & 0xff, *(int *)((char *)&loc248 + 4) & 0xff, &loc152, &loc168, 0, &loc184, v3);
+        this->f1044 = -1;
+        return 1;
     case 9:
-        goto L0040b5a1;
+        v24 = loc256.f0;
+        loc136.f0 = v9 & 0xfff8 & 0xffff;
+        v25 = loc252.f0;
+        loc120.f0 = v24 & 0xffff;
+        v26 = loc260.f0;
+        loc136.f4 = v25 & 0xffff;
+        v27 = loc248.f0;
+        loc104.f0 = v8 & 0xfff8 & 0xffff;
+        v28 = *(int *)((char *)&loc240 + 4);
+        loc104.f4 = v26 & 0xffff;
+        loc120.f4 = v27 & 0xffff;
+        g_00430af4->fd0->fn_00410b10(*(int *)((char *)&loc248 + 4) & 0xff, &loc104, &loc120, v3 & 0xff, &loc136, v28);
+        this->f1044 = -1;
+        return 1;
     case 0x14:
     case 0x15:
     case 0x16:
@@ -244,11 +323,69 @@ L0040b203:
     case 0x1e:
     case 0x1f:
     case 0x20:
-        goto L0040b646;
+        v17 = this->f1054;
+        *(char *)((char *)&loc268 + 1) = v17->f0;
+        *(char *)&loc268 = *(char *)((char *)v17 + 1);
+        loc224.f0 = *(int *)&loc268;
+        this->f1054 = (S1 *)((int)v17 + 2);
+        *(char *)((char *)&loc268 + 1) = ((S1 *)((int)v17 + 2))->f0;
+        *(char *)&loc268 = *(char *)((char *)v17 + 3);
+        loc212.f0 = *(int *)&loc268;
+        this->f1054 = (S1 *)((int)v17 + 4);
+        *(char *)((char *)&loc268 + 1) = ((S1 *)((int)v17 + 4))->f0;
+        *(char *)&loc268 = *(char *)((char *)v17 + 5);
+        loc240.f0 = *(int *)&loc268;
+        this->f1054 = (S1 *)((int)v17 + 6);
+        this->f10->fn_0040eef0(&loc224);
+        this->f10->fn_0040eef0(&loc212);
+        this->f10->fn_0040eef0(&loc240);
+        v18 = loc252.f0;
+        v19 = loc256.f0;
+        loc88.f0 = loc232.f0 & 0xffff;
+        v20 = loc248.f0;
+        loc88.f4 = v18 & 0xffff;
+        v21 = loc228.f0;
+        loc72.f0 = v19 & 0xffff;
+        v22 = loc260.f0;
+        loc72.f4 = v20 & 0xffff;
+        v23 = loc240.f0;
+        loc56.f0 = v21 & 0xffff;
+        loc56.f4 = v22 & 0xffff;
+        g_00430af4->fd0->fn_00410c70(v7 & 0xff, *(int *)((char *)&loc240 + 4) & 0xff, *(int *)((char *)&loc248 + 4) & 0xff, &loc56, &loc72, v3 & 0xff, &loc88, loc224.f0 & 0xffff, loc212.f0 & 0xffff, v23 & 0xffff);
+        return 1;
     case 0x1d:
-        goto L0040b7a9;
+        v10 = this->f1054;
+        *(char *)((char *)&loc268 + 1) = v10->f0;
+        *(char *)&loc268 = *(char *)((char *)v10 + 1);
+        loc216.f0 = *(int *)&loc268;
+        this->f1054 = (S1 *)((int)v10 + 2);
+        *(char *)((char *)&loc268 + 1) = ((S1 *)((int)v10 + 2))->f0;
+        *(char *)&loc268 = *(char *)((char *)v10 + 3);
+        loc220.f0 = *(int *)&loc268;
+        this->f1054 = (S1 *)((int)v10 + 4);
+        *(char *)((char *)&loc268 + 1) = ((S1 *)((int)v10 + 4))->f0;
+        *(char *)&loc268 = *(char *)((char *)v10 + 5);
+        *(int *)&loc240 = *(int *)&loc268;
+        this->f1054 = (S1 *)((int)v10 + 6);
+        this->f10->fn_0040eef0(&loc216);
+        this->f10->fn_0040eef0(&loc220);
+        this->f10->fn_0040eef0(&loc240);
+        v11 = loc252.f0;
+        v12 = loc256.f0;
+        loc40.f0 = loc232.f0 & 0xffff;
+        v13 = loc248.f0;
+        loc40.f4 = v11 & 0xffff;
+        v14 = loc228.f0;
+        loc24.f0 = v12 & 0xffff;
+        v15 = loc260.f0;
+        loc24.f4 = v13 & 0xffff;
+        v16 = loc240.f0;
+        loc8.f0 = v14 & 0xffff;
+        loc8.f4 = v15 & 0xffff;
+        g_00430af4->fd0->fn_00412d30(*(int *)((char *)&loc240 + 4) & 0xff, *(int *)((char *)&loc248 + 4) & 0xff, &loc8, &loc24, v3 & 0xff, &loc40, loc216.f0 & 0xffff, loc220.f0 & 0xffff, v16 & 0xffff);
+        this->f1044 = -1;
+        return 1;
     }
-L0040b212:
     v48 = loc256.f0;
     *(int *)&loc208 = v9 & 0xfff8 & 0xffff;
     loc208.f4 = loc252.f0 & 0xffff;
@@ -263,159 +400,7 @@ L0040b212:
     v53 = &loc268;
     v54 = v3 & 0xff;
     v55 = &loc208;
-    goto L0040b4f6;
-L0040b28d:
-    if (v1 != 0x10) {
-        goto L0040b297;
-    }
-L0040b292:
-    loc240.f4 = -1;
-L0040b297:
-    v45 = loc256.f0;
-    loc96.f0 = v9 & 0xfff8 & 0xffff;
-    loc96.f4 = loc252.f0 & 0xffff;
-    v46 = loc248.f0;
-    loc176.f0 = v45 & 0xffff;
-    v47 = loc260.f0;
-    loc176.f4 = v46 & 0xffff;
-    loc48.f0 = v8 & 0xfff8 & 0xffff;
-    loc48.f4 = v47 & 0xffff;
-    g_00430af4->fd0->fn_00410c70(1, *(int *)((char *)&loc240 + 4) & 0xff, *(int *)((char *)&loc248 + 4) & 0xff, &loc48, &loc176, v3 & 0xff, &loc96, 0, 0, 0);
-    return 1;
-L0040b34b:
-    v40 = loc256.f0;
-    loc200.f0 = v9 & 0xfff8 & 0xffff;
-    v41 = loc252.f0;
-    loc80.f0 = v40 & 0xffff;
-    v42 = loc260.f0;
-    loc200.f4 = v41 & 0xffff;
-    v43 = loc248.f0;
-    loc144.f0 = v8 & 0xfff8 & 0xffff;
-    v44 = *(int *)((char *)&loc240 + 4);
-    loc144.f4 = v42 & 0xffff;
-    loc80.f4 = v43 & 0xffff;
-    g_00430af4->fd0->fn_00410a50(*(int *)((char *)&loc248 + 4) & 0xff, &loc144, &loc80, v3 & 0xff, &loc200, v44);
-    goto L0040b8fc;
-L0040b3e7:
-    v36 = loc256.f0;
-    loc16.f0 = v9 & 0xfff8 & 0xffff;
-    loc16.f4 = loc252.f0 & 0xffff;
-    v37 = loc248.f0;
-    loc128.f0 = v36 & 0xffff;
-    v38 = loc260.f0;
-    loc64.f0 = v8 & 0xfff8 & 0xffff;
-    loc128.f4 = v37 & 0xffff;
-    v39 = *(int *)((char *)&loc248 + 4);
-    loc64.f4 = v38 & 0xffff;
-    g_00430af4->fd0->fn_004109a0(v39 & 0xff, &loc64, &loc128, 0x10, &loc16);
-    goto L0040b8fc;
-L0040b47e:
-    v32 = loc252.f0;
-    loc112.f0 = v9 & 0xfff8 & 0xffff;
-    v33 = loc256.f0;
-    loc112.f4 = v32 & 0xffff;
-    v34 = loc248.f0;
-    loc192.f0 = v8 & 0xfff8 & 0xffff;
-    v35 = loc260.f0;
-    loc32.f4 = v34 & 0xffff;
-    loc32.f0 = v33 & 0xffff;
-    loc192.f4 = v35 & 0xffff;
-    v51 = 0x10;
-    v52 = &loc192;
-    v53 = &loc32;
-    v54 = v3 & 0xff;
-    v55 = &loc112;
-L0040b4f6:
     g_00430af4->fd0->fn_004109a0(v51, v52, v53, v54, v55);
-    goto L0040b8fc;
-L0040b50c:
-    v29 = loc256.f0;
-    loc184.f0 = v9 & 0xfff8 & 0xffff;
-    loc184.f4 = loc252.f0 & 0xffff;
-    v30 = loc248.f0;
-    loc168.f0 = v29 & 0xffff;
-    v31 = loc260.f0;
-    loc152.f0 = v8 & 0xfff8 & 0xffff;
-    loc168.f4 = v30 & 0xffff;
-    loc152.f4 = v31 & 0xffff;
-    g_00430af4->fd0->fn_00412a90(*(int *)((char *)&loc240 + 4) & 0xff, *(int *)((char *)&loc248 + 4) & 0xff, &loc152, &loc168, 0, &loc184, v3);
-    goto L0040b8fc;
-L0040b5a1:
-    v24 = loc256.f0;
-    loc136.f0 = v9 & 0xfff8 & 0xffff;
-    v25 = loc252.f0;
-    loc120.f0 = v24 & 0xffff;
-    v26 = loc260.f0;
-    loc136.f4 = v25 & 0xffff;
-    v27 = loc248.f0;
-    loc104.f0 = v8 & 0xfff8 & 0xffff;
-    v28 = *(int *)((char *)&loc240 + 4);
-    loc104.f4 = v26 & 0xffff;
-    loc120.f4 = v27 & 0xffff;
-    g_00430af4->fd0->fn_00410b10(*(int *)((char *)&loc248 + 4) & 0xff, &loc104, &loc120, v3 & 0xff, &loc136, v28);
-    goto L0040b8fc;
-L0040b646:
-    v17 = this->f1054;
-    *(char *)((char *)&loc268 + 1) = v17->f0;
-    *(char *)&loc268 = *(char *)((char *)v17 + 1);
-    loc224.f0 = *(int *)&loc268;
-    this->f1054 = (S1 *)((int)v17 + 2);
-    *(char *)((char *)&loc268 + 1) = ((S1 *)((int)v17 + 2))->f0;
-    *(char *)&loc268 = *(char *)((char *)v17 + 3);
-    loc212.f0 = *(int *)&loc268;
-    this->f1054 = (S1 *)((int)v17 + 4);
-    *(char *)((char *)&loc268 + 1) = ((S1 *)((int)v17 + 4))->f0;
-    *(char *)&loc268 = *(char *)((char *)v17 + 5);
-    loc240.f0 = *(int *)&loc268;
-    this->f1054 = (S1 *)((int)v17 + 6);
-    this->f10->fn_0040eef0(&loc224);
-    this->f10->fn_0040eef0(&loc212);
-    this->f10->fn_0040eef0(&loc240);
-    v18 = loc252.f0;
-    v19 = loc256.f0;
-    loc88.f0 = loc232.f0 & 0xffff;
-    v20 = loc248.f0;
-    loc88.f4 = v18 & 0xffff;
-    v21 = loc228.f0;
-    loc72.f0 = v19 & 0xffff;
-    v22 = loc260.f0;
-    loc72.f4 = v20 & 0xffff;
-    v23 = loc240.f0;
-    loc56.f0 = v21 & 0xffff;
-    loc56.f4 = v22 & 0xffff;
-    g_00430af4->fd0->fn_00410c70(v7 & 0xff, *(int *)((char *)&loc240 + 4) & 0xff, *(int *)((char *)&loc248 + 4) & 0xff, &loc56, &loc72, v3 & 0xff, &loc88, loc224.f0 & 0xffff, loc212.f0 & 0xffff, v23 & 0xffff);
-    return 1;
-L0040b7a9:
-    v10 = this->f1054;
-    *(char *)((char *)&loc268 + 1) = v10->f0;
-    *(char *)&loc268 = *(char *)((char *)v10 + 1);
-    loc216.f0 = *(int *)&loc268;
-    this->f1054 = (S1 *)((int)v10 + 2);
-    *(char *)((char *)&loc268 + 1) = ((S1 *)((int)v10 + 2))->f0;
-    *(char *)&loc268 = *(char *)((char *)v10 + 3);
-    loc220.f0 = *(int *)&loc268;
-    this->f1054 = (S1 *)((int)v10 + 4);
-    *(char *)((char *)&loc268 + 1) = ((S1 *)((int)v10 + 4))->f0;
-    *(char *)&loc268 = *(char *)((char *)v10 + 5);
-    *(int *)&loc240 = *(int *)&loc268;
-    this->f1054 = (S1 *)((int)v10 + 6);
-    this->f10->fn_0040eef0(&loc216);
-    this->f10->fn_0040eef0(&loc220);
-    this->f10->fn_0040eef0(&loc240);
-    v11 = loc252.f0;
-    v12 = loc256.f0;
-    loc40.f0 = loc232.f0 & 0xffff;
-    v13 = loc248.f0;
-    loc40.f4 = v11 & 0xffff;
-    v14 = loc228.f0;
-    loc24.f0 = v12 & 0xffff;
-    v15 = loc260.f0;
-    loc24.f4 = v13 & 0xffff;
-    v16 = loc240.f0;
-    loc8.f0 = v14 & 0xffff;
-    loc8.f4 = v15 & 0xffff;
-    g_00430af4->fd0->fn_00412d30(*(int *)((char *)&loc240 + 4) & 0xff, *(int *)((char *)&loc248 + 4) & 0xff, &loc8, &loc24, v3 & 0xff, &loc40, loc216.f0 & 0xffff, loc220.f0 & 0xffff, v16 & 0xffff);
-L0040b8fc:
     this->f1044 = -1;
     return 1;
 }

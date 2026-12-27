@@ -22,7 +22,7 @@ void S1::fn_00405fc0(void)
     }
     switch (this->fa8) {
     case 2:
-        goto L00405feb;
+        break;
     case 1:
         if (this->f70) {
             g_00430af4->fd4->fc->fn_004052a0(this->fa0, 1);
@@ -47,7 +47,6 @@ void S1::fn_00405fc0(void)
     default:
         return;
     }
-L00405feb:
     this->fn_00402170();
     this->fn_004055d0(this->f6c);
 }

@@ -1,8 +1,8 @@
 // 0x0040f130 OPEN flags=/O2 /GX size=763
 // SYMBOL: ?fn_0040f130@View@@QAEHPAUCWnd@@@Z
-// OPEN: first difference: size differs: the object's function "?fn_0040f130@View@@QAEHPAUCWnd@@@Z" is 784 bytes, declared 763
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=35 size=21 slots=0 regs_local=38 regs_eval=1 bytes=199
+// OPEN: first difference: size differs: the object's function "?fn_0040f130@View@@QAEHPAUCWnd@@@Z" is 784 bytes, declared 763.
+// Tried: hand-written spellings, then reddington-x86gate unjump.
+// DISTANCE order=19 size=21 slots=0 regs_local=0 regs_eval=0 bytes=63
 extern "C" __declspec(dllimport) void* __stdcall LocalAlloc(unsigned int, unsigned int);
 extern "C" __declspec(dllimport) void* __stdcall LocalFree(void*);
 extern "C" __declspec(dllimport) void* __stdcall CreatePalette(const void*);
@@ -69,64 +69,60 @@ struct View : public CWnd
     int fn_0040f130(CWnd*);
 };
 
-int View::fn_0040f130(CWnd* parent)
+int View::fn_0040f130(CWnd *parent)
 {
     f181c = new CPalette;
     f1820 = new CPalette;
-    LogPalette* log = (LogPalette*)LocalAlloc(0, 0x404);
-    if (log)
-    {
+    LogPalette *log = (LogPalette *)LocalAlloc(0, 0x404);
+
+    if (log) {
         log->version = 0x300;
         log->count = 0x100;
         fn_004105d0(log->entries);
         f181c->Create(log);
-        for (int i = 0; i < 0x100; i++)
-        {
+        for (int i = 0; i < 0x100; i++) {
             log->entries[i].red = i;
             log->entries[i].green = log->entries[i].blue = 0;
             log->entries[i].flags = 2;
         }
         f1820->Create(log);
         LocalFree(log);
-    }
-    else
-    {
+    } else {
         delete f181c;
         delete f1820;
         f181c = 0;
         f1820 = 0;
     }
     CString name(AfxRegisterWndClass(0x80, g_00430aec, GetStockObject(5), 0));
-    if (!CreateEx(8, name.m_pchData, g_00430b00, 0x54000000, 0, 0, 640, 400, parent == 0 ? 0 : parent->m_hWnd, 0, 0))
-        goto fail;
-    CDC* dc;
+
+    if (!CreateEx(8, name.m_pchData, g_00430b00, 0x54000000, 0, 0, 640, 400, parent == 0 ? 0 : parent->m_hWnd, 0, 0)) {
+        return 0;
+    }
+    CDC *dc;
     Size size;
     Size full;
     int page;
+
     dc = CDC::FromHandle(GetDC(m_hWnd));
-    for (page = 0; page < 2; page++)
-    {
+    for (page = 0; page < 2; page++) {
         pages[page] = new Image;
         size.cx = 640;
         size.cy = 400;
-        if (!pages[page]->fn_00402d60(dc, &size))
-        {
+        if (!pages[page]->fn_00402d60(dc, &size)) {
             delete pages[page];
             pages[page] = 0;
-            goto release;
+            ReleaseDC(m_hWnd, dc->m_hDC);
+            return 0;
         }
         pages[page]->fn_00402e30(0);
     }
     pages[16] = new Image;
     full.cx = 640;
     full.cy = 400;
-    if (!pages[16]->fn_00402d60(dc, &full))
-    {
+    if (!pages[16]->fn_00402d60(dc, &full)) {
         delete pages[16];
         pages[16] = 0;
-release:
         ReleaseDC(m_hWnd, dc->m_hDC);
-fail:
         return 0;
     }
     pages[16]->fn_00402e30(0);

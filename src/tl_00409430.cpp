@@ -1,7 +1,7 @@
 // 0x00409430 OPEN flags=/O2 size=1760
-// OPEN: first difference: size differs: the object's function "?fn_00409430@S2@@QAEHXZ" is 2000 bytes, declared 1760
-// Tried: Reddington search with --keep-meaning from a hand-written draft.
-// DISTANCE order=620 size=240 slots=1 regs_local=11 regs_eval=19 bytes=881
+// OPEN: first difference: size differs: the object's function "?fn_00409430@S2@@QAEHXZ" is 2032 bytes, declared 1760.
+// Tried: hand-written spellings, then reddington-x86gate unjump.
+// DISTANCE order=584 size=272 slots=2 regs_local=28 regs_eval=26 bytes=902
 typedef struct S1 S1;
 typedef struct S2 S2;
 struct S1 { unsigned char f0; };
@@ -25,7 +25,7 @@ int S2::fn_00409430(void)
 
     if (!this->f1048) {
         if (-1 != this->f1044) {
-            goto L004094cf;
+            return 1;
         }
         v0 = this->f1054;
         v1 = (S1 *)((int)v0 + 1);
@@ -43,11 +43,13 @@ int S2::fn_00409430(void)
         v5 = this->f1044;
         v6 = this->f1054;
         if ((unsigned int)(v5 - 0x10) > 239) {
-            goto L0040996a;
+            this->f1044 = -1;
+            this->f1054 = (S1 *)((v4 & 0xffff) + (int)v6);
+            return 1;
         }
         switch (v5) {
         case 0x10:
-            goto L004094b6;
+            break;
         case 0x11:
         case 0x1c:
         case 0x1d:
@@ -188,7 +190,9 @@ int S2::fn_00409430(void)
         case 0xfc:
         case 0xfd:
         case 0xfe:
-            goto L0040996a;
+            this->f1044 = -1;
+            this->f1054 = (S1 *)((v4 & 0xffff) + (int)v6);
+            return 1;
         case 0x12:
             v7 = this->fn_0040a050();
             goto L004094bd;
@@ -484,22 +488,15 @@ int S2::fn_00409430(void)
             v7 = this->fn_0040e8b0();
             goto L004094bd;
         case 0xff:
-            goto L00409440;
+            return 0;
         }
-L004094b6:
         v7 = this->fn_0040a020();
 L004094bd:
         if (!v7) {
-            goto L004094cf;
+            return 1;
         }
-L004094c1:
         this->f1054 = (S1 *)((v4 & 0xffff) + (int)v6);
-L004094cf:
         return 1;
     }
-L00409440:
     return 0;
-L0040996a:
-    this->f1044 = -1;
-    goto L004094c1;
 }

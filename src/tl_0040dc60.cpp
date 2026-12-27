@@ -16,9 +16,10 @@ struct S
     void fn_00409d90(int);
 };
 
-int S::fn_0040dc60()
+int S::fn_0040dc60(void)
 {
     int a;
+
     for (;;) {
         a = Read(f1054);
         f1054 += 2;
@@ -30,33 +31,41 @@ int S::fn_0040dc60()
         f10->fn_0040ef20(&b);
         switch (op) {
         case 0:
-            if ((short)a != (short)b)
-                goto fail;
+            if ((short)a != (short)b) {
+                f1044 = -1;
+                return 1;
+            }
             break;
         case 1:
-            if ((short)a < (short)b)
+            if ((short)a < (short)b) {
                 goto ok;
+            }
             break;
         case 2:
-            if ((short)a <= (short)b)
+            if ((short)a <= (short)b) {
                 goto ok;
+            }
             break;
         case 3:
-            if ((short)a > (short)b)
+            if ((short)a > (short)b) {
                 goto ok;
+            }
             break;
         case 4:
-            if ((short)a >= (short)b)
+            if ((short)a >= (short)b) {
                 goto ok;
+            }
             break;
         case 5:
-            if ((short)a != (short)b)
+            if ((short)a != (short)b) {
                 goto ok;
+            }
             break;
         }
-        if (op)
-            goto fail;
-    ok:
+        if (op) {
+            break;
+        }
+ok:
         op = *f1054;
         f1054++;
         switch (op) {
@@ -64,20 +73,21 @@ int S::fn_0040dc60()
             fn_00409d90(Read(f1054) & 0xffff);
             f1044 = -1;
             return 0;
-        case 1: {
-            unsigned char k = *f1054;
-            f1054++;
-            a = Read(f1054);
-            f10->fn_0040ef20(&a);
-            f10->fn_0040ee80(k, a);
-            f1044 = -1;
-            return 0;
-        }
+        case 1:
+            {
+                unsigned char k = *f1054;
+                f1054++;
+                a = Read(f1054);
+                f10->fn_0040ef20(&a);
+                f10->fn_0040ee80(k, a);
+                f1044 = -1;
+                return 0;
+            }
         case 0xff:
-            goto fail;
+            f1044 = -1;
+            return 1;
         }
     }
-fail:
     f1044 = -1;
     return 1;
 }

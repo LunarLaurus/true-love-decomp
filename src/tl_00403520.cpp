@@ -29,10 +29,9 @@ int S1::fn_00403520(S2 *p1, int p2, int p3, int p4, S2 *p5, int p6, int p7, int 
     SetBkMode(v0, 1);
     if (!p5) {
         v3 = p5;
-        goto L00403588;
+    } else {
+        v3 = p5->f4;
     }
-    v3 = p5->f4;
-L00403588:
     v4 = SelectObject(v0, v3);
     TextOutA(v0, p2, p3, p7, p8);
     SelectObject(v0, v4);

@@ -218,3 +218,31 @@ address = "0x00414f84"
 [[symbol]]
 name = "??3CException@@SGXPAX@Z"
 address = "0x00401b20"
+
+[[symbol]]
+name = "?Abort@CArchive@@QAEXXZ"
+address = "0x0042254d"
+
+[[symbol]]
+name = "?Close@CArchive@@QAEXXZ"
+address = "0x0042258f"
+
+[[symbol]]
+name = "??0CHandleMap@@QAE@PAXHH@Z"
+address = "0x0042142f"
+
+[[symbol]]
+name = "??1CObject@@UAE@XZ"
+address = "0x00402740"
+
+[[symbol]]
+name = "??_7CFile@@6B@"
+address = "0x0042933c"
+
+[[symbol]]
+name = "?Close@CFile@@UAEXXZ"
+address = "0x00420d82"
+
+[[symbol]]
+name = "?ConcatCopy@CString@@QAEXHPBDH0@Z"
+address = "0x0041daf6"

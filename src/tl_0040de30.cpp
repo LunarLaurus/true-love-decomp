@@ -1,8 +1,5 @@
-// 0x0040de30 OPEN flags=/O2 size=149
-// GATE: size differs: the object's function "?fn_0040de30@S@@QAEHXZ" is 144 bytes, declared 149; DISTANCE order=10 size=5 slots=0 regs_local=0 regs_eval=9 bytes=77
-// OPEN: gate says "DIFFERENT size differs: the object's function is 144 bytes, declared 149". The target builds the
-// first big-endian value, copies it to a second stack slot and then builds the second one over the first slot; ours
-// builds both in separate slots, or reuses one slot but orders the stores differently. Tried both.
+// 0x0040de30 MATCH flags=/O2 size=149
+inline int Read(const unsigned char* p) { int w; ((unsigned char*)&w)[1] = p[0]; ((unsigned char*)&w)[0] = p[1]; return w; }
 struct M
 {
     int fn_0040eef0(int* p0);
@@ -28,19 +25,14 @@ struct S
 
 int S::fn_0040de30()
 {
-    int w;
-    int v1;
-    ((unsigned char*)&w)[1] = f1054[0];
-    ((unsigned char*)&w)[0] = f1054[1];
-    v1 = w;
+    int a = Read(f1054);
     f1054 += 2;
-    ((unsigned char*)&w)[1] = f1054[0];
-    ((unsigned char*)&w)[0] = f1054[1];
+    int b = Read(f1054);
     f1054 += 2;
-    f10->fn_0040eef0(&v1);
-    f10->fn_0040eef0(&w);
-    f1018 = v1 & 0xffff;
-    f101c = w & 0xffff;
+    f10->fn_0040eef0((int*)&a);
+    f10->fn_0040eef0((int*)&b);
+    f1018 = a & 0xffff;
+    f101c = b & 0xffff;
     f1044 = -1;
     return 1;
 }

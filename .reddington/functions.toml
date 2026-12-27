@@ -3613,6 +3613,14 @@ flags = "/O1"
 symbol = "fn_0041f8e0"
 
 [[function]]
+name = "tl_0041f90d"
+source = "src/tl_0041f90d.cpp"
+address = "0x0041f90d"
+size = 140
+flags = "/O1 /GX"
+symbol = "?OnCommand@CWnd@@QAEHIJ@Z"
+
+[[function]]
 name = "tl_0041f999"
 source = "src/tl_0041f999.cpp"
 address = "0x0041f999"
@@ -3699,6 +3707,14 @@ address = "0x0041fedc"
 size = 45
 flags = "/O1"
 symbol = "fn_0041fedc"
+
+[[function]]
+name = "tl_0041ff09"
+source = "src/tl_0041ff09.cpp"
+address = "0x0041ff09"
+size = 164
+flags = "/O1 /GX"
+symbol = "?ReflectLastMsg@CWnd@@SGHPAXPAJ@Z"
 
 [[function]]
 name = "tl_0041ffad"
@@ -4817,6 +4833,14 @@ address = "0x00423c38"
 size = 79
 flags = "/O1"
 symbol = "fn_00423c38"
+
+[[function]]
+name = "tl_00423c87"
+source = "src/tl_00423c87.cpp"
+address = "0x00423c87"
+size = 131
+flags = "/O1"
+symbol = "?GetIconWndClass@CFrameWnd@@QAEPBDKI@Z"
 
 [[function]]
 name = "tl_00423f01"
@@ -6111,6 +6135,14 @@ address = "0x0042772c"
 size = 10
 flags = "/O1 /GX"
 symbol = "?fn_0041e4b9@@YGPAVCHandleMap@@H@Z|cleanup:0"
+
+[[function]]
+name = "tl_0041ff09_004277a4"
+source = "src/tl_0041ff09.cpp"
+address = "0x004277a4"
+size = 8
+flags = "/O1 /GX"
+symbol = "?ReflectLastMsg@CWnd@@SGHPAXPAJ@Z|cleanup:0"
 
 [[function]]
 name = "tl_00420a0a_004277f4"

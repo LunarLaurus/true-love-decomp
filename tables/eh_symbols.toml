@@ -426,3 +426,27 @@ address = "0x00426519"
 [[symbol]]
 name = "??1Local@@QAE@XZ"
 address = "0x00425a00"
+
+[[symbol]]
+name = "??0CTestCmdUI@@QAE@XZ"
+address = "0x0041f8e0"
+
+[[symbol]]
+name = "?GetData@CProcessLocalObject@@QAEPAUCNoTrackObject@@P6GPAU2@XZ@Z"
+address = "0x004264a2"
+
+[[symbol]]
+name = "?ReflectLastMsg@CWnd@@SGHPAXPAJ@Z"
+address = "0x0041ff09"
+
+[[symbol]]
+name = "??0CWnd@@QAE@PAX@Z"
+address = "0x0041e162"
+
+[[symbol]]
+name = "?SendChildNotifyLastMsg@CWnd@@QAEHPAJ@Z"
+address = "0x0041fedc"
+
+[[symbol]]
+name = "_memset"
+address = "0x00415f60"

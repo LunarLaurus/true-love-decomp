@@ -1,7 +1,7 @@
 // 0x004148f0 OPEN flags=/O2 size=209
-// OPEN: first difference: size differs: the object's function "?fn_004148f0@S1@@QAEHXZ" is 224 bytes, declared 209
-// Tried: Reddington search with --keep-meaning from a hand-written draft.
-// DISTANCE order=19 size=15 slots=0 regs_local=0 regs_eval=0 bytes=146
+// OPEN: first difference: size differs. The early return of 1 sits last here and first in the target.
+// DISTANCE order=12 size=4 slots=0 regs_local=0 regs_eval=0 bytes=154
+// Tried: search; nested, goto and guard forms of the exits. The wave calls are __stdcall.
 typedef struct S1 S1;
 typedef struct S2 S2;
 struct S1 { int f0; int f4; int unk8; int unkc; int f10; S2 *f14; int f18; int fn_004148f0(void); int fn_00414b00(void); int fn_00414b20(void); };
@@ -10,8 +10,8 @@ extern "C" __declspec(dllimport) int __stdcall GlobalAlloc(int, int);
 extern "C" __declspec(dllimport) int __stdcall GlobalFree(int);
 extern "C" __declspec(dllimport) S2 *__stdcall GlobalLock(int);
 extern "C" __declspec(dllimport) int __stdcall GlobalUnlock(int);
-extern "C" __declspec(dllimport) int waveOutPrepareHeader(int, S2 *, int);
-extern "C" __declspec(dllimport) int waveOutWrite(int, S2 *, int);
+extern "C" __declspec(dllimport) int __stdcall waveOutPrepareHeader(int, S2 *, int);
+extern "C" __declspec(dllimport) int __stdcall waveOutWrite(int, S2 *, int);
 
 int S1::fn_004148f0(void)
 {

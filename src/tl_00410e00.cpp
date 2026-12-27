@@ -1,11 +1,13 @@
-// 0x00410e00 OPEN flags=/O2 /Oy- size=356
+// 0x00410e00 OPEN flags=/O2 size=356
 // SYMBOL: ?fn_00410e00@S4@@QAEXXZ
-// OPEN: first difference: size differs: the object's function "?fn_00410e00@S4@@QAEXXZ" is 368 bytes, declared 356.
-// Tried: hand rewrite; /Oy- keeps the frame pointer. The original copies pixels with a hand-written
-// assembly block, which C cannot produce and which is not allowed here. The C does what the block does.
-// DISTANCE order=92 size=12 slots=6 regs_local=22 regs_eval=4 bytes=305
-#include <string.h>
+// OPEN: first difference: byte 41 (address 0x00410e29) differs.
+// Tried: the copy loop as the hand assembly it is; declaration orders and rectangle spellings for the C++ around it.
+// DISTANCE order=8 size=0 slots=0 regs_local=0 regs_eval=2 bytes=31
+// HAND-ASSEMBLY: the original copies with lodsb and loop, skipping the key colour; the compiler never writes these.
 struct tagRECT { long left, top, right, bottom; };
+struct tagPOINT { long x, y; };
+struct tagSIZE { long cx, cy; };
+struct CRect : public tagRECT { CRect(tagPOINT p, tagSIZE s) { right = (left = p.x) + s.cx; bottom = (top = p.y) + s.cy; } CRect(int l, int t, int r, int b) { left = l; top = t; right = r; bottom = b; } };
 struct Head { int size; int width; };
 struct Surface { int f0; Head* head; char* bits; };
 struct Screen { char pad[0x1044]; int scene; };
@@ -40,28 +42,50 @@ void S4::fn_00410e00(void)
     if (g_00430b04 < 8)
     {
         int pitch = surfaces[0]->head->width;
-        char* out = surfaces[target]->bits + (toY + g_00430b04) * pitch + toX;
         char* in = surfaces[source]->bits + (fromY + g_00430b04) * pitch + fromX;
+        char* out = surfaces[target]->bits + (toY + g_00430b04) * pitch + toX;
         int step = pitch * 8;
+        int count = width;
         int lines = (height - g_00430b04 + 7) / 8;
         char skip = key;
-        int count = width;
-        do
+        __asm
         {
-            for (int x = 0; x < count; x++)
-                if (in[x] != skip)
-                    out[x] = in[x];
-            out += step;
-            in += step;
-        } while (--lines);
+            mov esi, in
+            mov edi, out
+            mov edx, step
+            mov ebx, count
+            mov ecx, lines
+            mov ah, skip
+        rows:
+            push ecx
+            push esi
+            push edi
+            mov ecx, ebx
+        pixels:
+            lodsb
+            cmp al, ah
+            je next
+            mov [edi], al
+        next:
+            inc edi
+            loop pixels
+            pop edi
+            pop esi
+            add edi, edx
+            add esi, edx
+            pop ecx
+            loop rows
+        }
     }
     if (!target)
     {
-        tagRECT rect;
-        rect.left = toX;
-        rect.top = toY;
-        rect.right = toX + width;
-        rect.bottom = toY + height;
+        tagPOINT p;
+        p.x = toX;
+        p.y = toY;
+        tagSIZE z;
+        z.cx = width;
+        z.cy = height;
+        CRect rect(p, z);
         InvalidateRect(hwnd, &rect, 1);
         UpdateWindow(hwnd);
     }

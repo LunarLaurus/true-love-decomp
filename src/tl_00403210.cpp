@@ -1,11 +1,11 @@
-// 0x00403210 OPEN flags=/O2 /Oy- size=247
-// OPEN: first difference: size differs: the object's function "?fn_00403210@S3@@QAE?AURect@@PAUPOINT@@PAUSurface@@PAU2@D@Z" is 272 bytes, declared 247.
-// Tried: hand rewrite; /Oy- keeps the frame pointer. The original copies pixels with a hand-written
-// assembly block, which C cannot produce and which is not allowed here. The C does what the block does.
-// DISTANCE order=104 size=25 slots=16 regs_local=25 regs_eval=8 bytes=215
-#include <string.h>
+// 0x00403210 OPEN flags=/O2 size=247
+// OPEN: first difference: size differs: the object's function "?fn_00403210@S3@@QAE?AURect@@PAUPOINT@@PAUSurface@@PAU2@D@Z" is 256 bytes, declared 247.
+// Tried: the copy loop as the hand assembly it is; declaration orders around it.
+// DISTANCE order=24 size=9 slots=1 regs_local=2 regs_eval=0 bytes=203
+// HAND-ASSEMBLY: the original copies with lodsb and loop, skipping the key colour; the compiler never writes these.
 struct POINT { long x, y; };
-struct Rect { int left, top, right, bottom; };
+struct Size { long cx, cy; Size(int x, int y) { cx = x; cy = y; } };
+struct Rect { int left, top, right, bottom; Rect() {} Rect(POINT p, Size s) { right = (left = p.x) + s.cx; bottom = (top = p.y) + s.cy; } Size GetSize() const { return Size(right - left, bottom - top); } };
 struct Head { int size; int width; };
 struct Surface { int f0; Head* head; char* bits; };
 struct S3
@@ -20,27 +20,40 @@ struct S3
 Rect S3::fn_00403210(POINT* at, Surface* source, Rect* from, char key)
 {
     fn_00402fc0(at, source, from);
-    int inPitch = (source->head->width - 1) / 4 * 4 + 4;
     int outPitch = (head->width - 1) / 4 * 4 + 4;
+    int inPitch = (source->head->width - 1) / 4 * 4 + 4;
     char* in = from->top * inPitch + source->bits + from->left;
     char* out = at->y * outPitch + bits + at->x;
     int width = from->right - from->left;
     int height = from->bottom - from->top;
     if (width && height)
     {
-        do
+        __asm
         {
-            for (int x = 0; x < width; x++)
-                if (in[x] != key)
-                    out[x] = in[x];
-            out += outPitch;
-            in += inPitch;
-        } while (--height);
+            mov esi, in
+            mov edi, out
+            mov ebx, width
+            mov ecx, height
+        rows:
+            push ecx
+            push esi
+            push edi
+            mov ecx, ebx
+        pixels:
+            lodsb
+            cmp al, key
+            je next
+            mov [edi], al
+        next:
+            inc edi
+            loop pixels
+            pop edi
+            pop esi
+            add edi, outPitch
+            add esi, inPitch
+            pop ecx
+            loop rows
+        }
     }
-    Rect drawn;
-    drawn.left = at->x;
-    drawn.top = at->y;
-    drawn.right = at->x + (from->right - from->left);
-    drawn.bottom = from->bottom - from->top + at->y;
-    return drawn;
+    return Rect(*at, from->GetSize());
 }

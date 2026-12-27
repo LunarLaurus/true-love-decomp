@@ -171,3 +171,33 @@ frame gets a draft. A local patch makes a load of `fs:[0]` read as 0 and drops t
 the body: 367 of 437 unmatched functions draft with it. The drafts carry no destructors, so they are a starting point
 and do not match as written. Example: 0x004035d0 (126 bytes, `/O2 /GX`).
 
+
+## Patterns that could become drafter, permutation or gate features
+
+Each of these turned a hand-written attempt into a match on 27 December 2026.
+
+### Drafter
+
+| Target shape | Source to emit | Example |
+| --- | --- | --- |
+| Frame with a state number, `??3` after a null test on a member | `delete member;` with a class per destructor address | 0x004076d0 |
+| `??2(n)`, null test, constructor call, `xor eax,eax` on the other path | `x = new T(args);` | 0x00408b80 |
+| Vtable store first, then member and base destructor calls in reverse order | a destructor: emit the class, its members and its base | 0x0040f080 |
+| Base constructor call, state 0, vtable store, `mov eax,esi` | a constructor with a base class | 0x004035d0 |
+| Copy constructor into a stack slot, destructor before every return | a local object, such as `CString s(g);` | 0x00408dd0 |
+| Two byte stores to a stack word, then a word load | an inline big-endian read returning `unsigned short` | 0x0040e040 |
+| `shr ax,4` then `shl eax,4` with no `and` | the shift is inside an inline helper, the multiply outside | 0x0040e040 |
+
+### Permutation moves
+
+- The order of the zero stores and a `memset` in a constructor (0x0040efb0: `a, b, l, c, d` matched).
+- Read type (`int` or `unsigned short`), `a = b = Read(p)` against two statements.
+- Array row length one larger than the loop count, so the stride is a round number (0x0040efb0).
+
+### Gate and list
+
+- A symbol file entry is needed for every mangled class name. The addresses can be read from the exception data: each
+  cleanup stub jumps to the destructor it needs, and `tables/mfc_functions.csv` names the MFC ones. The gate or the
+  drafter could propose these entries instead of a person writing them.
+- A source that compiles to several functions needs the `// SYMBOL:` line. The list writer could choose the only symbol
+  of the right size.

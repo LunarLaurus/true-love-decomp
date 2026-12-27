@@ -26,5 +26,6 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0019 | New command `cleanups`: finds each function's exception clean-up routines through the target's unwind table and heads those that are `SAME`. Replaces three project scripts, and found 53 routines they had missed. |
 | 0020 | `--add-symbols`: writes the address the target implies for each new name into the symbol map, prints it and gates again. Opt-in; upstream leaves this to a person and need not take it. |
 | 0021 | `search` and `permute` try other widths for parameters, member functions included, which moves which spare slot holds a local |
+| 0022 | The `DISTANCE` of a near miss no longer counts the padding behind the function |
 
 The patches change Reddington code, which is under the Apache License 2.0.

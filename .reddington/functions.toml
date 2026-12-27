@@ -641,6 +641,14 @@ flags = "/O2"
 symbol = "fn_00406d80"
 
 [[function]]
+name = "tl_00406fc0"
+source = "src/tl_00406fc0.cpp"
+address = "0x00406fc0"
+size = 116
+flags = "/O2"
+symbol = "fn_00406fc0"
+
+[[function]]
 name = "tl_004070c0"
 source = "src/tl_004070c0.cpp"
 address = "0x004070c0"

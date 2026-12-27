@@ -8,7 +8,8 @@ You need your own copy of the game. This repository holds no game files and no c
 ## State
 
 See `STATUS.md`. A function counts as matched only when the Reddington gate prints `SAME` for it. Every one is
-plain C++: no inline assembly, no bytes written as data, no fixed addresses, no padding to steer the layout. A
+plain C++, apart from the few loops the original wrote in assembly, which say so on a `// HAND-ASSEMBLY:` line:
+no bytes written as data, no fixed addresses, no padding to steer the layout. A
 function or global that is not written yet is named after its address (`fn_00401000`, `g_00402000`), and the
 gate checks each such reference against the original.
 

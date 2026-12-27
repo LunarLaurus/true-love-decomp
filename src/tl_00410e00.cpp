@@ -1,5 +1,5 @@
 // 0x00410e00 OPEN flags=/O2 size=356
-// GATE: size differs: the object's function "?fn_00410e00@S4@@QAEHXZ; DISTANCE order=84 size=36 slots=19 regs_local=6 regs_eval=0 bytes=263
+// GATE: size differs: the object's function "?fn_00410e00@S4@@QAEHXZ; DISTANCE order=65 size=52 slots=19 regs_local=6 regs_eval=7 bytes=257
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
 typedef struct S1 S1;
 typedef struct S2 S2;
@@ -21,46 +21,41 @@ struct S8 { int unk0[53]; S9 *fd4; };
 struct S9 { int unk0[1041]; int f1044; };
 extern S8 *g_00430af4;
 extern int g_00430b04;
-extern "C" __declspec(dllimport) char __stdcall InvalidateRect(int, S7 *, int);
+extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, S7 *, int);
 extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
 
 int S4::fn_00410e00(void)
 {
-    S6 *v2;
-    unsigned int v4;
-    S3 *v6;
-    S4 *v10;
-    short v5;
-    int v11;
+    int v1;
+    S6 *v0;
     int v3;
     S7 loc48;
+    char v5;
+    int v11;
+    S3 *v6;
+    unsigned int v4;
 
     loc48.f10 = this;
-    if (g_00430b04 >= 8) {
-        v10 = this;
-        goto L00410edb;
+    if (g_00430b04 < 8) {
+        v0 = this->fbd8->f4;
+        loc48.f2b = v4 = this->f245c;
+        loc48.f14 = ((S1 *)((int *)this + this->f2460)[758])->f8 + (this->f246c + g_00430b04) * (v3 = v0->f4) + this->f2468;
+        loc48.f18 = (S3 *)(((S2 *)((int *)this)[this->f2464 + 758])->f8 + (v3 + this->f2474) * v3 + this->f2470);
+        loc48.f1c = 8 * v3;
+        loc48.f24 = (this->f247c - g_00430b04 + 7) / 8;
+        if (v5 != (char)(((loc48.f2b << 8) | (-0xff01 & v4)) >> 8)) {
+            v6->f0 = v5;
+        }
     }
-    v2 = this->fbd8->f4;
-    loc48.f2b = v4 = this->f245c;
-    loc48.f18 = (S3 *)(((S2 *)((int *)this)[this->f2464 + 758])->f8 + (0 + this->f2474) * (v3 = v2->f4) + this->f2470);
-    loc48.f14 = ((S1 *)((int *)this + this->f2460)[758])->f8 + (this->f246c + g_00430b04) * v3 + this->f2468;
-    loc48.f1c = 8 * v3;
-    loc48.f24 = (this->f247c - g_00430b04 + 7) / 8;
-    if ((char)v5 != (char)(((v4 & -0xff01) | (loc48.f2b << 8)) >> 8)) {
-        v6->f0 = v5;
-    }
-    v10 = loc48.f10;
-L00410edb:
     if ((v11 = loc48.f10->f2464) == 0) {
-        loc48.f8 = v10->f2478 + v10->f2470;
-        loc48.f0 = v10->f2470;
-        InvalidateRect(v10->f1c, &loc48, 1);
-        v11 = UpdateWindow(v10->f1c);
+        loc48.f8 = loc48.f10->f2478 + loc48.f10->f2470;
+        v11 = UpdateWindow(v1 = this->f1c);
+        InvalidateRect(this->f1c, &loc48, 1);
     }
     if ((g_00430b04 += 1) == 9) {
         g_00430af4->fd4->f1044 = -1;
         g_00430b04 = 0;
-        v10->f24f4 = 0;
+        this->f24f4 = 0;
     }
     return v11;
 }

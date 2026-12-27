@@ -1,5 +1,5 @@
 // 0x00411910 OPEN flags=/O2 size=527
-// GATE: byte 32 (address 0x00411930) differs; DISTANCE order=21 size=0 slots=0 regs_local=16 regs_eval=13 bytes=239
+// GATE: size differs: the object's function "?fn_00411910@S4@@QAEXXZ; DISTANCE order=19 size=1 slots=0 regs_local=16 regs_eval=16 bytes=426
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
@@ -23,6 +23,7 @@ struct S4 { char pad_0000[0x1c]; void *hwnd; char pad_0020[0xbb8]; Surface *surf
 
 void S4::fn_00411910(void)
 {
+    int v1;
     int right = from.x + size.cx;
     unsigned char v0;
     unsigned char count = right / lines;
@@ -33,10 +34,10 @@ void S4::fn_00411910(void)
         unsigned char *src = surfaces[source]->bits + from.y * pitch + from.x;
         unsigned char *dst = surfaces[target]->bits + to.y * pitch + to.x;
         Wait(speed * lines * 17);
-        int first = step * g_00430b18;
-        int last = 0 + step;
+        v1 = step * g_00430b18;
+        int last = count + step;
         for (int i = 0; i <= count; i++) {
-            for (int x = first; x <= last; x++) {
+            for (int x = v1; x <= last; x++) {
                 if (x < 0) {
                     unsigned char *from_ = src + x;
                     unsigned char *to_ = dst + x;
@@ -45,12 +46,12 @@ void S4::fn_00411910(void)
                         if ((c != (v0 = key)) || (key == 0xff)) {
                             *to_ = c;
                         }
-                        from_ += pitch;
                         to_ += pitch;
+                        from_ += pitch;
                     }
                 }
             }
-            first += lines;
+            v1 += lines;
             last += lines;
         }
     }

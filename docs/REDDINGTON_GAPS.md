@@ -315,3 +315,12 @@ no chain of small rewrites turns them into structured code. Reading the disassem
 moved the wipe effects at 0x410f70 to 0x412d30 much nearer, several to within a few bytes of the right size. They share
 one shape: compute the source and destination pointers, wait on `timeGetTime`, copy a band with a colour key, then
 invalidate. A lifter that recovered loops as `for` and `while` would have started much closer.
+
+## Gotos in existing sources (patch 0012)
+
+`draft` could structure its own output, but a source that was already written kept its gotos. `unjump` runs the same
+passes on a source, adds `break`, `continue`, loops for backward jumps and copies of short returns, and drops any step
+that changes the control-flow graph. On the drafts here it brought 0x40f130 from order 35 to 19, 0x40b070 from 612 to
+562 and 0x409430 from 620 to 584.
+
+Still open: comments inside a function body are lost, and gotos that jump between two arms of a choice stay.

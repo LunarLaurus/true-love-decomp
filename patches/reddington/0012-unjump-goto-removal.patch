@@ -1,0 +1,610 @@
+From 82eceeb7f3941d07bbc307b7d1f0b6e568567079 Mon Sep 17 00:00:00 2001
+From: LunarLaurus <noreply@example.invalid>
+Date: Sun, 27 Dec 2026 21:25:35 +0000
+Subject: [PATCH] unjump: write a draft again with fewer gotos, checked against
+ its flow
+
+search also starts from the spelling without gotos. Every step is kept only when SameFlow, a comparison of the two
+control-flow graphs, confirms that the function does the same.
+---
+ cmd/reddington-x86gate/main.go                |   2 +
+ cmd/reddington-x86gate/search.go              |   4 +
+ cmd/reddington-x86gate/unjump.go              |  63 ++++++
+ internal/permute/flow.go                      | 208 ++++++++++++++++++
+ internal/permute/goto.go                      | 195 ++++++++++++++++
+ internal/permute/goto_test.go                 |  55 +++++
+ .../common/.claude/skills/reddington/SKILL.md |   1 +
+ 7 files changed, 528 insertions(+)
+ create mode 100644 cmd/reddington-x86gate/unjump.go
+ create mode 100644 internal/permute/flow.go
+ create mode 100644 internal/permute/goto.go
+ create mode 100644 internal/permute/goto_test.go
+
+diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
+index 4a239ef..2d5088a 100644
+--- a/cmd/reddington-x86gate/main.go
++++ b/cmd/reddington-x86gate/main.go
+@@ -62,6 +62,8 @@ func run(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 			return runDraft(args[1:], stdout, stderr)
+ 		case "port":
+ 			return runPort(args[1:], stdout, stderr, runner)
++		case "unjump":
++			return runUnjump(args[1:], stdout, stderr)
+ 		case "search":
+ 			return runSearch(args[1:], stdout, stderr, runner)
+ 		case "open":
+diff --git a/cmd/reddington-x86gate/search.go b/cmd/reddington-x86gate/search.go
+index f080646..cd1357b 100644
+--- a/cmd/reddington-x86gate/search.go
++++ b/cmd/reddington-x86gate/search.go
+@@ -201,6 +201,10 @@ func (w *drafts) files() []*csrc.File {
+ 		}
+ 		f.Lead = nil // the header and the notes are written again
+ 		out = append(out, f)
++		// A draft with gotos also starts from its spelling without them, which does the same.
++		if g := permute.Unjump(f); permute.Jumps(g) < permute.Jumps(f) {
++			out = append(out, g)
++		}
+ 	}
+ 	return out
+ }
+diff --git a/cmd/reddington-x86gate/unjump.go b/cmd/reddington-x86gate/unjump.go
+new file mode 100644
+index 0000000..0ee0879
+--- /dev/null
++++ b/cmd/reddington-x86gate/unjump.go
+@@ -0,0 +1,63 @@
++package main
++
++import (
++	"fmt"
++	"io"
++	"os"
++	"strings"
++
++	"reddington/internal/csrc"
++	"reddington/internal/permute"
++)
++
++// runUnjump writes each source again with fewer gotos, under its own leading comments. A file with nothing to take out is
++// left alone. It compiles nothing: gate the files afterwards, for the compiler may lay the new spelling out otherwise.
++func runUnjump(args []string, stdout, stderr io.Writer) int {
++	if len(args) == 0 {
++		return usageError(stderr, "unjump: name one or more source files")
++	}
++	for _, path := range args {
++		raw, err := os.ReadFile(path) //nolint:gosec // G304: a source the caller names
++		if err != nil {
++			return usageError(stderr, "unjump: "+err.Error())
++		}
++		f, err := csrc.Parse(string(raw))
++		if err != nil {
++			_, _ = fmt.Fprintf(stdout, "%s: not read: %v\n", path, err)
++			continue
++		}
++		g := permute.Unjump(f)
++		before, after := permute.Jumps(f), permute.Jumps(g)
++		_, _ = fmt.Fprintf(stdout, "%s: %d goto to %d\n", path, before, after)
++		if after >= before {
++			continue
++		}
++		g.Lead = nil
++		text, ok := splice(string(raw), g.String())
++		if !ok {
++			_, _ = fmt.Fprintf(stdout, "%s: left alone: the function's first line was not found\n", path)
++			continue
++		}
++		if err := os.WriteFile(path, []byte(text), 0o644); err != nil { //nolint:gosec // G306: a source
++			return usageError(stderr, "unjump: "+err.Error())
++		}
++	}
++	return 0
++}
++
++// splice keeps the source as written up to the function's first line, so that the comments on its declarations stay, and
++// takes the function from the new spelling.
++func splice(raw, written string) (string, bool) {
++	head := func(text string) int { // where the line in front of the last "{" alone on a line begins
++		i := strings.LastIndex(text, "\n{\n")
++		if i < 0 {
++			return -1
++		}
++		return strings.LastIndex(text[:i], "\n") + 1
++	}
++	a, b := head(raw), head(written)
++	if a < 0 || b < 0 {
++		return "", false
++	}
++	return raw[:a] + written[b:], true
++}
+diff --git a/internal/permute/flow.go b/internal/permute/flow.go
+new file mode 100644
+index 0000000..bb3ac59
+--- /dev/null
++++ b/internal/permute/flow.go
+@@ -0,0 +1,208 @@
++package permute
++
++import (
++	"strings"
++
++	"reddington/internal/csrc"
++)
++
++// A step of the flow graph of a function: what it does and where it goes on. A jump does nothing and has one way on.
++type flowStep struct {
++	does string
++	jump bool
++	to   []*flowStep
++}
++
++type flow struct {
++	labels map[string]*flowStep
++	ok     bool
++}
++
++func (g *flow) label(name string) *flowStep {
++	if g.labels[name] == nil {
++		g.labels[name] = &flowStep{jump: true}
++	}
++	return g.labels[name]
++}
++
++// after is where a statement can go other than to the statement behind it.
++type after struct{ brk, cont, ret *flowStep }
++
++func (g *flow) list(l []*csrc.Stmt, next *flowStep, a after) *flowStep {
++	for i := len(l) - 1; i >= 0; i-- {
++		next = g.stmt(l[i], next, a)
++	}
++	return next
++}
++
++// test is the choice that a condition makes, with "!", "&&" and "||" taken apart and each comparison in one form.
++func (g *flow) test(e *csrc.Expr, yes, no *flowStep) *flowStep {
++	for {
++		switch {
++		case e.Op == csrc.Unary && e.Text == "!":
++			e, yes, no = e.Kids[0], no, yes
++			continue
++		case e.Op == csrc.Binary && e.Text == "&&":
++			return g.test(e.Kids[0], g.test(e.Kids[1], yes, no), no)
++		case e.Op == csrc.Binary && e.Text == "||":
++			return g.test(e.Kids[0], yes, g.test(e.Kids[1], yes, no))
++		case e.Op == csrc.Binary && (e.Text == "!=" || e.Text == "==") && e.Kids[1].Op == csrc.Number && e.Kids[1].Text == "0":
++			if e.Text == "==" {
++				yes, no = no, yes
++			}
++			e = e.Kids[0]
++			continue
++		case e.Op == csrc.Binary && e.Text == "!=":
++			e, yes, no = csrc.Bin("==", e.Kids[0], e.Kids[1]), no, yes
++		case e.Op == csrc.Binary && e.Text == ">=":
++			e, yes, no = csrc.Bin("<", e.Kids[0], e.Kids[1]), no, yes
++		case e.Op == csrc.Binary && e.Text == "<=":
++			e, yes, no = csrc.Bin(">", e.Kids[0], e.Kids[1]), no, yes
++		case e.Op == csrc.Number && e.Text == "1":
++			return yes
++		case e.Op == csrc.Number && e.Text == "0":
++			return no
++		}
++		return &flowStep{does: "if " + e.String(), to: []*flowStep{yes, no}}
++	}
++}
++
++func (g *flow) do(does string, next *flowStep) *flowStep {
++	return &flowStep{does: does, to: []*flowStep{next}}
++}
++
++func (g *flow) stmt(s *csrc.Stmt, next *flowStep, a after) *flowStep {
++	switch s.Kind {
++	case csrc.Simple:
++		return g.do(s.E.String(), next)
++	case csrc.Decl:
++		if s.E == nil {
++			return next
++		}
++		return g.do(s.Label+" = "+s.E.String(), next)
++	case csrc.Empty:
++		return next
++	case csrc.Block:
++		return g.list(s.Body, next, a)
++	case csrc.If:
++		return g.test(s.E, g.list(s.Body, next, a), g.list(s.Else, next, a))
++	case csrc.While, csrc.DoWhile:
++		top := &flowStep{jump: true}
++		test := &flowStep{jump: true}
++		body := g.list(s.Body, test, after{next, test, a.ret})
++		test.to = []*flowStep{g.test(s.E, top, next)}
++		top.to = []*flowStep{body}
++		if s.Kind == csrc.DoWhile {
++			return top
++		}
++		return test
++	case csrc.For:
++		top, turn := &flowStep{jump: true}, &flowStep{jump: true}
++		body := g.list(s.Body, turn, after{next, turn, a.ret})
++		head := body
++		if s.E != nil {
++			head = g.test(s.E, body, next)
++		}
++		top.to = []*flowStep{head}
++		turn.to = []*flowStep{top}
++		if s.Step != nil {
++			turn.to = []*flowStep{g.do(s.Step.String(), top)}
++		}
++		if s.Init != nil {
++			return g.do(s.Type+" "+s.Init.String(), top)
++		}
++		return top
++	case csrc.Switch:
++		inner := after{next, a.cont, a.ret}
++		at := next
++		var cases []string
++		var ways []*flowStep
++		other := next
++		for i := len(s.Body) - 1; i >= 0; i-- {
++			c := s.Body[i]
++			if c.Kind != csrc.Case {
++				at = g.stmt(c, at, inner)
++				continue
++			}
++			if c.E == nil {
++				other = at
++				continue
++			}
++			cases = append(cases, c.E.String())
++			ways = append(ways, at)
++		}
++		return &flowStep{does: "switch " + s.E.String() + " " + strings.Join(cases, ","), to: append(ways, other)}
++	case csrc.Return:
++		if s.E == nil {
++			return a.ret
++		}
++		return &flowStep{does: "return " + s.E.String()}
++	case csrc.Goto:
++		return &flowStep{jump: true, to: []*flowStep{g.label(s.Label)}}
++	case csrc.Label:
++		l := g.label(s.Label)
++		l.to = []*flowStep{next}
++		return l
++	case csrc.Break:
++		if a.brk != nil {
++			return a.brk
++		}
++	case csrc.Continue:
++		if a.cont != nil {
++			return a.cont
++		}
++	}
++	g.ok = false
++	return next
++}
++
++// arrive follows jumps to the step that does something. A circle of jumps is a loop that does nothing for ever.
++func arrive(s *flowStep, spin *flowStep) *flowStep {
++	seen := map[*flowStep]bool{}
++	for s != nil && s.jump {
++		if seen[s] || len(s.to) != 1 {
++			return spin
++		}
++		seen[s] = true
++		s = s.to[0]
++	}
++	return s
++}
++
++// SameFlow reports whether two sources do the same things in the same order under the same tests, however their gotos,
++// ifs and loops spell that out. Expressions are compared as they are written. It may say no for two that are equal.
++func SameFlow(x, y *csrc.File) bool {
++	build := func(f *csrc.File) (*flowStep, bool) {
++		g := &flow{labels: map[string]*flowStep{}, ok: true}
++		end := &flowStep{does: "end"}
++		first := g.list(f.Func.Body, end, after{ret: end})
++		return first, g.ok
++	}
++	a, okA := build(x)
++	b, okB := build(y)
++	if !okA || !okB {
++		return false
++	}
++	spin := &flowStep{does: "spin"}
++	seen := map[[2]*flowStep]bool{}
++	todo := [][2]*flowStep{{a, b}}
++	for len(todo) > 0 {
++		p := todo[len(todo)-1]
++		todo = todo[:len(todo)-1]
++		p[0], p[1] = arrive(p[0], spin), arrive(p[1], spin)
++		if p[0] == nil || p[1] == nil {
++			return false
++		}
++		if seen[p] {
++			continue
++		}
++		seen[p] = true
++		if p[0].does != p[1].does || len(p[0].to) != len(p[1].to) {
++			return false
++		}
++		for i := range p[0].to {
++			todo = append(todo, [2]*flowStep{p[0].to[i], p[1].to[i]})
++		}
++	}
++	return true
++}
+diff --git a/internal/permute/goto.go b/internal/permute/goto.go
+new file mode 100644
+index 0000000..d740276
+--- /dev/null
++++ b/internal/permute/goto.go
+@@ -0,0 +1,195 @@
++package permute
++
++import (
++	"math/rand"
++
++	"reddington/internal/csrc"
++)
++
++// Unjump returns a copy of a source with as few gotos as it can be written with, by changes that leave what the function
++// does: what Structure does, a break or a continue where a goto says the same, a loop where a goto goes back, and a copy of
++// a short way out where several gotos share it. Every change is checked against the flow of the source it started from, and
++// one that SameFlow cannot confirm is left out.
++func Unjump(f *csrc.File) *csrc.File {
++	ways := []func(*change) bool{bringHome, dropNeedless, gotoToIf, gotoToElse, gotoToBreak, gotoToContinue, changeLoopFromLabel,
++		backToLoop, copyWayOut}
++	best := f.Clone()
++	for round := 0; round < 400 && gotos(best) > 0; round++ {
++		next := unjumpOnce(best, f, ways)
++		if next == nil {
++			break
++		}
++		best = next
++	}
++	return best
++}
++
++func unjumpOnce(best, from *csrc.File, ways []func(*change) bool) *csrc.File {
++	before := gotos(best)
++	for _, w := range ways {
++		for try := int64(0); try < 24; try++ {
++			c := &change{f: best.Clone(), r: rand.New(rand.NewSource(try))} //nolint:gosec // G404: it has to repeat
++			if !w(c) {
++				break
++			}
++			tidy(c.f)
++			if gotos(c.f) < before && SameFlow(from, c.f) {
++				return c.f
++			}
++		}
++	}
++	return nil
++}
++
++// Jumps says how many gotos a source has.
++func Jumps(f *csrc.File) int { return gotos(f) }
++
++func isLoop(s *csrc.Stmt) bool {
++	return s.Kind == csrc.For || s.Kind == csrc.While || s.Kind == csrc.DoWhile
++}
++
++// own visits the statements that a break (or, with through, a continue) written there would belong to: not those inside a
++// loop or, for a break, a switch further in.
++func own(l *[]*csrc.Stmt, continues bool, visit func(place)) {
++	for i, s := range *l {
++		visit(place{l, i})
++		if isLoop(s) || s.Kind == csrc.Switch && !continues {
++			continue
++		}
++		own(&s.Body, continues, visit)
++		own(&s.Else, continues, visit)
++	}
++}
++
++// gotoToBreak: a goto to what stands right behind a loop or a switch, from directly inside it, is a break.
++func gotoToBreak(c *change) bool {
++	for _, p := range c.places() {
++		s := p.stmt()
++		if !isLoop(s) && s.Kind != csrc.Switch {
++			continue
++		}
++		behind := map[string]bool{}
++		l := *p.list
++		for i := p.at + 1; i < len(l) && l[i].Kind == csrc.Label; i++ {
++			behind[l[i].Label] = true
++		}
++		found := false
++		own(&s.Body, false, func(q place) {
++			if t := q.stmt(); t.Kind == csrc.Goto && behind[t.Label] && !found {
++				found = true
++				q.replace(1, &csrc.Stmt{Kind: csrc.Break})
++			}
++		})
++		if found {
++			return true
++		}
++	}
++	return false
++}
++
++// gotoToContinue: a goto to the end of a loop's body, from directly inside it, is a continue.
++func gotoToContinue(c *change) bool {
++	for _, p := range c.places() {
++		s := p.stmt()
++		if !isLoop(s) {
++			continue
++		}
++		end := map[string]bool{}
++		for i := len(s.Body) - 1; i >= 0 && s.Body[i].Kind == csrc.Label; i-- {
++			end[s.Body[i].Label] = true
++		}
++		found := false
++		own(&s.Body, true, func(q place) {
++			if t := q.stmt(); t.Kind == csrc.Goto && end[t.Label] && !found {
++				found = true
++				q.replace(1, &csrc.Stmt{Kind: csrc.Continue})
++			}
++		})
++		if found {
++			return true
++		}
++	}
++	return false
++}
++
++// backToLoop: "L: a; if (x) { b; goto L; } c;" is "for (;;) { L: a; if (x) { b; continue; } break; } c;". The label stays
++// for the gotos that come from elsewhere. Nothing is wrapped that holds a break or a continue of a loop further out.
++func backToLoop(c *change) bool {
++	for _, p := range c.places() {
++		s, l := p.stmt(), *p.list
++		if s.Kind != csrc.Label {
++			continue
++		}
++		end := -1
++		for i := p.at + 1; i < len(l); i++ {
++			one := l[i : i+1]
++			own(&one, true, func(q place) {
++				if t := q.stmt(); t.Kind == csrc.Goto && t.Label == s.Label {
++					end = i
++				}
++			})
++		}
++		if end < 0 {
++			continue
++		}
++		body := append([]*csrc.Stmt(nil), l[p.at:end+1]...)
++		held := false
++		own(&body, false, func(q place) { held = held || q.stmt().Kind == csrc.Break })
++		own(&body, true, func(q place) {
++			k := q.stmt().Kind
++			held = held || k == csrc.Continue || k == csrc.Case || k == csrc.Decl
++		})
++		if held {
++			continue
++		}
++		own(&body, true, func(q place) {
++			if t := q.stmt(); t.Kind == csrc.Goto && t.Label == s.Label {
++				q.replace(1, &csrc.Stmt{Kind: csrc.Continue})
++			}
++		})
++		if last(body).Kind == csrc.Continue {
++			body = body[:len(body)-1]
++		} else if !leaves(last(body)) {
++			body = append(body, &csrc.Stmt{Kind: csrc.Break})
++		}
++		p.replace(end+1-p.at, &csrc.Stmt{Kind: csrc.For, Body: body})
++		return true
++	}
++	return false
++}
++
++// maxWayOut is how many statements a way out may have to be copied to a goto that leads to it.
++const maxWayOut = 6
++
++// copyWayOut puts a copy of the short run from a label to its return in the place of a goto there.
++func copyWayOut(c *change) bool {
++	runs := map[string][]*csrc.Stmt{}
++	for _, p := range c.places() {
++		s, l := p.stmt(), *p.list
++		if s.Kind != csrc.Label {
++			continue
++		}
++		var run []*csrc.Stmt
++		for i := p.at + 1; i < len(l) && len(run) < maxWayOut; i++ {
++			k := l[i].Kind
++			if k == csrc.Label {
++				continue
++			}
++			if k != csrc.Simple && k != csrc.Return {
++				break
++			}
++			run = append(run, l[i])
++			if k == csrc.Return {
++				runs[s.Label] = run
++				break
++			}
++		}
++	}
++	for _, p := range c.places() {
++		if s := p.stmt(); s.Kind == csrc.Goto && runs[s.Label] != nil {
++			p.replace(1, csrc.CloneList(runs[s.Label])...)
++			return true
++		}
++	}
++	return false
++}
+diff --git a/internal/permute/goto_test.go b/internal/permute/goto_test.go
+new file mode 100644
+index 0000000..b339de5
+--- /dev/null
++++ b/internal/permute/goto_test.go
+@@ -0,0 +1,55 @@
++package permute
++
++import (
++	"testing"
++
++	"reddington/internal/csrc"
++)
++
++func gotoFile(t *testing.T, body string) *csrc.File {
++	t.Helper()
++	f, err := csrc.Parse("int f(int a, int b)\n{\n" + body + "\n}\n")
++	if err != nil {
++		t.Fatal(err)
++	}
++	return f
++}
++
++func TestUnjumpRemovesEveryGoto(t *testing.T) {
++	for name, body := range map[string]string{
++		"skip":     "if (!a) goto L; g(); L: return b;",
++		"back":     "L: g(); a--; if (a) goto L; return b;",
++		"continue": "L: g(); if (a) { a--; goto L; } h(); if (b) { b--; goto L; } return 0;",
++		"break":    "for (;;) { if (a) goto L; g(); a = h(); } L: return b;",
++		"next":     "while (a) { if (b) goto N; g(); N: ; } return b;",
++		"way out":  "if (a) goto fail; g(); if (b) goto fail; h(); return 1; fail: k(); return 0;",
++	} {
++		f := gotoFile(t, body)
++		got := Unjump(f)
++		if Jumps(got) != 0 {
++			t.Errorf("%s: gotos left:\n%s", name, got)
++		}
++		if !SameFlow(f, got) {
++			t.Errorf("%s: the flow changed:\n%s", name, got)
++		}
++	}
++}
++
++func TestSameFlow(t *testing.T) {
++	for _, c := range []struct {
++		a, b string
++		want bool
++	}{
++		{"if (!a) goto L; g(); L: return b;", "if (a) { g(); } return b;", true},
++		{"if (a && b) g(); return 0;", "if (a != 0) { if (b) g(); } return 0;", true},
++		{"L: g(); if (a) goto L; return 0;", "do { g(); } while (a); return 0;", true},
++		{"L: g(); if (a) goto L; return 0;", "while (a) { g(); } return 0;", false},
++		{"do { if (a) continue; g(); } while (b); return 0;", "for (;;) { if (a) continue; g(); if (!b) break; } return 0;", false},
++		{"if (a) g(); h(); return 0;", "if (a) { g(); } else { h(); } return 0;", false},
++		{"switch (a) { case 1: g(); case 2: h(); break; } return 0;", "switch (a) { case 1: g(); break; case 2: h(); break; } return 0;", false},
++	} {
++		if got := SameFlow(gotoFile(t, c.a), gotoFile(t, c.b)); got != c.want {
++			t.Errorf("SameFlow(%q, %q) = %v", c.a, c.b, got)
++		}
++	}
++}
+diff --git a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+index 54154a9..d80a6e9 100644
+--- a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
++++ b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+@@ -32,6 +32,7 @@ section the first time you use a command in a session.
+ | get a first source for any other function | `draft` |
+ | find handwritten functions and write their assembler sources | `asm` |
+ | turn a draft that is close into a match (the permuter) | `search` |
++| write a draft again with fewer gotos, doing the same | `unjump` |
+ | reuse the matches of another release or program | `port` |
+ | prove a whole list | `regress` |
+ | prove the image, with the compiled bytes in it | `stitch` |
+-- 
+2.43.0
+

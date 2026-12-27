@@ -1,6 +1,8 @@
 {
-"generated": "2026-12-25T12:11:12Z",
-"commit": "51e4c65",
+"schema": 1,
+"site": {"id":"true-love-decomp","title":"True Love","publisher":"JAST USA","build":"Windows 95 build","rights":"Software House Parsley and JAST USA","owner":"LunarLaurus","prefix":"tl","flags":"/O2","compiler":"msvc-6.0-8168","exe":"T_LOVE95.EXE","runtime_label":"The compiler's run-time library"},
+"generated": "2026-12-27T19:55:07Z",
+"commit": "79db879",
 "overall": {"matched":439,"matched_bytes":18317,"open":12,"program_functions":1262,"program_bytes":134749,"matched_pct_bytes":13.593421843575834,"matched_pct_functions":34.78605388272583,"basis":"contributor-claimed"},
 "bands": [
 {"label":"1-16","total":169,"matched":55,"bytes_total":1806,"bytes_matched":579},

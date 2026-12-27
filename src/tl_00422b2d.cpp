@@ -1,6 +1,4 @@
-// 0x00422b2d OPEN flags=/O1 size=51
-// GATE: DIFFERENT, ours is 54 bytes against 51
-// OPEN: the original loads the array through the member address; ours reads it directly and folds the push
+// 0x00422b2d MATCH flags=/O1 size=51
 // SYMBOL: ?fn_00422b2d@S@@QAEHI@Z
 struct T
 {
@@ -52,11 +50,7 @@ int S::fn_00422b2d(unsigned int id)
 {
     int i = id - 0xe110;
     T*& t = fa8;
-    int r = v31(t->At(i));
-    if (!r)
-    {
+    if (!v31(t->At(i)))
         t->v0(i);
-        r = 1;
-    }
-    return r;
+    return 1;
 }

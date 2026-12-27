@@ -141,3 +141,22 @@ while the code is 115 bytes against 116.
 0x00403110, 0x00403210, 0x00404970 and 0x00410e00 (1,132 bytes) use `loop`, `lodsb` or `xlatb`, which the compiler does
 not write from C++. This project does not accept inline assembly, so they cannot be matched under its rules as they
 stand. A feature that would help: have `census` mark such functions so that no time goes into them.
+
+## Padding after a short backward jump
+
+`0x0040bff0` ends in `jmp` (`eb`) back into its own body. `withoutPadding` in `internal/adapters/x86/gate/compare.go`
+trims `nop` padding only after a `ret` or a tail jump, so the object's function measures 176 bytes against 174 and reads
+`DIFFERENT`, though every byte outside the call displacements equals the original. Suggested change: also trim when the
+declared bytes end in an unconditional jump that stays inside the function.
+
+## The `search` distance limit
+
+`search` leaves alone a source whose distance is over `--furthest`. A run that reports `1 spellings` has hit this, not a
+lack of rewrites (see the loop and imports case above). `--furthest 100000` removes the limit.
+
+## Script command handlers: an inline reader
+
+About 30 methods read big-endian words from a script pointer. Each matched once the read was written as an inline function
+that returns the value, with the pointer advanced outside it (`0x0040de30`, `0x0040d490`, `0x0040e1e0`). `draft` writes
+the byte stores in line and `search` does not introduce a helper. A rewrite that does would cover the family.
+

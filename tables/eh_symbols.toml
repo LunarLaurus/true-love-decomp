@@ -410,3 +410,19 @@ address = "0x004211b4"
 [[symbol]]
 name = "?FromHandle@CHandleMap@@QAEPAVCObject@@PAX@Z"
 address = "0x00421494"
+
+[[symbol]]
+name = "??_7_AFX_THREAD_STATE@@6B@"
+address = "0x00428d2c"
+
+[[symbol]]
+name = "??_7AFX_MODULE_STATE@@6B@"
+address = "0x00428d34"
+
+[[symbol]]
+name = "??1CThreadLocalObject@@QAE@XZ"
+address = "0x00426519"
+
+[[symbol]]
+name = "??1Local@@QAE@XZ"
+address = "0x00425a00"

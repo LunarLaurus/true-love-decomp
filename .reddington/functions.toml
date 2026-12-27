@@ -4148,6 +4148,14 @@ flags = "/O1 /GX"
 symbol = "?fn_0042196b@@YGXHJPBD@Z"
 
 [[function]]
+name = "tl_004219d6"
+source = "src/tl_004219d6.cpp"
+address = "0x004219d6"
+size = 638
+flags = "/O1"
+symbol = "?OsErrorToException@CFileException@@SGHJ@Z"
+
+[[function]]
 name = "tl_00421c54"
 source = "src/tl_00421c54.cpp"
 address = "0x00421c54"
@@ -5106,6 +5114,14 @@ flags = "/O1"
 symbol = "fn_00425940"
 
 [[function]]
+name = "tl_0042595b"
+source = "src/tl_0042595b.cpp"
+address = "0x0042595b"
+size = 116
+flags = "/O1 /GX"
+symbol = "??1_AFX_THREAD_STATE@@UAE@XZ"
+
+[[function]]
 name = "tl_004259cf"
 source = "src/tl_004259cf.cpp"
 address = "0x004259cf"
@@ -5144,6 +5160,14 @@ address = "0x00425a68"
 size = 27
 flags = "/O1"
 symbol = "fn_00425a68"
+
+[[function]]
+name = "tl_00425a83"
+source = "src/tl_00425a83.cpp"
+address = "0x00425a83"
+size = 117
+flags = "/O1 /GX"
+symbol = "??1AFX_MODULE_STATE@@UAE@XZ"
 
 [[function]]
 name = "tl_00425af8"
@@ -6031,6 +6055,30 @@ address = "0x004276b4"
 size = 23
 flags = "/O1 /GX"
 symbol = "??H@YG?AVCString@@PBDABV0@@Z|cleanup:1"
+
+[[function]]
+name = "tl_0042595b_004276d8"
+source = "src/tl_0042595b.cpp"
+address = "0x004276d8"
+size = 8
+flags = "/O1 /GX"
+symbol = "??1_AFX_THREAD_STATE@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_00425a83_004276ec"
+source = "src/tl_00425a83.cpp"
+address = "0x004276ec"
+size = 8
+flags = "/O1 /GX"
+symbol = "??1AFX_MODULE_STATE@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_00425a83_004276f4"
+source = "src/tl_00425a83.cpp"
+address = "0x004276f4"
+size = 14
+flags = "/O1 /GX"
+symbol = "??1AFX_MODULE_STATE@@UAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_00425b32_0042770c"

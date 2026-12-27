@@ -1,71 +1,41 @@
-// 0x00410d40 OPEN flags=/O2 size=152
-// GATE: size differs: the object's function "?fn_00410d40@S1@@QAEHXZ" is 192 bytes, declared 152 (if the 40 extra bytes are the file's own static init and exit code, declare behind=40 on the header line); DISTANCE order=68 size=40 slots=1 regs_local=0 regs_eval=0 bytes=15
-// OPEN: the closest spelling Reddington `search` found, at distance 48.8 (lower is closer). Names and types are guesses.
-typedef struct S1 S1;
-struct S1 { int unk0[2336]; int f2480; int fn_00410d40(void); int fn_00410e00(void); int fn_00410f70(void); int fn_00411190(void); int fn_004113c0(void); int fn_00411670(void); int fn_00411910(void); int fn_00411b20(void); int fn_00411d40(void); int fn_00411ff0(void); int fn_00412290(void); int fn_004124d0(void); int fn_004127b0(void); };
-extern unsigned char g_00410dd8[];
-int fn_00407170(void);
-
-int S1::fn_00410d40(void)
+// 0x00410d40 MATCH flags=/O2 size=152 behind=40
+// SYMBOL: ?fn_00410d40@S1@@QAEXXZ
+struct S1
 {
-    int v0;
-    int v1;
+    int pad[0x920];
+    int effect;
+    void fn_00410e00();
+    void fn_00410f70();
+    void fn_00411190();
+    void fn_004113c0();
+    void fn_00411670();
+    void fn_00411910();
+    void fn_00411b20();
+    void fn_00411d40();
+    void fn_00411ff0();
+    void fn_00412290();
+    void fn_004124d0();
+    void fn_004127b0();
+    void fn_00407170();
+    void fn_00410d40();
+};
 
-    v0 = this->f2480;
-    v1 = v0 - 1;
-    if ((unsigned int)v1 > 31) {
-        goto L00410d9c;
+void S1::fn_00410d40()
+{
+    switch (effect)
+    {
+    case 1: fn_00410e00(); break;
+    case 20: fn_00410f70(); break;
+    case 21: fn_00411190(); break;
+    case 22: fn_004113c0(); break;
+    case 23: fn_00411670(); break;
+    case 24: fn_00411910(); break;
+    case 25: fn_00411b20(); break;
+    case 26: fn_00411d40(); break;
+    case 27: fn_00411ff0(); break;
+    case 28: fn_00412290(); break;
+    case 30: fn_004124d0(); break;
+    case 31: fn_004127b0(); break;
+    case 32: fn_00407170(); break;
     }
-    switch (v1) {
-    case 0:
-        goto L00410d5b;
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 0xa:
-    case 0xb:
-    case 0xc:
-    case 0xd:
-    case 0xe:
-    case 0xf:
-    case 0x10:
-    case 0x11:
-    case 0x12:
-    case 0x1c:
-        goto L00410d9c;
-    case 0x13:
-        return this->fn_00410f70();
-    case 0x14:
-        return this->fn_00411190();
-    case 0x15:
-        return this->fn_004113c0();
-    case 0x16:
-        return this->fn_00411670();
-    case 0x17:
-        return this->fn_00411910();
-    case 0x18:
-        return this->fn_00411b20();
-    case 0x19:
-        return this->fn_00411d40();
-    case 0x1a:
-        return this->fn_00411ff0();
-    case 0x1b:
-        return this->fn_00412290();
-    case 0x1d:
-        return this->fn_004124d0();
-    case 0x1e:
-        return this->fn_004127b0();
-    case 0x1f:
-        return fn_00407170();
-    }
-L00410d5b:
-    return this->fn_00410e00();
-L00410d9c:
-    return v1;
 }

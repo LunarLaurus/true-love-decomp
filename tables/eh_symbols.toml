@@ -687,3 +687,15 @@ address = "0x00421d7f"
 [[symbol]]
 name = "?SelectPalette@CDC@@QAEPAUCPalette@@PAU2@H@Z"
 address = "0x00421f41"
+
+[[symbol]]
+name = "_malloc"
+address = "0x00415bc6"
+
+[[symbol]]
+name = "_realloc"
+address = "0x00416978"
+
+[[symbol]]
+name = "_free"
+address = "0x00415b7e"

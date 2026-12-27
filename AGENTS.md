@@ -36,13 +36,28 @@ Needed: address, size, compiler switches.
        --functions .reddington/functions.toml --functions-sha256 <sha256 of that file> \
        --compiler-dir <compiler folder> --compiler msvc-6.0-8168 --symbols-from-names --max-masked 0
    ```
-5. Only `SAME` counts. `DIFFERENT` names the first difference.
+5. Only `SAME` is a match. `DIFFERENT` names the first difference and ends with a `DISTANCE` line (see "Score gains").
 6. Work on the first difference only.
 7. After two rounds that do not move the first difference, stop. Leave an `OPEN:` comment with that difference
    and what was tried.
 
 Above each function write its address and state, for example `// 0x004031ab MATCH flags=/O2 size=57`.
 One function per file, `src/tl_<address>.cpp`. Identify functions by address and not by their bytes.
+
+## Score gains
+
+A function that is not a match yet may still be committed as `OPEN`, and it counts as progress when it came closer. The
+gate ends each `DIFFERENT` verdict line with `DISTANCE order=N size=N slots=N regs_local=N regs_eval=N bytes=N`. Lower is
+closer, the fields rank in that order, and all zero is a match. The line holds counts only.
+
+- Commit an `OPEN` function when its `DISTANCE` is lower than the one committed before (compared field by field in that
+  order), or when the function is new.
+- Copy the gate's `DISTANCE ...` line, as printed, into the `OPEN:` comment beside the first difference. Do not put it in
+  the `// 0xVA OPEN flags=... size=N` header line: `tools/progress.py` and `tools/function_list.py` read that line with
+  a strict pattern.
+- Never commit a change that raises a committed distance, or one that drops the `DISTANCE` line.
+- Matched bytes (`SAME`) stay the headline count. `STATUS.md` keeps a short list of score gains: the function, the old
+  distance and the new one.
 
 ## Reporting
 

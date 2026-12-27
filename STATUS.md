@@ -128,6 +128,13 @@ against the original and no byte masked.
   0x00415fb3 and 0x0042509e (not function starts in `tables/functions.csv`). Nine more were `DIFFERENT` once their
   padding arrays were removed; 0x004055c0 and 0x004244c4 of them now match as seeds.
 
+## Score gains
+
+`OPEN` functions that came closer (`AGENTS.md`, "Score gains"). One line each: function, old `DISTANCE`, new `DISTANCE`.
+Matched bytes above stay the headline.
+
+None yet.
+
 ## Next
 
 1. Name the rest of the run-time library by whole objects: a library object found at one address places all its

@@ -34,7 +34,8 @@ reddington-x86gate regress --target orig/T_LOVE95.EXE \
   --compiler-dir <your compiler folder> --compiler msvc-6.0-8168 --symbols-from-names --max-masked 0
 ```
 
-Only `SAME` counts.
+Only `SAME` is a match. A function that is not a match yet may go in as `OPEN` when the gate's `DISTANCE` for it is lower
+than the committed one (or it is new), with that `DISTANCE ...` line in its `OPEN:` comment (`AGENTS.md`, "Score gains").
 
 ## Progress
 

@@ -1,69 +1,46 @@
 // 0x004108b0 OPEN flags=/O2 size=225
-// GATE: size differs: the object's function "?fn_004108b0@S2@@QAEXHPAUS1@@HHHH0@Z" is 256 bytes, declared 225 (if the 31 extra bytes are the file's own static init and exit code, declare behind=31 on the header line); DISTANCE order=95 size=31 slots=2 regs_local=16 regs_eval=11 bytes=206
-// OPEN: the closest spelling Reddington `search` found, at distance 291.7 (lower is closer). Names and types are guesses.
-typedef struct S1 S1;
-typedef struct S2 S2;
-typedef struct S3 S3;
-typedef struct S4 S4;
-typedef struct S5 S5;
-typedef struct S6 S6;
-typedef struct S7 S7;
-typedef struct S8 S8;
-struct S1 { int unk0; S7 *f4; int f8; };
-struct S2 { int unk0; int unk4; int unk8; int unkc; int unk10; int unk14; int unk18; int f1c; void fn_004108b0(int, S1 *, int, int, int, int, S1 *); };
-struct S3 { int unk0; S4 *f4; int f8; };
-struct S4 { int unk0; int f4; };
-struct S5 { int f0; int f4; int f8; int fc; };
-struct S6 { int unk0[53]; S8 *fd4; };
-struct S7 { int unk0; int f4; };
-struct S8 { int unk0[1041]; int f1044; };
-extern S6 *g_00430af4;
-extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, S5 *, int);
-extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
-
-void S2::fn_004108b0(int p1, S1 *p2, int p3, int p4, int p5, int p6, S1 *p7)
+// SYMBOL: ?fn_004108b0@View@@QAEXHPAUSurface@@HHHHH@Z
+// GATE: size differs: the object's function "?fn_004108b0@View@@QAEXHPAUSurface@@HHHHH@Z" is 256 bytes, declared 225 (if the 31 extra bytes are the file's own static init and exit code, declare behind=31 on the header line); DISTANCE order=79 size=31 slots=0 regs_local=15 regs_eval=4 bytes=199
+// OPEN: hand-written from the target; the original keeps an indexed inner loop. /Oa comes within one byte.
+struct tagRECT { long left, top, right, bottom; };
+struct CRect : public tagRECT
 {
-    S3 *v0;
-    S4 *v1;
-    int v2;
-    int v3;
-    int v4;
-    int v6;
-    S1 *v7;
-    S5 loc16;
+    CRect(int l, int t, int r, int b) { left = l; top = t; right = r; bottom = b; }
+};
+extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const tagRECT*, int);
+extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
+struct Head { int size; int width; };
+struct Surface { int f0; Head* head; unsigned char* bits; };
+struct Game { char pad[0x1044]; int scene; };
+struct App { int unk0[53]; Game* fd4; };
+extern App* g_00430af4;
+struct View
+{
+    int unk0[7];
+    void* m_hWnd;
+    int unk20[750];
+    Surface* pages[4];
+    void fn_004108b0(int, Surface*, int, int, int, int, int);
+};
 
-    loc16.f0 = p2->f4->f4;
-    v0 = (S3 *)((int *)this)[p1 + 758];
-    v1 = v0->f4;
-    v2 = v1->f4;
-    if ((int)p7 > 0) {
-        p2 = p7;
-        v3 = v2 * p5 + v0->f8 + p4;
-        v4 = p2->f8 + p3;
-        for (;;) {
-            for (v6 = 0; v6 < p6; v6 = v6 + 4) {
-                *(int *)(v6 + v3) = *(int *)(v6 + v4);
-            }
-            v7 = (S1 *)((int)p2 - 1);
-            p2 = v7;
-            if (v7 == 0) {
-                break;
-            }
-            v3 += v2;
-            v4 += loc16.f0;
-        }
+void View::fn_004108b0(int page, Surface* source, int offset, int x, int y, int width, int height)
+{
+    int sourcePitch = source->head->width;
+    unsigned char* src = source->bits + offset;
+    Surface* target = pages[page];
+    int pitch = target->head->width;
+    unsigned char* dst = target->bits + pitch * y + x;
+    for (int row = 0; row < height; row++)
+    {
+        for (int i = 0; i < width; i += 4)
+            *(unsigned long*)(dst + i) = *(unsigned long*)(src + i);
+        dst += pitch;
+        src += sourcePitch;
     }
-    if (p1 == 0) {
-        if (g_00430af4->fd4->f1044 == 0x3b) {
-            goto L00410987;
-        }
-        loc16.f0 = p4;
-        loc16.f8 = p4 + p6;
-        loc16.f4 = p5;
-        loc16.fc = p5 + (int)p7;
-        InvalidateRect(this->f1c, &loc16, 0);
-        UpdateWindow(this->f1c);
+    if (!page && g_00430af4->fd4->scene != 0x3b)
+    {
+        CRect rect(x, y, x + width, y + height);
+        InvalidateRect(m_hWnd, &rect, 0);
+        UpdateWindow(m_hWnd);
     }
-L00410987:
-    ;
 }

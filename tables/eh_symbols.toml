@@ -130,3 +130,11 @@ address = "0x00402d30"
 [[symbol]]
 name = "?FromHandle@CDC@@SGPAV1@PAUHDC__@@@Z"
 address = "0x00421d7f"
+
+[[symbol]]
+name = "??_C@_01GJD@?9?$AA@"
+address = "0x0042f3fc"
+
+[[symbol]]
+name = "??_C@_01PLJA@0?$AA@"
+address = "0x0042f3f8"

@@ -1,0 +1,18 @@
+// 0x00407740 OPEN flags=/O2 size=127
+typedef struct S1 S1;
+struct S1 { int unk0[43]; int fac; int fb0; int fb4; int fb8; int fbc; int fc0; int fc4; int fn_004022d0(int, int, int, int); void fn_00407740(int, int, int, int); };
+
+void S1::fn_00407740(int p1, int p2, int p3, int p4)
+{
+    int v1;
+    int v0;
+
+    this->fn_004022d0(p1, p2, p3, p4);
+    this->fac = v0 = (0xffff & p1) + 0x10;
+    this->fc0 = (p4 & (v1 = 0xffff)) + (p2 & v1) - 0xa;
+    this->fbc = (v1 & p3) + (p1 & v1) - 0x10;
+    this->fb4 = v0;
+    this->fb8 = (p2 & v1) + 0xa;
+    this->fb0 = (p2 & v1) + 0;
+    this->fc4 = v0;
+}

@@ -1,7 +1,7 @@
-From 2f4367148a00c98b3295fb5256d3fdeec86b0954 Mon Sep 17 00:00:00 2001
+From f968c18dc37c27cfb0da6646e38797e0b6dcd76c Mon Sep 17 00:00:00 2001
 From: LunarLaurus <noreply@example.invalid>
 Date: Sun, 27 Dec 2026 17:51:19 +0000
-Subject: [PATCH] Distance: when the instructions agree, follow where the
+Subject: [PATCH 09/15] Distance: when the instructions agree, follow where the
  blocks lie
 
 ---

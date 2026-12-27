@@ -1,7 +1,7 @@
-From 0da1e23b29b442390138c52efde0025ab690c7fb Mon Sep 17 00:00:00 2001
+From 17c18ba42c705731c0e6ecaac24bcf4396739759 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 23:00:51 +0000
-Subject: [PATCH] draft: read a division by a constant
+Subject: [PATCH 14/15] draft: read a division by a constant
 
 The one-operand imul of a division by a constant was refused as "a long
 multiplication". The drafter now follows the multiply, the optional add of the
@@ -16,7 +16,7 @@ dividend, the shift and the add of the sign, and writes the division.
  6 files changed, 76 insertions(+), 1 deletion(-)
 
 diff --git a/internal/adapters/x86/draft/draft_test.go b/internal/adapters/x86/draft/draft_test.go
-index 9aaf7a9..daa2afd 100644
+index 6616dc7..482dae3 100644
 --- a/internal/adapters/x86/draft/draft_test.go
 +++ b/internal/adapters/x86/draft/draft_test.go
 @@ -95,6 +95,10 @@ func TestWhatADraftSays(t *testing.T) {
@@ -31,7 +31,7 @@ index 9aaf7a9..daa2afd 100644
  			// mov ax,[ecx]; mov cl,al; shr cl,7; test cl,1; je
  			body: "if (!(bool)((this->f0 >> 7) & 1)) { goto L00401013; } L0040100d: return 1; L00401013: return 5;"},
 diff --git a/internal/adapters/x86/draft/lift.go b/internal/adapters/x86/draft/lift.go
-index 2483bcc..1e28682 100644
+index 0fe296c..1ec6a0c 100644
 --- a/internal/adapters/x86/draft/lift.go
 +++ b/internal/adapters/x86/draft/lift.go
 @@ -328,6 +328,9 @@ func (l *lifter) emit(s *stmt) { l.out = append(l.out, s) }

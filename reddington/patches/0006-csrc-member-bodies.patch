@@ -1,7 +1,7 @@
-From fa229598f900f695fe337b97e24f7ab844052123 Mon Sep 17 00:00:00 2001
+From c3d9c2a36c8ea1691b57ce575e5c42e1e30b26e7 Mon Sep 17 00:00:00 2001
 From: LunarLaurus <noreply@example.invalid>
 Date: Sun, 27 Dec 2026 15:44:42 +0000
-Subject: [PATCH] csrc: read member functions defined in a class and
+Subject: [PATCH 06/15] csrc: read member functions defined in a class and
  constructor-style declarations
 
 ---

@@ -1,8 +1,8 @@
-From 82eceeb7f3941d07bbc307b7d1f0b6e568567079 Mon Sep 17 00:00:00 2001
+From 632fadffa4666b40d9942a5deabf1f331e682af1 Mon Sep 17 00:00:00 2001
 From: LunarLaurus <noreply@example.invalid>
 Date: Sun, 27 Dec 2026 21:25:35 +0000
-Subject: [PATCH] unjump: write a draft again with fewer gotos, checked against
- its flow
+Subject: [PATCH 11/15] unjump: write a draft again with fewer gotos, checked
+ against its flow
 
 search also starts from the spelling without gotos. Every step is kept only when SameFlow, a comparison of the two
 control-flow graphs, confirms that the function does the same.
@@ -594,7 +594,7 @@ index 0000000..b339de5
 +	}
 +}
 diff --git a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
-index 54154a9..d80a6e9 100644
+index d93c09e..10aa941 100644
 --- a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
 +++ b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
 @@ -32,6 +32,7 @@ section the first time you use a command in a session.

@@ -1,8 +1,8 @@
-From 3cbd8662a7cfc8033113cbba1523c184e8d39b00 Mon Sep 17 00:00:00 2001
+From 924216e77cda9cf571f1fbdf7ee6231fb5e455eb Mon Sep 17 00:00:00 2001
 From: LunarLaurus <noreply@example.invalid>
 Date: Sun, 27 Dec 2026 16:50:25 +0000
-Subject: [PATCH] Variants: point ::name at the spelling's namespace for names
- it declares extern "C"
+Subject: [PATCH 08/15] Variants: point ::name at the spelling's namespace for
+ names it declares extern "C"
 
 ---
  internal/adapters/x86/gate/variants.go  | 23 ++++++++++++++++++++++-

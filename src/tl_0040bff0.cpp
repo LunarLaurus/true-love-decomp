@@ -1,6 +1,6 @@
 // 0x0040bff0 MATCH flags=/O2 size=174
 // GATE: SAME with a local Reddington patch that trims padding after a short backward jump or a jump table (see
-// docs/REDDINGTON_GAPS.md). Unpatched Reddington 0.92.0 reads it as a size difference.
+// reddington/GAPS.md). Reddington before 0.95.0 read it as a size difference.
 inline int Read(const unsigned char* p) { int w; ((unsigned char*)&w)[1] = p[0]; ((unsigned char*)&w)[0] = p[1]; return w; }
 inline unsigned char Byte(unsigned char*& p) { unsigned char v = *p; p++; return v; }
 struct M { int fn_004054d0(int, int, unsigned char*); };

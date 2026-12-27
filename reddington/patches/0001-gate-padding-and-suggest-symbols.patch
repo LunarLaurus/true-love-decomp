@@ -1,3 +1,25 @@
+From 2dff8e2e01076bfcbb735598a56d1a0e95667081 Mon Sep 17 00:00:00 2001
+From: local <local@localhost>
+Date: Sun, 27 Dec 2026 11:46:54 +0000
+Subject: [PATCH 01/15] local: padding, draft fs:[0], suggest-symbols
+
+---
+ cmd/reddington-x86gate/main.go             |  9 +++-
+ docs/settings.md                           |  1 +
+ internal/adapters/x86/gate/check.go        |  2 +-
+ internal/adapters/x86/gate/codeseg.go      |  5 +++
+ internal/adapters/x86/gate/communal.go     |  3 ++
+ internal/adapters/x86/gate/compare.go      |  4 ++
+ internal/adapters/x86/gate/datatable.go    |  1 +
+ internal/adapters/x86/gate/suggest.go      | 50 ++++++++++++++++++++++
+ internal/adapters/x86/gate/suggest_test.go | 45 +++++++++++++++++++
+ internal/adapters/x86/gate/symbols.go      |  2 +
+ internal/adapters/x86/gate/types.go        |  3 ++
+ internal/settings/catalog_x86gate.go       |  4 ++
+ 12 files changed, 127 insertions(+), 2 deletions(-)
+ create mode 100644 internal/adapters/x86/gate/suggest.go
+ create mode 100644 internal/adapters/x86/gate/suggest_test.go
+
 diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
 index 264073a..4a239ef 100644
 --- a/cmd/reddington-x86gate/main.go
@@ -51,42 +73,6 @@ index 965106f..0305632 100644
  | x86gate.symbols | --symbols | flag only: it selects what the gate compares | empty | string | symbol map used to resolve calls and globals: TOML of names and addresses, or a 16-bit program's .SYM file |
  | x86gate.symbols_from_names | --symbols-from-names | flag only: it selects what the gate compares | empty | boolean | resolve fixup targets named fn_XXXXXXXX or g_XXXXXXXX to that address |
  | x86gate.symbols_sha256 | --symbols-sha256 | flag only: a pin: it belongs to the command that verifies | empty | string | pinned SHA-256 of the symbol map; a different file is refused |
-diff --git a/internal/adapters/x86/draft/lift.go b/internal/adapters/x86/draft/lift.go
-index 0c58ca5..2483bcc 100644
---- a/internal/adapters/x86/draft/lift.go
-+++ b/internal/adapters/x86/draft/lift.go
-@@ -443,6 +443,11 @@ func (l *lifter) put(r int, v *value, high bool) {
- 
- // ---- memory
- 
-+// exceptionChain reports whether m is fs:[0], the head of the thread's chain of exception frames.
-+func exceptionChain(m x86asm.Mem) bool {
-+	return m.Segment == x86asm.FS && m.Base == 0 && m.Index == 0 && m.Disp == 0
-+}
-+
- // place is where a memory operand lies.
- type place struct {
- 	stack bool // off is an offset in the frame
-@@ -671,6 +676,9 @@ func resized(v *value, size int) *value {
- }
- 
- func (l *lifter) load(m x86asm.Mem, size int) *value {
-+	if exceptionChain(m) {
-+		return number(0, size)
-+	}
- 	q := l.place(m)
- 	if q.stack {
- 		off := int(q.off)
-@@ -694,6 +702,9 @@ func (l *lifter) load(m x86asm.Mem, size int) *value {
- }
- 
- func (l *lifter) store(m x86asm.Mem, v *value, size int) {
-+	if exceptionChain(m) {
-+		return // the compiler writes the exception frame itself: the source has no line for it
-+	}
- 	q := l.place(m)
- 	if q.stack {
- 		off := int(q.off)
 diff --git a/internal/adapters/x86/gate/check.go b/internal/adapters/x86/gate/check.go
 index 4575bab..449adaa 100644
 --- a/internal/adapters/x86/gate/check.go
@@ -131,10 +117,10 @@ index 0ed092b..053e43b 100644
  			masked += fx.Width
  			if st.unresolved == "" && fx.Symbol != "" && !known {
 diff --git a/internal/adapters/x86/gate/compare.go b/internal/adapters/x86/gate/compare.go
-index a1591ca..9475cf6 100644
+index 9fe86fb..b9285ab 100644
 --- a/internal/adapters/x86/gate/compare.go
 +++ b/internal/adapters/x86/gate/compare.go
-@@ -182,6 +182,10 @@ func compareFunction(obj *object.Object, f object.Function, fn Function, img ima
+@@ -184,6 +184,10 @@ func compareFunction(obj *object.Object, f object.Function, fn Function, img ima
  			}
  			outcome, detail := res.outcome, res.detail
  			if outcome == selfSkip {
@@ -145,54 +131,6 @@ index a1591ca..9475cf6 100644
  				if firstMask == "" {
  					firstMask = skippedFixup(obj, fx, fn.Address, known)
  				}
-@@ -296,7 +300,8 @@ func fixupValue(fx object.Fixup, code []byte, address, addr uint32) uint32 {
- // C++ 6.0 pads each function's COMDAT section to 16 bytes with nop inside the object, so without this a 4-byte getter is
- // 16 bytes long.
- func withoutPadding(f object.Function, size int) (object.Function, bool) {
--	if size < 1 || len(f.Bytes) <= size || (!endsInRet(f.Bytes[:size]) && !endsInTailJump(f, size)) {
-+	if size < 1 || len(f.Bytes) <= size || (!endsInRet(f.Bytes[:size]) && !endsInTailJump(f, size) &&
-+		!endsInBackJump(f, size) && !endsInTableEntry(f, size)) {
- 		return f, false
- 	}
- 	for i := size; i < len(f.Bytes); i++ {
-@@ -323,6 +328,37 @@ func endsInTailJump(f object.Function, size int) bool {
- 	return false
- }
- 
-+// endsInBackJump reports whether the first size bytes end in a jump backwards to inside the function (eb rel8, or e9 rel32
-+// with no relocation over it), which closes a loop: control never runs into what follows.
-+func endsInBackJump(f object.Function, size int) bool {
-+	if size >= 2 && f.Bytes[size-2] == 0xeb && !f.Mask[size-1] {
-+		if d := int(int8(f.Bytes[size-1])); d < 0 && size+d >= 0 {
-+			return true
-+		}
-+	}
-+	if size < 5 || f.Bytes[size-5] != 0xe9 {
-+		return false
-+	}
-+	for _, fx := range f.Fixups {
-+		if int(fx.Offset) < size && int(fx.Offset)+fx.Width > size-4 {
-+			return false
-+		}
-+	}
-+	d := int(int32(binary.LittleEndian.Uint32(f.Bytes[size-4 : size])))
-+	return d < 0 && size+d >= 0
-+}
-+
-+// endsInTableEntry reports whether the first size bytes end in an absolute address into the module's own segments, as the
-+// last entry of a jump table after the function's code does.
-+func endsInTableEntry(f object.Function, size int) bool {
-+	for _, fx := range f.Fixups {
-+		if int(fx.Offset) == size-4 && fx.Width == 4 && !fx.Relative && fx.TargetSegment != 0 {
-+			return true
-+		}
-+	}
-+	return false
-+}
-+
- // endsInRet reports whether code ends in a ret instruction: c3, or c2 followed by a 16-bit count. Borland compiles a function
- // to a single shared epilogue, so a function that really ends at a declared size ends in a ret there.
- func endsInRet(code []byte) bool {
 diff --git a/internal/adapters/x86/gate/datatable.go b/internal/adapters/x86/gate/datatable.go
 index b66ce8e..ff08017 100644
 --- a/internal/adapters/x86/gate/datatable.go
@@ -354,3 +292,6 @@ index 76c83d7..3c89ea5 100644
  	// X86ExpectMoved lists the functions whose SAME-MOVED verdict a regress run accepts.
  	X86ExpectMoved = define(Spec{Key: "x86gate.expect_moved", Command: "reddington-x86gate", Flag: "expect-moved",
  		FlagOnly: "a gate strictness: the environment must not loosen a verdict",
+-- 
+2.43.0
+

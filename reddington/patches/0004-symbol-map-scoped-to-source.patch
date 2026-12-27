@@ -1,7 +1,7 @@
-From c1b591f5f8a9ea5bd8678e797bfb758a3606fb2f Mon Sep 17 00:00:00 2001
+From 326293659abcab959545bff3c71a6a2334c6950b Mon Sep 17 00:00:00 2001
 From: LunarLaurus <noreply@example.invalid>
 Date: Sun, 27 Dec 2026 13:51:54 +0000
-Subject: [PATCH] Scope symbol map entries to one source
+Subject: [PATCH 04/15] Scope symbol map entries to one source
 
 ---
  docs/X86-GATE.md                          |  3 +++
@@ -13,7 +13,7 @@ Subject: [PATCH] Scope symbol map entries to one source
  create mode 100644 internal/adapters/x86/gate/scoped_test.go
 
 diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
-index 1f9cdcb..4d4b10d 100644
+index 03031c5..cab7500 100644
 --- a/docs/X86-GATE.md
 +++ b/docs/X86-GATE.md
 @@ -158,6 +158,9 @@ it checks (a Borland exception table points to its type descriptors):

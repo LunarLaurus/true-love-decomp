@@ -1,3 +1,30 @@
+From 83eb6f3630d9054289f7043ca2f44bebd4cc8624 Mon Sep 17 00:00:00 2001
+From: local <local@localhost>
+Date: Sun, 27 Dec 2026 11:53:53 +0000
+Subject: [PATCH 02/15] local: csrc and search message
+
+---
+ cmd/reddington-x86gate/search.go |  5 +++++
+ internal/csrc/csrc_test.go       | 26 +++++++++++++++++++++--
+ internal/csrc/parse.go           | 36 ++++++++++++++++++++++++++------
+ 3 files changed, 59 insertions(+), 8 deletions(-)
+
+diff --git a/cmd/reddington-x86gate/search.go b/cmd/reddington-x86gate/search.go
+index ac1789d..99dcb26 100644
+--- a/cmd/reddington-x86gate/search.go
++++ b/cmd/reddington-x86gate/search.go
+@@ -309,6 +309,11 @@ func searchOne(cfg gate.Config, v *gate.Variants, w *drafts, starts map[uint32]b
+ 		s.detail = "no draft compiles"
+ 		return s, nil
+ 	}
++	// The search tries nothing further from a nearest draft beyond the limit. Saying only that nothing equal was found
++	// reads as if spellings had been tried.
++	if !res.Found && res.Best > furthest {
++		s.detail = fmt.Sprintf("not searched: the nearest draft is beyond --furthest %g", furthest)
++	}
+ 	text := res.Source
+ 	if res.Found {
+ 		f, err := csrc.Parse(text)
 diff --git a/internal/csrc/csrc_test.go b/internal/csrc/csrc_test.go
 index f6052d0..a1e5acb 100644
 --- a/internal/csrc/csrc_test.go
@@ -116,3 +143,6 @@ index 8633092..970bb93 100644
  		p.fail("%q in an expression", t.text)
  	case t.kind == 'n':
  		e = N(p.name())
+-- 
+2.43.0
+

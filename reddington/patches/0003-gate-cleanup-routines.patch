@@ -1,3 +1,17 @@
+From edc3af2bbb90675de3e250fd252dcaf205a16b3c Mon Sep 17 00:00:00 2001
+From: LunarLaurus <noreply@example.invalid>
+Date: Sun, 27 Dec 2026 13:51:23 +0000
+Subject: [PATCH 03/15] local: cleanup routines
+
+---
+ internal/adapters/x86/gate/cleanup.go      | 85 ++++++++++++++++++++++
+ internal/adapters/x86/gate/cleanup_test.go | 42 +++++++++++
+ internal/adapters/x86/gate/select.go       | 12 +++
+ internal/adapters/x86/gate/selfseg.go      |  6 ++
+ 4 files changed, 145 insertions(+)
+ create mode 100644 internal/adapters/x86/gate/cleanup.go
+ create mode 100644 internal/adapters/x86/gate/cleanup_test.go
+
 diff --git a/internal/adapters/x86/gate/cleanup.go b/internal/adapters/x86/gate/cleanup.go
 new file mode 100644
 index 0000000..b026520
@@ -184,3 +198,6 @@ index 0e42888..a876c27 100644
  	if seg.Code && !seg.Communal {
  		if fx.TargetSegment-1 != f.Segment {
  			if isExceptionCode(seg) {
+-- 
+2.43.0
+

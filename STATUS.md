@@ -129,9 +129,9 @@ against the original and no byte masked.
   padding arrays were removed; 0x004055c0 and 0x004244c4 of them now match as seeds.
 - 27 December 2026: 51 more of the program's own functions, many of them C++ with exception frames (`/O2 /GX`).
   The check needs `--symbols tables/eh_symbols.toml`. 0x0040bff0, 0x0040db00 and 0x0040dc60 also need
-  `patches/reddington/0001`.
+  `reddington/patches/0001`.
 - 27 December 2026: the clean-up routines and frame handlers of matched exception functions, picked out of the
-  object with `patches/reddington/0004`.
+  object with `reddington/patches/0003`.
 
 ## Next
 

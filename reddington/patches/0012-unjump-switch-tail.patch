@@ -1,7 +1,8 @@
-From 087b8db5c9873c2172b3e665381a197d5c132342 Mon Sep 17 00:00:00 2001
+From 2a79e0ab10528f5f9f2e9ac7c6d840e75214da11 Mon Sep 17 00:00:00 2001
 From: LunarLaurus <noreply@example.invalid>
 Date: Sun, 27 Dec 2026 21:39:53 +0000
-Subject: [PATCH] unjump: turn jumps to a switch's shared tail into breaks
+Subject: [PATCH 12/15] unjump: turn jumps to a switch's shared tail into
+ breaks
 
 A tail that the cases of a switch jump to becomes the default case, ways out that one goto leads to may be longer, and the
 flow check no longer minds the order in which cases are written.

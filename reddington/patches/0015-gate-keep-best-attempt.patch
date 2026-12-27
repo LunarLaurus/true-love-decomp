@@ -1,7 +1,7 @@
-From 909f7386d59f1f7473056837007660660af5ac64 Mon Sep 17 00:00:00 2001
+From 10498bfeb7b248a639c558394c4da12181241a82 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 23:04:19 +0000
-Subject: [PATCH] gate: keep the best attempt at a function
+Subject: [PATCH 15/15] gate: keep the best attempt at a function
 
 keep gates a candidate and the source already kept, and replaces it only when
 the candidate matches or is strictly nearer. It writes the header and the
@@ -377,10 +377,10 @@ index 2d5088a..8c64a84 100644
  
  func runSingle(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
 diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
-index 4d4b10d..439c1ab 100644
+index cab7500..82f0529 100644
 --- a/docs/X86-GATE.md
 +++ b/docs/X86-GATE.md
-@@ -534,6 +534,15 @@ dead code behind it, so when the nearest spelling still differs, `search` tries
+@@ -538,6 +538,15 @@ dead code behind it, so when the nearest spelling still differs, `search` tries
  all of them, for Borland only. It then tries the `permute` generator's line rewrites of that spelling, and the same
  source under the other switch sets common for the compiler: a function need not be built as its neighbours were.
  
@@ -426,7 +426,7 @@ index 0305632..02f0014 100644
  | x86gate.out | --out | flag only: a per-run output path | empty | string | where the subcommand writes its output (a file or a new folder, see docs/X86-GATE.md) |
  | x86gate.record | --record | flag only: a per-run argument | .reddington/scaffold.toml | string | open: the scaffold record to read prefix and code_end from, when the flags are not given |
 diff --git a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
-index d80a6e9..1deee35 100644
+index 10aa941..0b1bfc4 100644
 --- a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
 +++ b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
 @@ -33,6 +33,7 @@ section the first time you use a command in a session.

@@ -1,7 +1,7 @@
-From 07f3344cf52282f7bd01232f338eda2e8bdac99a Mon Sep 17 00:00:00 2001
+From ecf9d2511d6fa4cd4aafb9cf58779dd6b591fa8d Mon Sep 17 00:00:00 2001
 From: LunarLaurus <noreply@example.invalid>
 Date: Sun, 27 Dec 2026 15:44:43 +0000
-Subject: [PATCH] gate: find a variant by a decorated symbol inside its
+Subject: [PATCH 07/15] gate: find a variant by a decorated symbol inside its
  namespace
 
 ---

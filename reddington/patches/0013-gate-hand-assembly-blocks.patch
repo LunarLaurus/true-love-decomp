@@ -1,8 +1,8 @@
-From 508b72da73a16b8d21d960d72248f08e5263bcd6 Mon Sep 17 00:00:00 2001
+From c9423daaff71bb41e26b3c51e5808d35865a079c Mon Sep 17 00:00:00 2001
 From: LunarLaurus <noreply@example.invalid>
 Date: Sun, 27 Dec 2026 21:58:49 +0000
-Subject: [PATCH] gate: a source may keep an assembly block that was written by
- hand
+Subject: [PATCH 13/15] gate: a source may keep an assembly block that was
+ written by hand
 
 The block needs a line "// HAND-ASSEMBLY: <evidence>" in the source and an instruction the compiler never writes. _emit,
 data directives, naked, __based and one-line __asm stay refused.

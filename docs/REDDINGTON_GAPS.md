@@ -225,3 +225,13 @@ symbol file, all 14 suggestions that could be compared agreed with the entries m
   inside its symbol. The function's own decorated name has to be in `tables/eh_symbols.toml`, because the catch table
   points back into the function. `--suggest-symbols` does not always offer it. `tools/progress.py` now accepts
   `behind=N` on a header line. The catch block is compared but its bytes are not counted.
+
+## Duplicated epilogue in exception-handling functions
+
+Three open functions (`0x401170`, `0x4062f0`, `0x40f130`) differ mainly in layout at the exit. The
+original has one epilogue and the failure path jumps to it. MSVC 6 at `/O2 /GX` gives each path its
+own copy for every source shape tried (two returns, a result variable, `goto`, nested ifs). `/Os`
+shares the epilogue but also changes the prolog to `__EH_prolog`, which the original does not use.
+
+Feature that would help: when the gate sees a size difference equal to one epilogue length, say so
+in the verdict instead of only reporting `size=`.

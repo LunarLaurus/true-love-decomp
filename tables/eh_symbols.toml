@@ -14,3 +14,15 @@ address = "0x0041da00"
 [[symbol]]
 name = "??1CString@@QAE@XZ"
 address = "0x0041d9d6"
+
+[[symbol]]
+name = "??0CString@@QAE@ABV0@@Z"
+address = "0x0041d74b"
+
+[[symbol]]
+name = "??2@YAPAXI@Z"
+address = "0x0041de29"
+
+[[symbol]]
+name = "??3@YAXPAX@Z"
+address = "0x0041de52"

@@ -979,3 +979,27 @@ address = "0x00420a0a"
 [[symbol]]
 name = "?Seek@CFile@@UAEJJI@Z"
 address = "0x00420d09"
+
+[[symbol]]
+name = "??0Music@@QAE@XZ"
+address = "0x00406ce0"
+
+[[symbol]]
+name = "??0Sound@@QAE@XZ"
+address = "0x00414780"
+
+[[symbol]]
+name = "??1Music@@QAE@XZ"
+address = "0x00406d60"
+
+[[symbol]]
+name = "??1Sound@@QAE@XZ"
+address = "0x004147b0"
+
+[[symbol]]
+name = "?FromHandle@CDC@@SGPAV1@PAX@Z"
+address = "0x00421d7f"
+
+[[symbol]]
+name = "?FromHandle@CWnd@@SGPAV1@PAX@Z"
+address = "0x0041e52b"

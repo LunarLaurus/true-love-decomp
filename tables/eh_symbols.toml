@@ -971,3 +971,11 @@ address = "0x0041dc0e"
 [[symbol]]
 name = "??YCString@@QAEABV0@PBD@Z"
 address = "0x0041dce1"
+
+[[symbol]]
+name = "??0CFile@@QAE@PBDI@Z"
+address = "0x00420a0a"
+
+[[symbol]]
+name = "?Seek@CFile@@UAEJJI@Z"
+address = "0x00420d09"

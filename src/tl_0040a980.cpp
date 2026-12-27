@@ -1,8 +1,15 @@
-// 0x0040a980 OPEN flags=/O2 /GX size=778
+// 0x0040a980 MATCH flags=/O2 /GX size=778
 // SYMBOL: ?fn_0040a980@S@@QAEHXZ
-// OPEN: first difference: byte 75 (address 0x0040a9cb) differs.
-// Tried: Save-game reader. The same two bytes as in the writer at 0x0040a6b0 are left (which register takes the sum for the save slot); solving one should solve both.
-// DISTANCE order=8 size=0 slots=0 regs_local=0 regs_eval=2 bytes=2
+// 0x00427420 MATCH flags=/O2 /GX size=8
+// SYMBOL: ?fn_0040a980@S@@QAEHXZ|cleanup:0
+// 0x00427428 MATCH flags=/O2 /GX size=8
+// SYMBOL: ?fn_0040a980@S@@QAEHXZ|cleanup:1
+// 0x00427430 MATCH flags=/O2 /GX size=8
+// SYMBOL: ?fn_0040a980@S@@QAEHXZ|cleanup:2
+// 0x00427438 MATCH flags=/O2 /GX size=8
+// SYMBOL: ?fn_0040a980@S@@QAEHXZ|cleanup:3
+// 0x00427440 MATCH flags=/O2 /GX size=10
+// SYMBOL: ?fn_0040a980@S@@QAEHXZ|cleanup:4
 class CString
 {
 public:
@@ -80,10 +87,9 @@ struct S
 int S::fn_0040a980()
 {
     char a = *cursor++;
-    char b = *cursor++;
+    unsigned char slot = *cursor++;
     char flag = *cursor++;
-    unsigned char slot = (a + 0x54) * 3;
-    slot += b;
+    slot += (a + 0x54) * 3;
     CString path(g_00430ad0);
     path += g_0042f270;
     CFile file(path, 0);

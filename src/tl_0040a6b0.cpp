@@ -1,8 +1,11 @@
-// 0x0040a6b0 OPEN flags=/O2 /GX size=716
+// 0x0040a6b0 MATCH flags=/O2 /GX size=716
 // SYMBOL: ?fn_0040a6b0@S@@QAEHXZ
-// OPEN: first difference: byte 75 (address 0x0040a6fb) differs.
-// Tried: Save-game writer. Two bytes are left: the save slot is three times the first digit plus the second, and the original adds the product into the second digit register where ours adds the other way. Operand order, casts, temporaries and an inline helper were varied, then Reddington search with --keep-meaning (458 spellings).
-// DISTANCE order=6 size=0 slots=0 regs_local=0 regs_eval=2 bytes=2
+// 0x00427400 MATCH flags=/O2 /GX size=8
+// SYMBOL: ?fn_0040a6b0@S@@QAEHXZ|cleanup:0
+// 0x00427408 MATCH flags=/O2 /GX size=8
+// SYMBOL: ?fn_0040a6b0@S@@QAEHXZ|cleanup:1
+// 0x00427410 MATCH flags=/O2 /GX size=10
+// SYMBOL: ?fn_0040a6b0@S@@QAEHXZ|cleanup:2
 class CString
 {
 public:
@@ -61,9 +64,9 @@ struct App
 };
 extern App* g_00430af4;
 
-// STAND-IN: S, only the members used here are placed
 struct S
 {
+    // STAND-IN: S, only the members used here are placed
     int f0;
     Bits* f4;
     Bits* f8;
@@ -93,10 +96,9 @@ struct S
 int S::fn_0040a6b0()
 {
     char a = *cursor++;
-    char b = *cursor++;
+    unsigned char slot = *cursor++;
     char flag = *cursor++;
-    unsigned char slot = (a + 0x54) * 3;
-    slot += b;
+    slot += (a + 0x54) * 3;
     CString path(g_00430ad0);
     path += g_0042f270;
     CFile file(path, 1);

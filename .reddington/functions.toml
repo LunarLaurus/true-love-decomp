@@ -1561,6 +1561,22 @@ flags = "/O2"
 symbol = "fn_0040a6a0"
 
 [[function]]
+name = "tl_0040a6b0"
+source = "src/tl_0040a6b0.cpp"
+address = "0x0040a6b0"
+size = 716
+flags = "/O2 /GX"
+symbol = "?fn_0040a6b0@S@@QAEHXZ"
+
+[[function]]
+name = "tl_0040a980"
+source = "src/tl_0040a980.cpp"
+address = "0x0040a980"
+size = 778
+flags = "/O2 /GX"
+symbol = "?fn_0040a980@S@@QAEHXZ"
+
+[[function]]
 name = "tl_0040ac90"
 source = "src/tl_0040ac90.cpp"
 address = "0x0040ac90"
@@ -7871,6 +7887,70 @@ address = "0x004273f0"
 size = 10
 flags = "/O2 /GX"
 symbol = "?fn_00409f70@S@@QAEXXZ|cleanup:2"
+
+[[function]]
+name = "tl_0040a6b0_00427400"
+source = "src/tl_0040a6b0.cpp"
+address = "0x00427400"
+size = 8
+flags = "/O2 /GX"
+symbol = "?fn_0040a6b0@S@@QAEHXZ|cleanup:0"
+
+[[function]]
+name = "tl_0040a6b0_00427408"
+source = "src/tl_0040a6b0.cpp"
+address = "0x00427408"
+size = 8
+flags = "/O2 /GX"
+symbol = "?fn_0040a6b0@S@@QAEHXZ|cleanup:1"
+
+[[function]]
+name = "tl_0040a6b0_00427410"
+source = "src/tl_0040a6b0.cpp"
+address = "0x00427410"
+size = 10
+flags = "/O2 /GX"
+symbol = "?fn_0040a6b0@S@@QAEHXZ|cleanup:2"
+
+[[function]]
+name = "tl_0040a980_00427420"
+source = "src/tl_0040a980.cpp"
+address = "0x00427420"
+size = 8
+flags = "/O2 /GX"
+symbol = "?fn_0040a980@S@@QAEHXZ|cleanup:0"
+
+[[function]]
+name = "tl_0040a980_00427428"
+source = "src/tl_0040a980.cpp"
+address = "0x00427428"
+size = 8
+flags = "/O2 /GX"
+symbol = "?fn_0040a980@S@@QAEHXZ|cleanup:1"
+
+[[function]]
+name = "tl_0040a980_00427430"
+source = "src/tl_0040a980.cpp"
+address = "0x00427430"
+size = 8
+flags = "/O2 /GX"
+symbol = "?fn_0040a980@S@@QAEHXZ|cleanup:2"
+
+[[function]]
+name = "tl_0040a980_00427438"
+source = "src/tl_0040a980.cpp"
+address = "0x00427438"
+size = 8
+flags = "/O2 /GX"
+symbol = "?fn_0040a980@S@@QAEHXZ|cleanup:3"
+
+[[function]]
+name = "tl_0040a980_00427440"
+source = "src/tl_0040a980.cpp"
+address = "0x00427440"
+size = 10
+flags = "/O2 /GX"
+symbol = "?fn_0040a980@S@@QAEHXZ|cleanup:4"
 
 [[function]]
 name = "tl_0040d850_00427470"

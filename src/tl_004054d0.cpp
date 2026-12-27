@@ -1,7 +1,7 @@
-// 0x004054d0 OPEN flags=/O2 size=64
-// OPEN: first difference: byte 0 (address 0x004054d0) differs
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=17 size=0 slots=0 regs_local=4 regs_eval=2 bytes=63
+// 0x004054d0 OPEN flags=/O2 /Oy- size=64
+// OPEN: first difference: byte 0 (address 0x004054d0) differs.
+// Tried: spellings with a result variable and a local mask under /O2; /Oy- came nearer.
+// DISTANCE order=13 size=0 slots=3 regs_local=11 regs_eval=2 bytes=58
 // /O2. Other forms gave "size differs: 80 bytes, declared 64": b[i] and p2[i] with a local base, and a result local r
 // with a break.
 struct S

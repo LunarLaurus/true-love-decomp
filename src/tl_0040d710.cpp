@@ -1,5 +1,6 @@
 // 0x0040d710 OPEN flags=/O2 size=260
-// OPEN: hand-written; only register choice differs, mostly in the block for op 0xc. Names and types are guesses.
+// GATE: size differs: the object's function "?fn_0040d710@S@@QAEXXZ"; DISTANCE order=11 size=12 slots=0 regs_local=0 regs_eval=5 bytes=43
+// OPEN: one register rotation in the block for op 0xc is left
 inline int Read(const unsigned char* p) { int w; ((unsigned char*)&w)[1] = p[0]; ((unsigned char*)&w)[0] = p[1]; return w; }
 struct M
 {
@@ -37,22 +38,20 @@ void S::fn_0040d710()
     f1054 += 2;
     unsigned short z = Read(f1054);
     f1054 += 2;
-    if (op == 0xd) {
+    if (op == 0xd)
         v = 0x190;
-    } else if (op != 8) {
-        if (op < 2 || op == 5) {
+    else if (op != 8) {
+        if (op < 2 || op == 5)
             v <<= 3;
-        }
-    } else {
-        goto eight;
     }
+    if (op != 8) {
     g_00430af4->fd0->fn_004132d0(op, v & 0xffff, z == 0);
     if (op == 0xc) {
         g_00430af4->fd0->fbd4 = 1;
         g_00430af4->fd0->fn_004106f0(1);
     }
-    return;
-eight:
-    g_00430af4->fd0->fn_00410580(v, s);
-    f1044 = -1;
+    } else {
+        g_00430af4->fd0->fn_00410580(v, s);
+        f1044 = -1;
+    }
 }

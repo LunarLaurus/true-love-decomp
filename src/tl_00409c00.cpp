@@ -1,6 +1,7 @@
 // 0x00409c00 OPEN flags=/O2 size=305
-// OPEN: hand-written; one byte short. The byte swaps of the key and of the end offset compile in another order, and
 // the decode loop uses other registers. Names and types are guesses.
+// GATE: size differs: the object's function "?fn_00409c00@S@@QAEHPBD; DISTANCE order=23 size=1 slots=0 regs_local=0 regs_eval=19 bytes=207
+// OPEN: register choice differs in the decode loop
 inline unsigned short Swap(unsigned short v) { return (v >> 8) | (v << 8); }
 inline int Swap2(unsigned short v) { return ((v >> 8) & 0xff) + ((v & 0xff) << 8); }
 extern "C" char* strncpy(char*, const char*, unsigned int);

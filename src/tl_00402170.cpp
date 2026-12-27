@@ -1,27 +1,13 @@
-// 0x00402170 OPEN flags=/O1 size=24
-// OPEN: gate says "DIFFERENT byte 6 differs" (regs_eval=3): the target keeps the middle pointer in edx, the compiler
-// keeps it in eax. Tried the chained form, a local for the middle pointer, locals for all, at /O1 and /O2.
-extern void __stdcall fn_00401ca0(int);
+// 0x00402170 MATCH flags=/O2 size=24
+typedef struct S1 S1;
+typedef struct S2 S2;
+typedef struct S3 S3;
+struct S1 { int fn_00401ca0(int); int fn_00402170(void); };
+struct S2 { int unk0[52]; S3 *fd0; };
+struct S3 { int unk0[758]; int fbd8; };
+extern S2 *g_00430af4;
 
-struct D
+int S1::fn_00402170(void)
 {
-    // STAND-IN: object at G+0xd0, fields before +0xbd8, layout before it unknown
-    char pad_0000[0xbd8];
-    int fbd8;
-};
-
-struct G
-{
-    // STAND-IN: application object g_00430af4, fields before +0xd0, layout before it unknown
-    char pad_0000[0xd0];
-    D* fd0;
-};
-extern G* g_00430af4;
-
-void fn_00402170()
-{
-    G* g = g_00430af4;
-    D* d = g->fd0;
-    int v = d->fbd8;
-    fn_00401ca0(v);
+    return this->fn_00401ca0(g_00430af4->fd0->fbd8);
 }

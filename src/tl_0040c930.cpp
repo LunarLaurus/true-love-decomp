@@ -1,56 +1,31 @@
-// 0x0040c930 OPEN flags=/O2 size=93
-// OPEN: gate says "DIFFERENT size differs: the object's function is 96 bytes, declared 93". The target loads the global
-// into ecx, tests it, and takes the handle into eax; the form below keeps the handle in ecx. Tried the global read
-// twice, a local for it, a local for the callee object, and an if/else for the handle.
-extern char g_0042f43c[];
-extern int __stdcall fn_00422c75(const char* p0, int p1, int p2);
+// 0x0040c930 MATCH flags=/O2 size=93
+typedef struct S1 S1;
+typedef struct S2 S2;
+typedef struct S3 S3;
+typedef struct S4 S4;
+struct S1 { int unk0; int unk4; int unk8; int unkc; int unk10; S3 *f14; int unk18[1035]; unsigned int f1044; int fn_0040c930(void); };
+struct S2 { int unk0; int unk4; int unk8; int unkc; int unk10; int unk14; int unk18; int f1c; int unk20[40]; S4 *fc0; };
+struct S3 { char fn_004052e0(int); };
+struct S4 { int fn_00406fc0(int); };
+extern int g_0042f43c;
+extern S2 *g_00430af4;
+int __stdcall fn_00422c75(int, int, int);
 
-struct N
+int S1::fn_0040c930(void)
 {
-    char fn_004052e0(int p0);
-};
+    int v1;
 
-struct O
-{
-    int fn_00406fc0(void* p0);
-};
-
-struct G
-{
-    // STAND-IN: application object g_00430af4, fields before +0x1c, layout unknown
-    char pad_0000[0x1c];
-    void* f1c;
-    // STAND-IN: fields between +0x20 and +0xc0, layout unknown
-    char pad_0020[0xa0];
-    O* fc0;
-};
-extern G* g_00430af4;
-
-struct S
-{
-    // STAND-IN: fields before +0x14, layout unknown
-    char pad_0000[0x14];
-    N* f14;
-    // STAND-IN: fields between +0x18 and +0x1044, layout unknown
-    char pad_0018[0x102c];
-    int f1044;
-    int fn_0040c930();
-};
-
-int S::fn_0040c930()
-{
-    if (f14->fn_004052e0(7) && !f14->fn_004052e0(10))
-    {
-        G* g = g_00430af4;
-        void* h;
-        if (g == 0)
-            h = 0;
-        else
-            h = g->f1c;
-        O* o = g->fc0;
-        if (!o->fn_00406fc0(h))
-            fn_00422c75(g_0042f43c, 0, 0);
+    if (!(!this->f14->fn_004052e0(7) || (this->f14->fn_004052e0(0xa) != 0))) {
+        if (g_00430af4 == 0) {
+            v1 = 0;
+            goto L0040c960;
+        }
+        v1 = g_00430af4->f1c;
+L0040c960:
+        if (g_00430af4->fc0->fn_00406fc0(v1) == 0) {
+            fn_00422c75((int)&g_0042f43c, 0, 0);
+        }
     }
-    f1044 = -1;
+    this->f1044 = -1;
     return 1;
 }

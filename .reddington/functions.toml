@@ -3677,6 +3677,14 @@ flags = "/O1"
 symbol = "fn_0041fb78"
 
 [[function]]
+name = "tl_0041fbf5"
+source = "src/tl_0041fbf5.cpp"
+address = "0x0041fbf5"
+size = 166
+flags = "/O1"
+symbol = "?ScrollWindow@CWnd@@QAEXHHPBURect@@0@Z"
+
+[[function]]
 name = "tl_0041fdd5"
 source = "src/tl_0041fdd5.cpp"
 address = "0x0041fdd5"
@@ -3723,6 +3731,14 @@ address = "0x0041ffad"
 size = 91
 flags = "/O1"
 symbol = "fn_0041ffad"
+
+[[function]]
+name = "tl_00420008"
+source = "src/tl_00420008.cpp"
+address = "0x00420008"
+size = 232
+flags = "/O1"
+symbol = "?ReflectChildNotify@CWnd@@QAEHIIJPAJ@Z"
 
 [[function]]
 name = "tl_0042013f"
@@ -4443,6 +4459,14 @@ flags = "/O1 /GX"
 symbol = "fn_00422412"
 
 [[function]]
+name = "tl_0042242b"
+source = "src/tl_0042242b.cpp"
+address = "0x0042242b"
+size = 220
+flags = "/O1 /GX"
+symbol = "??0CArchive@@QAE@PAVCFile@@IHPAX@Z"
+
+[[function]]
 name = "tl_00422507"
 source = "src/tl_00422507.cpp"
 address = "0x00422507"
@@ -4811,6 +4835,14 @@ flags = "/O1"
 symbol = "fn_00423953"
 
 [[function]]
+name = "tl_00423a09"
+source = "src/tl_00423a09.cpp"
+address = "0x00423a09"
+size = 170
+flags = "/O1"
+symbol = "?NotifyFloatingWindows@CFrameWnd@@QAEXK@Z"
+
+[[function]]
 name = "tl_00423ab3"
 source = "src/tl_00423ab3.cpp"
 address = "0x00423ab3"
@@ -4825,6 +4857,14 @@ address = "0x00423af7"
 size = 152
 flags = "/O1"
 symbol = "fn_00423af7"
+
+[[function]]
+name = "tl_00423b8f"
+source = "src/tl_00423b8f.cpp"
+address = "0x00423b8f"
+size = 120
+flags = "/O1"
+symbol = "?CreateView@CFrameWnd@@QAEPAVCView@@PAUCCreateContext@@I@Z"
 
 [[function]]
 name = "tl_00423c38"
@@ -6343,6 +6383,14 @@ address = "0x004279ec"
 size = 8
 flags = "/O1 /GX"
 symbol = "??1CMemFile@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_0042242b_00427a00"
+source = "src/tl_0042242b.cpp"
+address = "0x00427a00"
+size = 11
+flags = "/O1 /GX"
+symbol = "??0CArchive@@QAE@PAVCFile@@IHPAX@Z|cleanup:0"
 
 [[function]]
 name = "tl_00422507_00427a18"

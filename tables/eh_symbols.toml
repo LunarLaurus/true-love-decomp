@@ -450,3 +450,39 @@ address = "0x0041fedc"
 [[symbol]]
 name = "_memset"
 address = "0x00415f60"
+
+[[symbol]]
+name = "?ScreenToClient@CWnd@@QBEXPAURect@@@Z"
+address = "0x004221df"
+
+[[symbol]]
+name = "?GetStyle@CWnd@@QBEKXZ"
+address = "0x0041de74"
+
+[[symbol]]
+name = "?GetTopLevelFrame@CFrameWnd@@QBEPAV1@XZ"
+address = "0x0041fabe"
+
+[[symbol]]
+name = "?IsWindowEnabled@CWnd@@QBEHXZ"
+address = "0x0041df76"
+
+[[symbol]]
+name = "?CreateObject@CRuntimeClass@@QAEPAXXZ"
+address = "0x004211b4"
+
+[[symbol]]
+name = "?GetExStyle@CView@@QBEKXZ"
+address = "0x0041de8e"
+
+[[symbol]]
+name = "?ModifyStyleEx@CFrameWnd@@QAEHKKI@Z"
+address = "0x0041dea8"
+
+[[symbol]]
+name = "?OnCmdMsg@CWnd@@QAEHIHPAX0@Z"
+address = "0x0041d37f"
+
+[[symbol]]
+name = "?OnWndMsg@CWnd@@QAEHIIJPAJ@Z"
+address = "0x0041f36e"

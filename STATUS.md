@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 617, 35,294 bytes of at most 134,749 (26.19 percent)
+Matched functions: 620, 35,843 bytes of at most 134,749 (26.60 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 617, 35,294 bytes (26.19 percent) | not recorded | contributor-claimed |
-| The program's own code | 690 | 77,776 | 318, 16,995 bytes (21.85 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 620, 35,843 bytes (26.60 percent) | not recorded | contributor-claimed |
+| The program's own code | 690 | 77,776 | 321, 17,544 bytes (22.56 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 401 | 37,195 | 299, 18,299 bytes (49.20 percent) | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
@@ -138,4 +138,4 @@ against the original and no byte masked.
    front of those two.
 - 98 more were matched on 2026-12-27: 94 written by `reddington-x86gate draft` and `search` (machine written: names, types and
   layouts are invented and the source style needs a clean-up), 4 by hand. The gate, running Visual C++ 6.0 8168 under
-  wibo, gives `617 SAME ... 1458 resolved references, 0 masked` on the whole list.
+  wibo, gives `620 SAME ... 1472 resolved references, 0 masked` on the whole list.

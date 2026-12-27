@@ -1,0 +1,47 @@
+// 0x00414b40 OPEN flags=/O1 size=109
+// OPEN: the closest spelling Reddington `search` found, at distance 88.0 (lower is closer). Names and types are guesses.
+typedef struct S1 S1;
+typedef struct S2 S2;
+typedef struct S3 S3;
+struct S1 { int f0; int f4; };
+struct S2 { int unk0; int unk4; int unk8; S3 *fc; S1 *fn_00414b40(int); };
+struct S3 { int f0; int f4; int unk8; int fc; };
+extern int g_0042f6e4;
+int fn_004159f0(int, int, int);
+
+S1 *S2::fn_00414b40(int p1)
+{
+    S3 *v0;
+    int v1;
+    S1 *v2;
+    S3 *v3;
+    int v5;
+
+    v0 = this->fc;
+    if (v0 == 0) {
+        return 0;
+    }
+    if (v0->f0 != 0x46464952) {
+        return 0;
+    }
+    if (!fn_004159f0((int)v0 + 8, (int)&g_0042f6e4, 4)) {
+        goto L00414b7f;
+    }
+L00414b78:
+    return 0;
+L00414b7f:
+    v1 = v0->f4;
+    v2 = (S1 *)((int)v0 + 0xc);
+    if (v0->fc == p1) {
+    } else {
+        v3 = this->fc;
+        do {
+            v5 = v2->f4;
+            v2 = (S1 *)((int)v2 + v5 + 8);
+            if (((int)v2 - (int)v3) > v1) {
+                goto L00414b78;
+            }
+        } while (v2->f0 != p1);
+    }
+    return v2;
+}

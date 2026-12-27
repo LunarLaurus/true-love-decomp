@@ -20,5 +20,7 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0013 | The gate refused every `__asm`, so a function whose original source had a hand-written loop could never be described. A source may now keep a block when it states its evidence on a `// HAND-ASSEMBLY:` line and the block holds an instruction the compiler never writes (`loop`, `lodsb` and the like). `_emit`, data directives and `naked` stay refused. |
 | 0014 | Draft: a division by a constant (the one-operand `imul` with its shift and sign steps) was refused as "a long multiplication". With it `0x0040f4a0` (2,756 bytes) gets a draft. |
 | 0015 | New command `keep`: gates a candidate and the kept source, and replaces it only on `SAME` or a strictly nearer DISTANCE. It writes the OPEN header and DISTANCE line itself. Replaces a project script. |
+| 0016 | New command `score`: gates every `OPEN` source of a folder and lists them nearest first, the ones that now match on top. 67 open functions take 6 seconds. |
+| 0017 | `keep` and `score` read the switches from the first header line, so a source that also heads its clean-up routines is measured. |
 
 The patches change Reddington code, which is under the Apache License 2.0.

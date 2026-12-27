@@ -1,0 +1,212 @@
+From 47480d2fd7d2f48b2a61ecc0ccf1062b5dc2f92f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:17:31 +0000
+Subject: [PATCH] gate: score every open source of a folder
+
+score gates each source whose header says OPEN and lists them nearest first, so
+that a new release, compiler or shared header is measured over a whole project
+in one run.
+---
+ cmd/reddington-x86gate/main.go                |  2 +
+ cmd/reddington-x86gate/score.go               | 86 +++++++++++++++++++
+ cmd/reddington-x86gate/score_test.go          | 23 +++++
+ docs/X86-GATE.md                              |  6 ++
+ docs/settings.md                              |  1 +
+ .../common/.claude/skills/reddington/SKILL.md |  1 +
+ internal/settings/catalog_x86gate.go          |  3 +
+ 7 files changed, 122 insertions(+)
+ create mode 100644 cmd/reddington-x86gate/score.go
+ create mode 100644 cmd/reddington-x86gate/score_test.go
+
+diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
+index 8c64a84..466a45c 100644
+--- a/cmd/reddington-x86gate/main.go
++++ b/cmd/reddington-x86gate/main.go
+@@ -66,6 +66,8 @@ func run(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 			return runUnjump(args[1:], stdout, stderr)
+ 		case "search":
+ 			return runSearch(args[1:], stdout, stderr, runner)
++		case "score":
++			return runScore(args[1:], stdout, stderr, runner)
+ 		case "keep":
+ 			return runKeep(args[1:], stdout, stderr, runner)
+ 		case "open":
+diff --git a/cmd/reddington-x86gate/score.go b/cmd/reddington-x86gate/score.go
+new file mode 100644
+index 0000000..d9e94f1
+--- /dev/null
++++ b/cmd/reddington-x86gate/score.go
+@@ -0,0 +1,86 @@
++package main
++
++import (
++	"context"
++	"flag"
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"sort"
++	"strings"
++
++	"reddington/internal/adapters/x86/gate"
++	"reddington/internal/settings"
++)
++
++// runScore gates every source of a folder whose header says OPEN and lists them nearest first. An open function is in no
++// function list, so this is how a whole project's near misses are measured at once: after a change to the gate, to the
++// compiler or to a shared header, it shows which of them now match and which are closest.
++func runScore(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
++	fl := flag.NewFlagSet("reddington-x86gate score", flag.ContinueOnError)
++	fl.SetOutput(io.Discard)
++	c := addCommon(fl)
++	dir := c.set.String(settings.X86Sources)
++	fail := func(err error) int { return usageError(stderr, "score: "+err.Error()) }
++	if err := parse(fl, args, c, namedFlag{"--sources", dir}); err != nil {
++		return fail(err)
++	}
++	*c.fromHeader = true
++	paths, err := filepath.Glob(filepath.Join(*dir, "*.c*"))
++	if err != nil {
++		return fail(err)
++	}
++	cfg, err := c.loadShared(stderr)
++	if err != nil {
++		return fail(err)
++	}
++	type row struct {
++		rank int // 0: now SAME, 1: measured, 2: not measured
++		at   gate.Distance
++		line string
++	}
++	var rows []row
++	for _, path := range paths {
++		raw, err := os.ReadFile(path) //nolint:gosec // G304: a source of the folder the caller names
++		if err != nil {
++			return fail(err)
++		}
++		first, _, _ := strings.Cut(string(raw), "\n")
++		m := keepHeader.FindStringSubmatch(first)
++		if m == nil || m[2] != "OPEN" {
++			continue
++		}
++		fn, err := keptFunction(string(raw), path)
++		if err != nil {
++			return fail(fmt.Errorf("%s: %w", path, err))
++		}
++		cfg.Function = fn
++		r := row{rank: 2, line: fmt.Sprintf("%s 0x%08x %d ", filepath.ToSlash(path), fn.Address, fn.Size)}
++		v, err := gate.Check(context.Background(), cfg, runner)
++		switch {
++		case err != nil:
++			r.line += "FAILED " + oneLine(err.Error())
++		case v.Same && v.Masked == 0:
++			r.rank, r.line = 0, r.line+"SAME"
++		case v.Distance != nil:
++			r.rank, r.at, r.line = 1, *v.Distance, r.line+"DIFFERENT; DISTANCE "+v.Distance.String()
++		default:
++			r.line += "DIFFERENT " + oneLine(v.Reason)
++		}
++		rows = append(rows, r)
++	}
++	sort.SliceStable(rows, func(i, j int) bool {
++		if rows[i].rank != rows[j].rank {
++			return rows[i].rank < rows[j].rank
++		}
++		return nearer(rows[i].at, rows[j].at)
++	})
++	var count [3]int
++	for _, r := range rows {
++		count[r.rank]++
++		_, _ = fmt.Fprintln(stdout, r.line)
++	}
++	_, _ = fmt.Fprintf(stdout, "%d open: %d now SAME, %d measured, %d not measured\n", len(rows), count[0], count[1], count[2])
++	return 0
++}
+diff --git a/cmd/reddington-x86gate/score_test.go b/cmd/reddington-x86gate/score_test.go
+new file mode 100644
+index 0000000..552452b
+--- /dev/null
++++ b/cmd/reddington-x86gate/score_test.go
+@@ -0,0 +1,23 @@
++package main
++
++import (
++	"bytes"
++	"strings"
++	"testing"
++)
++
++func TestScoreReportsEveryOpenSourceAndLeavesMatchesOut(t *testing.T) {
++	scratch(t, "")
++	put(t, "src/f.cpp", keptHead+"int f() { return 1; }\n")
++	put(t, "src/done.cpp", "// 0x00401000 MATCH flags=-3 size=10\nint g() { return 0; }\n")
++	put(t, "src/notes.cpp", "// no header here\n")
++	near := append([]byte{}, code...)
++	near[0] = 0x56
++	var out, errb bytes.Buffer
++	got := run([]string{"score", "--target", "WIDGET.EXE", "--compiler-dir", "cc", "--sources", "src"}, &out, &errb, built(near))
++	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
++	if got != 0 || len(lines) != 2 || !strings.HasPrefix(lines[0], "src/f.cpp 0x00401000 10 DIFFERENT; DISTANCE order=") ||
++		lines[1] != "1 open: 0 now SAME, 1 measured, 0 not measured" {
++		t.Fatalf("exit %d, stdout %q, stderr %q", got, out.String(), errb.String())
++	}
++}
+diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
+index 82f0529..8d96690 100644
+--- a/docs/X86-GATE.md
++++ b/docs/X86-GATE.md
+@@ -547,6 +547,12 @@ nothing masked; an open one carries `// OPEN: <--note>` and the `DISTANCE` line.
+ when the candidate was written, 1 when the kept source stays. The address, size, switches and symbol come from the
+ candidate's header, so no function list is needed.
+ 
++## `score`: measure every open source
++
++`score --sources src` gates each source of the folder whose first line says `OPEN` and lists them nearest first, those
++that now say `SAME` before all others. No function list is needed. Run it after a new release of Reddington or a change
++to a shared header.
++
+ ## `port`: use what another program already matched
+ 
+ Two releases of a program, or two programs built from shared sources, hold many of the same functions at other addresses.
+diff --git a/docs/settings.md b/docs/settings.md
+index 02f0014..f9eb5ae 100644
+--- a/docs/settings.md
++++ b/docs/settings.md
+@@ -360,6 +360,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.shard | --shard | flag only: a per-run argument | 0/1 | string | the part of the functions this process takes, i/n with i from 0; one process compiles one file at a time |
+ | x86gate.solved | --solved | flag only: a per-run argument | empty | list | port: a function list of another program or release whose sources are tried on this one; repeat for several |
+ | x86gate.source_dir | --source-dir | flag only: a per-run argument | empty | string | open: for a 16-bit program, the repository folder its sources go in, such as src/simantw (default: src) |
++| x86gate.sources | --sources | flag only: a per-run argument | empty | string | score: the folder whose OPEN sources are measured |
+ | x86gate.src | --src | flag only: a per-run argument | empty | string | open: a source folder whose MATCH header lines (// 0x00401234 MATCH) name matched functions to leave out |
+ | x86gate.strict_paths | --strict-paths | flag only: a gate strictness: the environment must not loosen it | empty | boolean | require the function list and symbol map to be outside the working directory |
+ | x86gate.suggest_symbols | --suggest-symbols | flag only: it only adds report lines | empty | boolean | after a verdict that is not SAME, print the address the target implies for each name the symbol map lacks; the verdict does not change |
+diff --git a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+index 0b1bfc4..dfc770d 100644
+--- a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
++++ b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+@@ -34,6 +34,7 @@ section the first time you use a command in a session.
+ | turn a draft that is close into a match (the permuter) | `search` |
+ | write a draft again with fewer gotos, doing the same | `unjump` |
+ | keep an attempt only when it matches or comes strictly nearer than the one kept | `keep` |
++| see which open sources now match, and which are nearest | `score` |
+ | reuse the matches of another release or program | `port` |
+ | prove a whole list | `regress` |
+ | prove the image, with the compiled bytes in it | `stitch` |
+diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
+index 5fca271..2139fdd 100644
+--- a/internal/settings/catalog_x86gate.go
++++ b/internal/settings/catalog_x86gate.go
+@@ -81,6 +81,9 @@ var (
+ 	// X86Note is the reason an attempt is still open.
+ 	X86Note = define(Spec{Key: "x86gate.note", Command: "reddington-x86gate", Flag: "note", FlagOnly: "a per-run argument",
+ 		Help: "keep: what still differs, written on the OPEN line"})
++	// X86Sources is the folder score measures.
++	X86Sources = define(Spec{Key: "x86gate.sources", Command: "reddington-x86gate", Flag: "sources", FlagOnly: "a per-run argument",
++		Help: "score: the folder whose OPEN sources are measured"})
+ 	// X86FlagsFile is the switch override file.
+ 	X86FlagsFile = define(Spec{Key: "x86gate.flags_file", Command: "reddington-x86gate", Flag: "flags-file",
+ 		Default: ".reddington/flags", FlagOnly: "it selects the switch set the gate compares",
+-- 
+2.43.0
+

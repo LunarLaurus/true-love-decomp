@@ -1,0 +1,85 @@
+From 930e63cc9ee1527ba71aa56e37c8016a4bb0bd39 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:18:01 +0000
+Subject: [PATCH] gate: keep and score take the switches from the first header
+ line
+
+A source that also holds the headers of its clean-up routines declared flags=
+more than once and could not be measured.
+---
+ cmd/reddington-x86gate/keep.go       | 8 +++++++-
+ cmd/reddington-x86gate/score.go      | 4 +++-
+ cmd/reddington-x86gate/score_test.go | 2 +-
+ 3 files changed, 11 insertions(+), 3 deletions(-)
+
+diff --git a/cmd/reddington-x86gate/keep.go b/cmd/reddington-x86gate/keep.go
+index bc3bed4..280bb61 100644
+--- a/cmd/reddington-x86gate/keep.go
++++ b/cmd/reddington-x86gate/keep.go
+@@ -37,7 +37,6 @@ func runKeep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 	if err := parse(fl, args, c, namedFlag{"--candidate", candidate}, namedFlag{"--into", into}); err != nil {
+ 		return fail(err)
+ 	}
+-	*c.fromHeader = true
+ 	fresh, err := os.ReadFile(*candidate)
+ 	if err != nil {
+ 		return fail(err)
+@@ -46,6 +45,9 @@ func runKeep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 	if err != nil {
+ 		return fail(err)
+ 	}
++	if err := gate.CheckSwitchesFor(*c.compiler, *c.objFormat, strings.Fields(fn.Flags)); err != nil {
++		return fail(err)
++	}
+ 	cfg, err := c.loadShared(stderr)
+ 	if err != nil {
+ 		return fail(err)
+@@ -118,6 +120,10 @@ func keptFunction(text, into string) (gate.Function, error) {
+ 		Name: strings.TrimSuffix(filepath.Base(into), filepath.Ext(into)), Source: filepath.ToSlash(into),
+ 		AddressText: "0x" + m[1], Address: uint32(address), Size: size,
+ 	}
++	// The switches come from the first line alone: the headers of a function's clean-up routines may follow it.
++	if _, flags, found := strings.Cut(m[3], "flags="); found {
++		fn.Flags = strings.TrimSpace(flags)
++	}
+ 	if s := keepSymbol.FindStringSubmatch(text); s != nil {
+ 		fn.Symbol = s[1]
+ 	}
+diff --git a/cmd/reddington-x86gate/score.go b/cmd/reddington-x86gate/score.go
+index d9e94f1..104ffad 100644
+--- a/cmd/reddington-x86gate/score.go
++++ b/cmd/reddington-x86gate/score.go
+@@ -26,7 +26,6 @@ func runScore(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 	if err := parse(fl, args, c, namedFlag{"--sources", dir}); err != nil {
+ 		return fail(err)
+ 	}
+-	*c.fromHeader = true
+ 	paths, err := filepath.Glob(filepath.Join(*dir, "*.c*"))
+ 	if err != nil {
+ 		return fail(err)
+@@ -55,6 +54,9 @@ func runScore(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 		if err != nil {
+ 			return fail(fmt.Errorf("%s: %w", path, err))
+ 		}
++		if err := gate.CheckSwitchesFor(*c.compiler, *c.objFormat, strings.Fields(fn.Flags)); err != nil {
++			return fail(fmt.Errorf("%s: %w", path, err))
++		}
+ 		cfg.Function = fn
+ 		r := row{rank: 2, line: fmt.Sprintf("%s 0x%08x %d ", filepath.ToSlash(path), fn.Address, fn.Size)}
+ 		v, err := gate.Check(context.Background(), cfg, runner)
+diff --git a/cmd/reddington-x86gate/score_test.go b/cmd/reddington-x86gate/score_test.go
+index 552452b..590170d 100644
+--- a/cmd/reddington-x86gate/score_test.go
++++ b/cmd/reddington-x86gate/score_test.go
+@@ -8,7 +8,7 @@ import (
+ 
+ func TestScoreReportsEveryOpenSourceAndLeavesMatchesOut(t *testing.T) {
+ 	scratch(t, "")
+-	put(t, "src/f.cpp", keptHead+"int f() { return 1; }\n")
++	put(t, "src/f.cpp", keptHead+"// 0x00402000 MATCH flags=-3 size=1\nint f() { return 1; }\n")
+ 	put(t, "src/done.cpp", "// 0x00401000 MATCH flags=-3 size=10\nint g() { return 0; }\n")
+ 	put(t, "src/notes.cpp", "// no header here\n")
+ 	near := append([]byte{}, code...)
+-- 
+2.43.0
+

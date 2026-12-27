@@ -1,4 +1,5 @@
 // 0x004047c0 OPEN flags=/O2 size=340
+// SYMBOL: ?fn_004047c0@S@@QAEXPBE@Z
 // OPEN: first difference: size differs: the object's function "?fn_004047c0@S@@QAEXPBE@Z" is 352 bytes, declared 340
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 // DISTANCE order=45 size=12 slots=0 regs_local=1 regs_eval=1 bytes=249

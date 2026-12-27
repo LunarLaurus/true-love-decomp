@@ -294,3 +294,16 @@ nearest version that keeps the function's meaning, so some distances are further
 generated first attempt have still not been read against the disassembly.
 
 `cut` on the gate's output also hid results: a long decorated name pushes the `DISTANCE` fields past any short limit.
+
+## Inline assembly inside C++ functions (open)
+
+0x403110 and 0x403210 are ordinary C++ member functions with a block of hand-written assembly in the middle: a
+`rep movsb`, `movsw`, `movsd` row copy, and a `lodsb` and `loop` transparent copy. They have compiler prologues and call
+other functions, so they are not assembly routines, and no C source produces the block. They stay `OPEN` with correct C.
+To judge such a function Reddington would need a way to accept a reviewed assembly block, which this project's rules do
+not allow today. That is the maintainer's decision.
+
+## Identical returns that are not merged (open)
+
+0x4148f0 and 0x414b40 keep a separate copy of each `return 0` path in the original. Every spelling and flag set tried
+here merges them into one, so both stay short or long by the size of the copies.

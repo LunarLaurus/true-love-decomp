@@ -12,6 +12,8 @@
 // SYMBOL: ??0CFile@@QAE@PBDI@Z|cleanup:4
 // 0x0042781f MATCH flags=/O1 /GX size=8
 // SYMBOL: ??0CFile@@QAE@PBDI@Z|cleanup:5
+// 0x00427827 MATCH flags=/O1 /GX size=10
+// SYMBOL: ??0CFile@@QAE@PBDI@Z|cleanup:6
 extern "C" const char* g_0042f828;
 class CString
 {

@@ -2,6 +2,8 @@
 // SYMBOL: ??0CArchive@@QAE@PAVCFile@@IHPAX@Z
 // 0x00427a00 MATCH flags=/O1 /GX size=11
 // SYMBOL: ??0CArchive@@QAE@PAVCFile@@IHPAX@Z|cleanup:0
+// 0x00427a0b MATCH flags=/O1 /GX size=10
+// SYMBOL: ??0CArchive@@QAE@PAVCFile@@IHPAX@Z|cleanup:1
 void* __cdecl operator new(unsigned int);
 
 class CString

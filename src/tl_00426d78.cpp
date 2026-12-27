@@ -2,6 +2,8 @@
 // SYMBOL: ??1CWinThread@@UAE@XZ
 // 0x00427618 MATCH flags=/O1 /GX size=8
 // SYMBOL: ??1CWinThread@@UAE@XZ|cleanup:0
+// 0x00427620 MATCH flags=/O1 /GX size=10
+// SYMBOL: ??1CWinThread@@UAE@XZ|cleanup:1
 extern "C" __declspec(dllimport) int __stdcall CloseHandle(void*);
 
 class CWinThread;

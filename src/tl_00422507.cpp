@@ -2,6 +2,8 @@
 // SYMBOL: ??1CArchive@@QAE@XZ
 // 0x00427a18 MATCH flags=/O1 /GX size=11
 // SYMBOL: ??1CArchive@@QAE@XZ|cleanup:0
+// 0x00427a23 MATCH flags=/O1 /GX size=10
+// SYMBOL: ??1CArchive@@QAE@XZ|cleanup:1
 class CString
 {
 public:

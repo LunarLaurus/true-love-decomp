@@ -2,6 +2,8 @@
 // SYMBOL: ?OnToolTipText@CFrameWnd@@QAEHIPAUtagNMHDR@@PAJ@Z
 // 0x004279c4 MATCH flags=/O1 /GX size=8
 // SYMBOL: ?OnToolTipText@CFrameWnd@@QAEHIPAUtagNMHDR@@PAJ@Z|cleanup:0
+// 0x004279cc MATCH flags=/O1 /GX size=10
+// SYMBOL: ?OnToolTipText@CFrameWnd@@QAEHIPAUtagNMHDR@@PAJ@Z|cleanup:1
 extern "C" __declspec(dllimport) int __stdcall GetDlgCtrlID(void*);
 extern "C" __declspec(dllimport) char* __stdcall lstrcpynA(char*, const char*, int);
 extern "C" __declspec(dllimport) int __stdcall SetWindowPos(void*, void*, int, int, int, int, unsigned int);

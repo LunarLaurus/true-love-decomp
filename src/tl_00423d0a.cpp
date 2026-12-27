@@ -2,6 +2,8 @@
 // SYMBOL: ?LoadFrame@CFrameWnd@@QAEHIKPAVCWnd@@PAUCCreateContext@@@Z
 // 0x00427974 MATCH flags=/O1 /GX size=8
 // SYMBOL: ?LoadFrame@CFrameWnd@@QAEHIKPAVCWnd@@PAUCCreateContext@@@Z|cleanup:0
+// 0x0042797c MATCH flags=/O1 /GX size=10
+// SYMBOL: ?LoadFrame@CFrameWnd@@QAEHIKPAVCWnd@@PAUCCreateContext@@@Z|cleanup:1
 extern "C" const char* g_0042f828;
 class CString
 {

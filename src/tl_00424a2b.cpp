@@ -2,6 +2,8 @@
 // SYMBOL: ?fn_00424a2b@CApp@@QAEXXZ
 // 0x004279b0 MATCH flags=/O1 /GX size=8
 // SYMBOL: ?fn_00424a2b@CApp@@QAEXXZ|cleanup:0
+// 0x004279b8 MATCH flags=/O1 /GX size=10
+// SYMBOL: ?fn_00424a2b@CApp@@QAEXXZ|cleanup:1
 class CPtrList
 {
 public:

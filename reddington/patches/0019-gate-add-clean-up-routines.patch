@@ -1,0 +1,380 @@
+From 30ce6e08c20044fd3637b1e31006a490d76f6661 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:25:54 +0000
+Subject: [PATCH] gate: add the clean-up routines that come with a parent
+
+cleanups reads each source's unwind table in the target, gates every routine no
+source heads yet and writes a MATCH header for those that are SAME. No list of
+addresses is needed.
+---
+ cmd/reddington-x86gate/cleanups.go            | 128 ++++++++++++++++++
+ cmd/reddington-x86gate/cleanups_test.go       |  15 ++
+ cmd/reddington-x86gate/main.go                |   2 +
+ docs/X86-GATE.md                              |   6 +
+ docs/settings.md                              |   2 +-
+ internal/adapters/x86/gate/frameroutines.go   | 102 ++++++++++++++
+ .../adapters/x86/gate/frameroutines_test.go   |  16 +++
+ .../common/.claude/skills/reddington/SKILL.md |   1 +
+ internal/settings/catalog_x86gate.go          |   2 +-
+ 9 files changed, 272 insertions(+), 2 deletions(-)
+ create mode 100644 cmd/reddington-x86gate/cleanups.go
+ create mode 100644 cmd/reddington-x86gate/cleanups_test.go
+ create mode 100644 internal/adapters/x86/gate/frameroutines.go
+ create mode 100644 internal/adapters/x86/gate/frameroutines_test.go
+
+diff --git a/cmd/reddington-x86gate/cleanups.go b/cmd/reddington-x86gate/cleanups.go
+new file mode 100644
+index 0000000..270c4b7
+--- /dev/null
++++ b/cmd/reddington-x86gate/cleanups.go
+@@ -0,0 +1,128 @@
++package main
++
++import (
++	"context"
++	"flag"
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"regexp"
++	"strconv"
++	"strings"
++
++	"reddington/internal/adapters/x86/gate"
++	"reddington/internal/settings"
++)
++
++var headedAddress = regexp.MustCompile(`(?m)^// 0x([0-9a-fA-F]{8}) (?:MATCH|OPEN)\b`)
++
++// runCleanups adds the clean-up routines of exception frames to the sources that hold their parents. The compiler writes
++// them by itself, so a parent that is right brings them with it: each is found in the target through the parent's unwind
++// table, gated as "<symbol>|cleanup:N", and headed in the parent's source only when the gate says SAME.
++func runCleanups(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
++	fl := flag.NewFlagSet("reddington-x86gate cleanups", flag.ContinueOnError)
++	fl.SetOutput(io.Discard)
++	c := addCommon(fl)
++	dir := c.set.String(settings.X86Sources)
++	fail := func(err error) int { return usageError(stderr, "cleanups: "+err.Error()) }
++	if err := parse(fl, args, c, namedFlag{"--sources", dir}); err != nil {
++		return fail(err)
++	}
++	paths, err := filepath.Glob(filepath.Join(*dir, "*.c*"))
++	if err != nil {
++		return fail(err)
++	}
++	cfg, err := c.loadShared(stderr)
++	if err != nil {
++		return fail(err)
++	}
++	texts := map[string]string{}
++	headed := map[uint32]bool{}
++	for _, path := range paths {
++		raw, err := os.ReadFile(path) //nolint:gosec // G304: a source of the folder the caller names
++		if err != nil {
++			return fail(err)
++		}
++		texts[path] = string(raw)
++		for _, m := range headedAddress.FindAllStringSubmatch(string(raw), -1) {
++			v, _ := strconv.ParseUint(m[1], 16, 32)
++			headed[uint32(v)] = true
++		}
++	}
++	added, files := 0, 0
++	for _, path := range paths {
++		text := texts[path]
++		first, _, _ := strings.Cut(text, "\n")
++		if keepHeader.FindStringSubmatch(first) == nil {
++			continue
++		}
++		fn, err := keptFunction(text, path)
++		if err != nil {
++			return fail(fmt.Errorf("%s: %w", path, err))
++		}
++		routines, err := gate.FrameRoutines(cfg.Target, fn)
++		if err != nil {
++			return fail(fmt.Errorf("%s: %w", path, err))
++		}
++		missing := false
++		for _, r := range routines {
++			missing = missing || !headed[r.Address]
++		}
++		if !missing {
++			continue
++		}
++		if err := gate.CheckSwitchesFor(*c.compiler, *c.objFormat, strings.Fields(fn.Flags)); err != nil {
++			return fail(fmt.Errorf("%s: %w", path, err))
++		}
++		cfg.Function = fn
++		parent, err := gate.Parent(context.Background(), cfg, runner)
++		if err != nil {
++			_, _ = fmt.Fprintf(stdout, "%s: %s\n", filepath.ToSlash(path), oneLine(err.Error()))
++			continue
++		}
++		var heads []string
++		for i, r := range routines {
++			if headed[r.Address] {
++				continue
++			}
++			symbol := parent + "|cleanup:" + strconv.Itoa(i)
++			one := cfg
++			one.Function.Address, one.Function.AddressText = r.Address, fmt.Sprintf("0x%08x", r.Address)
++			one.Function.Size, one.Function.Symbol = r.Size, symbol
++			v, err := gate.Check(context.Background(), one, runner)
++			if err != nil || !v.Same || v.Masked != 0 {
++				continue
++			}
++			heads = append(heads, fmt.Sprintf("// 0x%08x MATCH flags=%s size=%d", r.Address, fn.Flags, r.Size), "// SYMBOL: "+symbol)
++			headed[r.Address] = true
++		}
++		if len(heads) == 0 {
++			continue
++		}
++		if err := os.WriteFile(path, []byte(withRoutines(text, parent, heads)), 0o644); err != nil { //nolint:gosec // G306: a source
++			return fail(err)
++		}
++		added, files = added+len(heads)/2, files+1
++		_, _ = fmt.Fprintf(stdout, "%s: %d added\n", filepath.ToSlash(path), len(heads)/2)
++	}
++	_, _ = fmt.Fprintf(stdout, "%d clean-up routines added to %d sources\n", added, files)
++	return 0
++}
++
++// withRoutines puts the routines' headers behind the parent's own block of comments, and names the parent's symbol in
++// that block when it is not named yet, so that a function list pairs each header with its own symbol.
++func withRoutines(text, parent string, heads []string) string {
++	lines := strings.Split(text, "\n")
++	end := 1
++	for end < len(lines) && strings.HasPrefix(lines[end], "//") {
++		end++
++	}
++	out := []string{lines[0]}
++	if keepSymbol.FindString(strings.Join(lines[:end], "\n")) == "" {
++		out = append(out, "// SYMBOL: "+parent)
++	}
++	out = append(out, lines[1:end]...)
++	out = append(out, heads...)
++	return strings.Join(append(out, lines[end:]...), "\n")
++}
+diff --git a/cmd/reddington-x86gate/cleanups_test.go b/cmd/reddington-x86gate/cleanups_test.go
+new file mode 100644
+index 0000000..a10db33
+--- /dev/null
++++ b/cmd/reddington-x86gate/cleanups_test.go
+@@ -0,0 +1,15 @@
++package main
++
++import (
++	"testing"
++)
++
++func TestRoutinesGoBehindTheParentsHeaderWithItsSymbol(t *testing.T) {
++	got := withRoutines("// 0x00401000 MATCH flags=/O2 size=10\n// words\nint f();", "?f@@YAHXZ",
++		[]string{"// 0x00402000 MATCH flags=/O2 size=8", "// SYMBOL: ?f@@YAHXZ|cleanup:0"})
++	want := "// 0x00401000 MATCH flags=/O2 size=10\n// SYMBOL: ?f@@YAHXZ\n// words\n" +
++		"// 0x00402000 MATCH flags=/O2 size=8\n// SYMBOL: ?f@@YAHXZ|cleanup:0\nint f();"
++	if got != want {
++		t.Fatalf("got %q", got)
++	}
++}
+diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
+index d3458e6..72da77d 100644
+--- a/cmd/reddington-x86gate/main.go
++++ b/cmd/reddington-x86gate/main.go
+@@ -70,6 +70,8 @@ func run(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 			return runScore(args[1:], stdout, stderr, runner)
+ 		case "diff":
+ 			return runDiff(args[1:], stdout, stderr, runner)
++		case "cleanups":
++			return runCleanups(args[1:], stdout, stderr, runner)
+ 		case "keep":
+ 			return runKeep(args[1:], stdout, stderr, runner)
+ 		case "open":
+diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
+index 5957e85..3b1df06 100644
+--- a/docs/X86-GATE.md
++++ b/docs/X86-GATE.md
+@@ -559,6 +559,12 @@ to a shared header.
+ candidate's (`+`). Registers are as they are, addresses and call targets read `A`, and a jump shows its offset in the
+ function. The output is a disassembly of the program: read it, do not commit it.
+ 
++## `cleanups`: the routines that come with a parent
++
++`cleanups --sources src` reads, for each source, the unwind table of its function in the target, and gates every clean-up
++routine and frame handler that no source heads yet as `<symbol>|cleanup:N`. Those that say `SAME` get a `MATCH` header
++behind the parent's. No function list and no addresses are needed. Visual C++ frames only.
++
+ ## `port`: use what another program already matched
+ 
+ Two releases of a program, or two programs built from shared sources, hold many of the same functions at other addresses.
+diff --git a/docs/settings.md b/docs/settings.md
+index 75671e5..011741d 100644
+--- a/docs/settings.md
++++ b/docs/settings.md
+@@ -360,7 +360,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.shard | --shard | flag only: a per-run argument | 0/1 | string | the part of the functions this process takes, i/n with i from 0; one process compiles one file at a time |
+ | x86gate.solved | --solved | flag only: a per-run argument | empty | list | port: a function list of another program or release whose sources are tried on this one; repeat for several |
+ | x86gate.source_dir | --source-dir | flag only: a per-run argument | empty | string | open: for a 16-bit program, the repository folder its sources go in, such as src/simantw (default: src) |
+-| x86gate.sources | --sources | flag only: a per-run argument | empty | string | score: the folder whose OPEN sources are measured |
++| x86gate.sources | --sources | flag only: a per-run argument | empty | string | score, cleanups: the folder of sources to work through |
+ | x86gate.src | --src | flag only: a per-run argument | empty | string | open: a source folder whose MATCH header lines (// 0x00401234 MATCH) name matched functions to leave out |
+ | x86gate.strict_paths | --strict-paths | flag only: a gate strictness: the environment must not loosen it | empty | boolean | require the function list and symbol map to be outside the working directory |
+ | x86gate.suggest_symbols | --suggest-symbols | flag only: it only adds report lines | empty | boolean | after a verdict that is not SAME, print the address the target implies for each name the symbol map lacks; the verdict does not change |
+diff --git a/internal/adapters/x86/gate/frameroutines.go b/internal/adapters/x86/gate/frameroutines.go
+new file mode 100644
+index 0000000..91413f6
+--- /dev/null
++++ b/internal/adapters/x86/gate/frameroutines.go
+@@ -0,0 +1,102 @@
++package gate
++
++import (
++	"context"
++	"encoding/binary"
++	"errors"
++	"slices"
++)
++
++// Routine is one clean-up routine of a function compiled with C++ exception handling, where the target has it.
++type Routine struct {
++	Address uint32
++	Size    int
++}
++
++// frameInfoMagic starts the FuncInfo table Visual C++ 5 and 6 write for a frame handler.
++const frameInfoMagic = 0x19930520
++
++// maxStates bounds the states of one unwind table: a larger count means the bytes are no such table.
++const maxStates = 4096
++
++// FrameRoutines reads where the target keeps the clean-up routines of the function at fn, in the order the compiler
++// writes them: each unwind action by address, then the frame handler. A function with no C++ frame has none, and no
++// error. The routines lie one behind the other, so each ends where the next begins; the handler is 10 bytes.
++func FrameRoutines(target string, fn Function) ([]Routine, error) {
++	img, code, err := readTarget(target, fn)
++	if err != nil {
++		return nil, err
++	}
++	word := func(va uint32) (uint32, bool) {
++		b, err := img.ReadAt(va, 4)
++		if err != nil {
++			return 0, false
++		}
++		return binary.LittleEndian.Uint32(b), true
++	}
++	handler := frameHandler(code)
++	if handler == 0 {
++		return nil, nil
++	}
++	// The handler is "mov eax, info; jmp __CxxFrameHandler".
++	stub, err := img.ReadAt(handler, 10)
++	if err != nil || stub[0] != 0xb8 || stub[5] != 0xe9 {
++		return nil, nil
++	}
++	info := binary.LittleEndian.Uint32(stub[1:5])
++	magic, ok := word(info)
++	states, ok2 := word(info + 4)
++	table, ok3 := word(info + 8)
++	if !ok || !ok2 || !ok3 || magic != frameInfoMagic || states > maxStates {
++		return nil, nil
++	}
++	var actions []uint32
++	for i := uint32(0); i < states; i++ {
++		action, ok := word(table + 8*i + 4)
++		if !ok {
++			return nil, errors.New("the unwind table leaves the image")
++		}
++		if action != 0 && action < handler {
++			actions = append(actions, action)
++		}
++	}
++	slices.Sort(actions)
++	actions = slices.Compact(actions)
++	var out []Routine
++	for i, a := range actions {
++		end := handler
++		if i+1 < len(actions) {
++			end = actions[i+1]
++		}
++		out = append(out, Routine{Address: a, Size: int(end - a)})
++	}
++	return append(out, Routine{Address: handler, Size: len(stub)}), nil
++}
++
++// frameHandler finds the handler a prologue installs: "push -1; push handler" among the first instructions, or
++// "mov eax, handler; call __EH_prolog" at the start. It returns 0 when there is neither.
++func frameHandler(code []byte) uint32 {
++	for i := 0; i <= 16 && i+7 <= len(code); i++ {
++		if code[i] == 0x6a && code[i+1] == 0xff && code[i+2] == 0x68 {
++			return binary.LittleEndian.Uint32(code[i+3 : i+7])
++		}
++	}
++	if len(code) >= 6 && code[0] == 0xb8 && code[5] == 0xe8 {
++		return binary.LittleEndian.Uint32(code[1:5])
++	}
++	return 0
++}
++
++// Parent compiles a source and returns the compiler's own name for the function, which its clean-up routines are
++// selected by.
++func Parent(ctx context.Context, cfg Config, run Runner) (string, error) {
++	obj, err := Compile(ctx, cfg, run)
++	if err != nil {
++		return "", err
++	}
++	f, err := Select(obj, cfg.Function)
++	if err != nil {
++		return "", err
++	}
++	return f.Name, nil
++}
+diff --git a/internal/adapters/x86/gate/frameroutines_test.go b/internal/adapters/x86/gate/frameroutines_test.go
+new file mode 100644
+index 0000000..07e978c
+--- /dev/null
++++ b/internal/adapters/x86/gate/frameroutines_test.go
+@@ -0,0 +1,16 @@
++package gate
++
++import "testing"
++
++func TestFrameHandlerIsReadFromEitherPrologue(t *testing.T) {
++	pushed := []byte{0x64, 0xa1, 0, 0, 0, 0, 0x6a, 0xff, 0x68, 0x78, 0x56, 0x34, 0x12, 0x50}
++	called := []byte{0xb8, 0x78, 0x56, 0x34, 0x12, 0xe8, 0, 0, 0, 0}
++	for _, code := range [][]byte{pushed, called} {
++		if got := frameHandler(code); got != 0x12345678 {
++			t.Errorf("%x: handler %#x", code, got)
++		}
++	}
++	if got := frameHandler([]byte{0x55, 0x8b, 0xec, 0xc3}); got != 0 {
++		t.Errorf("a function with no frame has handler %#x", got)
++	}
++}
+diff --git a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+index fff19ca..1dd2686 100644
+--- a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
++++ b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+@@ -36,6 +36,7 @@ section the first time you use a command in a session.
+ | keep an attempt only when it matches or comes strictly nearer than the one kept | `keep` |
+ | see which open sources now match, and which are nearest | `score` |
+ | see where the compiled instructions differ from the target | `diff` |
++| add the exception clean-up routines that come with matched parents | `cleanups` |
+ | reuse the matches of another release or program | `port` |
+ | prove a whole list | `regress` |
+ | prove the image, with the compiled bytes in it | `stitch` |
+diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
+index 38adccd..88f49c0 100644
+--- a/internal/settings/catalog_x86gate.go
++++ b/internal/settings/catalog_x86gate.go
+@@ -83,7 +83,7 @@ var (
+ 		Help: "keep: what still differs, written on the OPEN line"})
+ 	// X86Sources is the folder score measures.
+ 	X86Sources = define(Spec{Key: "x86gate.sources", Command: "reddington-x86gate", Flag: "sources", FlagOnly: "a per-run argument",
+-		Help: "score: the folder whose OPEN sources are measured"})
++		Help: "score, cleanups: the folder of sources to work through"})
+ 	// X86FlagsFile is the switch override file.
+ 	X86FlagsFile = define(Spec{Key: "x86gate.flags_file", Command: "reddington-x86gate", Flag: "flags-file",
+ 		Default: ".reddington/flags", FlagOnly: "it selects the switch set the gate compares",
+-- 
+2.43.0
+

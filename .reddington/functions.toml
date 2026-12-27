@@ -7393,6 +7393,22 @@ flags = "/O2 /GX"
 symbol = "??1Dialog@@UAE@XZ|cleanup:5"
 
 [[function]]
+name = "tl_00401370_00426f1b"
+source = "src/tl_00401370.cpp"
+address = "0x00426f1b"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00401370@S@@QAEHXZ|cleanup:1"
+
+[[function]]
+name = "tl_00401370_00426f26"
+source = "src/tl_00401370.cpp"
+address = "0x00426f26"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00401370@S@@QAEHXZ|cleanup:2"
+
+[[function]]
 name = "tl_004017b0_00426f60"
 source = "src/tl_004017b0.cpp"
 address = "0x00426f60"
@@ -8345,6 +8361,30 @@ flags = "/O2 /GX"
 symbol = "fn_00413e10|cleanup:1"
 
 [[function]]
+name = "tl_00413fd0_00427580"
+source = "src/tl_00413fd0.cpp"
+address = "0x00427580"
+size = 8
+flags = "/O2 /GX"
+symbol = "?fn_00413fd0@Script@@QAEPAUImage@@PBDPAUSize@@PAULogPalette@@H@Z|cleanup:0"
+
+[[function]]
+name = "tl_00413fd0_00427588"
+source = "src/tl_00413fd0.cpp"
+address = "0x00427588"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00413fd0@Script@@QAEPAUImage@@PBDPAUSize@@PAULogPalette@@H@Z|cleanup:1"
+
+[[function]]
+name = "tl_00413fd0_00427593"
+source = "src/tl_00413fd0.cpp"
+address = "0x00427593"
+size = 10
+flags = "/O2 /GX"
+symbol = "?fn_00413fd0@Script@@QAEPAUImage@@PBDPAUSize@@PAULogPalette@@H@Z|cleanup:2"
+
+[[function]]
 name = "tl_00426d28_004275a0"
 source = "src/tl_00426d28.cpp"
 address = "0x004275a0"
@@ -8353,12 +8393,28 @@ flags = "/O1 /GX"
 symbol = "??1_AFX_WIN_STATE@@UAE@XZ|cleanup:0"
 
 [[function]]
+name = "tl_00426d28_004275a8"
+source = "src/tl_00426d28.cpp"
+address = "0x004275a8"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1_AFX_WIN_STATE@@UAE@XZ|cleanup:1"
+
+[[function]]
 name = "tl_004253e6_004275b4"
 source = "src/tl_004253e6.cpp"
 address = "0x004275b4"
 size = 8
 flags = "/O1 /GX"
 symbol = "??0CWinApp@@QAE@PBD@Z|cleanup:0"
+
+[[function]]
+name = "tl_004253e6_004275bc"
+source = "src/tl_004253e6.cpp"
+address = "0x004275bc"
+size = 10
+flags = "/O1 /GX"
+symbol = "??0CWinApp@@QAE@PBD@Z|cleanup:1"
 
 [[function]]
 name = "tl_004256f3_004275dc"
@@ -8385,6 +8441,14 @@ flags = "/O1 /GX"
 symbol = "?fn_00422cad@@YGHIII@Z|cleanup:0"
 
 [[function]]
+name = "tl_00422cad_004275f8"
+source = "src/tl_00422cad.cpp"
+address = "0x004275f8"
+size = 10
+flags = "/O1 /GX"
+symbol = "?fn_00422cad@@YGHIII@Z|cleanup:1"
+
+[[function]]
 name = "tl_00425740_00427604"
 source = "src/tl_00425740.cpp"
 address = "0x00427604"
@@ -8393,12 +8457,28 @@ flags = "/O1 /GX"
 symbol = "??0CWinThread@@QAE@XZ|cleanup:0"
 
 [[function]]
+name = "tl_00425740_0042760c"
+source = "src/tl_00425740.cpp"
+address = "0x0042760c"
+size = 10
+flags = "/O1 /GX"
+symbol = "??0CWinThread@@QAE@XZ|cleanup:1"
+
+[[function]]
 name = "tl_00426d78_00427618"
 source = "src/tl_00426d78.cpp"
 address = "0x00427618"
 size = 8
 flags = "/O1 /GX"
 symbol = "??1CWinThread@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_00426d78_00427620"
+source = "src/tl_00426d78.cpp"
+address = "0x00427620"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1CWinThread@@UAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_004257b5_0042762c"
@@ -8425,6 +8505,14 @@ flags = "/O1 /GX"
 symbol = "??1CCmdTarget@@UAE@XZ|cleanup:0"
 
 [[function]]
+name = "tl_0041d24d_00427648"
+source = "src/tl_0041d24d.cpp"
+address = "0x00427648"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1CCmdTarget@@UAE@XZ|cleanup:1"
+
+[[function]]
 name = "tl_0041db34_00427654"
 source = "src/tl_0041db34.cpp"
 address = "0x00427654"
@@ -8439,6 +8527,14 @@ address = "0x0042765c"
 size = 23
 flags = "/O1 /GX"
 symbol = "??H@YG?AVCString@@ABV0@0@Z|cleanup:1"
+
+[[function]]
+name = "tl_0041db34_00427673"
+source = "src/tl_0041db34.cpp"
+address = "0x00427673"
+size = 10
+flags = "/O1 /GX"
+symbol = "??H@YG?AVCString@@ABV0@0@Z|cleanup:2"
 
 [[function]]
 name = "tl_0041db9a_00427680"
@@ -8457,6 +8553,14 @@ flags = "/O1 /GX"
 symbol = "??H@YG?AVCString@@ABV0@PBD@Z|cleanup:1"
 
 [[function]]
+name = "tl_0041db9a_0042769f"
+source = "src/tl_0041db9a.cpp"
+address = "0x0042769f"
+size = 10
+flags = "/O1 /GX"
+symbol = "??H@YG?AVCString@@ABV0@PBD@Z|cleanup:2"
+
+[[function]]
 name = "tl_0041dc0e_004276ac"
 source = "src/tl_0041dc0e.cpp"
 address = "0x004276ac"
@@ -8473,12 +8577,28 @@ flags = "/O1 /GX"
 symbol = "??H@YG?AVCString@@PBDABV0@@Z|cleanup:1"
 
 [[function]]
+name = "tl_0041dc0e_004276cb"
+source = "src/tl_0041dc0e.cpp"
+address = "0x004276cb"
+size = 10
+flags = "/O1 /GX"
+symbol = "??H@YG?AVCString@@PBDABV0@@Z|cleanup:2"
+
+[[function]]
 name = "tl_0042595b_004276d8"
 source = "src/tl_0042595b.cpp"
 address = "0x004276d8"
 size = 8
 flags = "/O1 /GX"
 symbol = "??1_AFX_THREAD_STATE@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_0042595b_004276e0"
+source = "src/tl_0042595b.cpp"
+address = "0x004276e0"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1_AFX_THREAD_STATE@@UAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_00425a83_004276ec"
@@ -8497,12 +8617,28 @@ flags = "/O1 /GX"
 symbol = "??1AFX_MODULE_STATE@@UAE@XZ|cleanup:1"
 
 [[function]]
+name = "tl_00425a83_00427702"
+source = "src/tl_00425a83.cpp"
+address = "0x00427702"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1AFX_MODULE_STATE@@UAE@XZ|cleanup:2"
+
+[[function]]
 name = "tl_00425b32_0042770c"
 source = "src/tl_00425b32.cpp"
 address = "0x0042770c"
 size = 8
 flags = "/O1 /GX"
 symbol = "??1ThreadState@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_00425b32_00427714"
+source = "src/tl_00425b32.cpp"
+address = "0x00427714"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1ThreadState@@UAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_0041e4b9_0042772c"
@@ -8513,12 +8649,28 @@ flags = "/O1 /GX"
 symbol = "?fn_0041e4b9@@YGPAVCHandleMap@@H@Z|cleanup:0"
 
 [[function]]
+name = "tl_0041e4b9_00427736"
+source = "src/tl_0041e4b9.cpp"
+address = "0x00427736"
+size = 10
+flags = "/O1 /GX"
+symbol = "?fn_0041e4b9@@YGPAVCHandleMap@@H@Z|cleanup:1"
+
+[[function]]
 name = "tl_0041ff09_004277a4"
 source = "src/tl_0041ff09.cpp"
 address = "0x004277a4"
 size = 8
 flags = "/O1 /GX"
 symbol = "?ReflectLastMsg@CWnd@@SGHPAXPAJ@Z|cleanup:0"
+
+[[function]]
+name = "tl_0041ff09_004277ac"
+source = "src/tl_0041ff09.cpp"
+address = "0x004277ac"
+size = 10
+flags = "/O1 /GX"
+symbol = "?ReflectLastMsg@CWnd@@SGHPAXPAJ@Z|cleanup:1"
 
 [[function]]
 name = "tl_00425cbb_004277b8"
@@ -8617,6 +8769,14 @@ flags = "/O1 /GX"
 symbol = "??0CFile@@QAE@PBDI@Z|cleanup:5"
 
 [[function]]
+name = "tl_00420a0a_00427827"
+source = "src/tl_00420a0a.cpp"
+address = "0x00427827"
+size = 10
+flags = "/O1 /GX"
+symbol = "??0CFile@@QAE@PBDI@Z|cleanup:6"
+
+[[function]]
 name = "tl_00420aaa_00427834"
 source = "src/tl_00420aaa.cpp"
 address = "0x00427834"
@@ -8633,12 +8793,28 @@ flags = "/O1 /GX"
 symbol = "??1CFile@@UAE@XZ|cleanup:1"
 
 [[function]]
+name = "tl_00420aaa_00427847"
+source = "src/tl_00420aaa.cpp"
+address = "0x00427847"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1CFile@@UAE@XZ|cleanup:2"
+
+[[function]]
 name = "tl_00420e93_00427854"
 source = "src/tl_00420e93.cpp"
 address = "0x00427854"
 size = 8
 flags = "/O1 /GX"
 symbol = "?fn_00420e93@@YGHPADPBD@Z|cleanup:0"
+
+[[function]]
+name = "tl_00420e93_0042785c"
+source = "src/tl_00420e93.cpp"
+address = "0x0042785c"
+size = 10
+flags = "/O1 /GX"
+symbol = "?fn_00420e93@@YGHPADPBD@Z|cleanup:1"
 
 [[function]]
 name = "tl_00421d0d_0042787c"
@@ -8649,12 +8825,28 @@ flags = "/O1 /GX"
 symbol = "?fn_00421d0d@@YGPAVCHandleMap@@H@Z|cleanup:0"
 
 [[function]]
+name = "tl_00421d0d_00427886"
+source = "src/tl_00421d0d.cpp"
+address = "0x00427886"
+size = 10
+flags = "/O1 /GX"
+symbol = "?fn_00421d0d@@YGPAVCHandleMap@@H@Z|cleanup:1"
+
+[[function]]
 name = "tl_00421dfc_00427890"
 source = "src/tl_00421dfc.cpp"
 address = "0x00427890"
 size = 8
 flags = "/O1 /GX"
 symbol = "??1CDC@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_00421dfc_00427898"
+source = "src/tl_00421dfc.cpp"
+address = "0x00427898"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1CDC@@UAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_0042221b_004278a4"
@@ -8665,12 +8857,28 @@ flags = "/O1 /GX"
 symbol = "??0CPaintDC@@QAE@PAVCWnd@@@Z|cleanup:0"
 
 [[function]]
+name = "tl_0042221b_004278ac"
+source = "src/tl_0042221b.cpp"
+address = "0x004278ac"
+size = 10
+flags = "/O1 /GX"
+symbol = "??0CPaintDC@@QAE@PAVCWnd@@@Z|cleanup:1"
+
+[[function]]
 name = "tl_0042228d_004278b8"
 source = "src/tl_0042228d.cpp"
 address = "0x004278b8"
 size = 8
 flags = "/O1 /GX"
 symbol = "??1CPaintDC@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_0042228d_004278c0"
+source = "src/tl_0042228d.cpp"
+address = "0x004278c0"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1CPaintDC@@UAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_004222d4_004278cc"
@@ -8681,12 +8889,28 @@ flags = "/O1 /GX"
 symbol = "?fn_004222d4@@YGPAVCHandleMap@@H@Z|cleanup:0"
 
 [[function]]
+name = "tl_004222d4_004278d6"
+source = "src/tl_004222d4.cpp"
+address = "0x004278d6"
+size = 10
+flags = "/O1 /GX"
+symbol = "?fn_004222d4@@YGPAVCHandleMap@@H@Z|cleanup:1"
+
+[[function]]
 name = "tl_004223c8_004278e0"
 source = "src/tl_004223c8.cpp"
 address = "0x004278e0"
 size = 8
 flags = "/O1 /GX"
 symbol = "??0CBrush@@QAE@K@Z|cleanup:0"
+
+[[function]]
+name = "tl_004223c8_004278e8"
+source = "src/tl_004223c8.cpp"
+address = "0x004278e8"
+size = 10
+flags = "/O1 /GX"
+symbol = "??0CBrush@@QAE@K@Z|cleanup:1"
 
 [[function]]
 name = "tl_00425f27_004278f4"
@@ -8697,12 +8921,28 @@ flags = "/O1 /GX"
 symbol = "??1g_00429620@@UAE@XZ|cleanup:0"
 
 [[function]]
+name = "tl_00425f27_004278fc"
+source = "src/tl_00425f27.cpp"
+address = "0x004278fc"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1g_00429620@@UAE@XZ|cleanup:1"
+
+[[function]]
 name = "tl_00415092_00427908"
 source = "src/tl_00415092.cpp"
 address = "0x00427908"
 size = 8
 flags = "/O1 /GX"
 symbol = "??1g_00429620@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_00415092_00427910"
+source = "src/tl_00415092.cpp"
+address = "0x00427910"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1g_00429620@@UAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_004232ff_0042791c"
@@ -8729,6 +8969,14 @@ flags = "/O1 /GX"
 symbol = "??0CFrameWnd@@QAE@XZ|cleanup:2"
 
 [[function]]
+name = "tl_004232ff_0042793d"
+source = "src/tl_004232ff.cpp"
+address = "0x0042793d"
+size = 10
+flags = "/O1 /GX"
+symbol = "??0CFrameWnd@@QAE@XZ|cleanup:3"
+
+[[function]]
 name = "tl_004233dd_00427948"
 source = "src/tl_004233dd.cpp"
 address = "0x00427948"
@@ -8753,12 +9001,28 @@ flags = "/O1 /GX"
 symbol = "??1CFrameWnd@@UAE@XZ|cleanup:2"
 
 [[function]]
+name = "tl_004233dd_00427969"
+source = "src/tl_004233dd.cpp"
+address = "0x00427969"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1CFrameWnd@@UAE@XZ|cleanup:3"
+
+[[function]]
 name = "tl_00423d0a_00427974"
 source = "src/tl_00423d0a.cpp"
 address = "0x00427974"
 size = 8
 flags = "/O1 /GX"
 symbol = "?LoadFrame@CFrameWnd@@QAEHIKPAVCWnd@@PAUCCreateContext@@@Z|cleanup:0"
+
+[[function]]
+name = "tl_00423d0a_0042797c"
+source = "src/tl_00423d0a.cpp"
+address = "0x0042797c"
+size = 10
+flags = "/O1 /GX"
+symbol = "?LoadFrame@CFrameWnd@@QAEHIKPAVCWnd@@PAUCCreateContext@@@Z|cleanup:1"
 
 [[function]]
 name = "tl_00423f54_00427988"
@@ -8785,6 +9049,14 @@ flags = "/O1 /GX"
 symbol = "?OnSetMessageString@CFrameWnd@@QAEJIJ@Z|cleanup:0"
 
 [[function]]
+name = "tl_00424908_004279a4"
+source = "src/tl_00424908.cpp"
+address = "0x004279a4"
+size = 10
+flags = "/O1 /GX"
+symbol = "?OnSetMessageString@CFrameWnd@@QAEJIJ@Z|cleanup:1"
+
+[[function]]
 name = "tl_00424a2b_004279b0"
 source = "src/tl_00424a2b.cpp"
 address = "0x004279b0"
@@ -8793,12 +9065,28 @@ flags = "/O1 /GX"
 symbol = "?fn_00424a2b@CApp@@QAEXXZ|cleanup:0"
 
 [[function]]
+name = "tl_00424a2b_004279b8"
+source = "src/tl_00424a2b.cpp"
+address = "0x004279b8"
+size = 10
+flags = "/O1 /GX"
+symbol = "?fn_00424a2b@CApp@@QAEXXZ|cleanup:1"
+
+[[function]]
 name = "tl_00424b58_004279c4"
 source = "src/tl_00424b58.cpp"
 address = "0x004279c4"
 size = 8
 flags = "/O1 /GX"
 symbol = "?OnToolTipText@CFrameWnd@@QAEHIPAUtagNMHDR@@PAJ@Z|cleanup:0"
+
+[[function]]
+name = "tl_00424b58_004279cc"
+source = "src/tl_00424b58.cpp"
+address = "0x004279cc"
+size = 10
+flags = "/O1 /GX"
+symbol = "?OnToolTipText@CFrameWnd@@QAEHIPAUtagNMHDR@@PAJ@Z|cleanup:1"
 
 [[function]]
 name = "tl_00425fd6_004279d8"
@@ -8825,6 +9113,14 @@ flags = "/O1 /GX"
 symbol = "??1CMemFile@@UAE@XZ|cleanup:0"
 
 [[function]]
+name = "tl_00422dfa_004279f4"
+source = "src/tl_00422dfa.cpp"
+address = "0x004279f4"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1CMemFile@@UAE@XZ|cleanup:1"
+
+[[function]]
 name = "tl_0042242b_00427a00"
 source = "src/tl_0042242b.cpp"
 address = "0x00427a00"
@@ -8833,12 +9129,28 @@ flags = "/O1 /GX"
 symbol = "??0CArchive@@QAE@PAVCFile@@IHPAX@Z|cleanup:0"
 
 [[function]]
+name = "tl_0042242b_00427a0b"
+source = "src/tl_0042242b.cpp"
+address = "0x00427a0b"
+size = 10
+flags = "/O1 /GX"
+symbol = "??0CArchive@@QAE@PAVCFile@@IHPAX@Z|cleanup:1"
+
+[[function]]
 name = "tl_00422507_00427a18"
 source = "src/tl_00422507.cpp"
 address = "0x00427a18"
 size = 11
 flags = "/O1 /GX"
 symbol = "??1CArchive@@QAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_00422507_00427a23"
+source = "src/tl_00422507.cpp"
+address = "0x00427a23"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1CArchive@@QAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_004211b4_00427a3c"
@@ -8857,12 +9169,28 @@ flags = "/O1 /GX"
 symbol = "??1_AFX_CTL3D_STATE@@UAE@XZ|cleanup:0"
 
 [[function]]
+name = "tl_0042697e_00427a50"
+source = "src/tl_0042697e.cpp"
+address = "0x00427a50"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1_AFX_CTL3D_STATE@@UAE@XZ|cleanup:1"
+
+[[function]]
 name = "tl_004269bf_00427a5c"
 source = "src/tl_004269bf.cpp"
 address = "0x00427a5c"
 size = 8
 flags = "/O1 /GX"
 symbol = "??1_AFX_CTL3D_THREAD@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_004269bf_00427a64"
+source = "src/tl_004269bf.cpp"
+address = "0x00427a64"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1_AFX_CTL3D_THREAD@@UAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_0042142f_00427a70"
@@ -8879,6 +9207,14 @@ address = "0x00427a7b"
 size = 11
 flags = "/O1 /GX"
 symbol = "??0CHandleMap@@QAE@PAXHH@Z|cleanup:1"
+
+[[function]]
+name = "tl_0042142f_00427a86"
+source = "src/tl_0042142f.cpp"
+address = "0x00427a86"
+size = 10
+flags = "/O1 /GX"
+symbol = "??0CHandleMap@@QAE@PAXHH@Z|cleanup:2"
 
 [[function]]
 name = "tl_00421494_00427a90"
@@ -8905,12 +9241,28 @@ flags = "/O1 /GX"
 symbol = "??1CHandleMap@@UAE@XZ|cleanup:1"
 
 [[function]]
+name = "tl_00415282_00427ab2"
+source = "src/tl_00415282.cpp"
+address = "0x00427ab2"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1CHandleMap@@UAE@XZ|cleanup:2"
+
+[[function]]
 name = "tl_0041c899_00427ac8"
 source = "src/tl_0041c899.cpp"
 address = "0x00427ac8"
 size = 8
 flags = "/O1 /GX"
 symbol = "??1CMapPtrToPtr@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_0041c899_00427ad0"
+source = "src/tl_0041c899.cpp"
+address = "0x00427ad0"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1CMapPtrToPtr@@UAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_0041c6c9_00427adc"
@@ -8921,12 +9273,28 @@ flags = "/O1 /GX"
 symbol = "??1CPtrList@@UAE@XZ|cleanup:0"
 
 [[function]]
+name = "tl_0041c6c9_00427ae4"
+source = "src/tl_0041c6c9.cpp"
+address = "0x00427ae4"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1CPtrList@@UAE@XZ|cleanup:1"
+
+[[function]]
 name = "tl_004215b8_00427af0"
 source = "src/tl_004215b8.cpp"
 address = "0x00427af0"
 size = 10
 flags = "/O1 /GX"
 symbol = "?fn_004215b8@@YGPAVCHandleMap@@H@Z|cleanup:0"
+
+[[function]]
+name = "tl_004215b8_00427afa"
+source = "src/tl_004215b8.cpp"
+address = "0x00427afa"
+size = 10
+flags = "/O1 /GX"
+symbol = "?fn_004215b8@@YGPAVCHandleMap@@H@Z|cleanup:1"
 
 [[function]]
 name = "tl_00426ad7_00427b04"
@@ -8937,12 +9305,28 @@ flags = "/O1 /GX"
 symbol = "??1g_00429ee4@@UAE@XZ|cleanup:0"
 
 [[function]]
+name = "tl_00426ad7_00427b0c"
+source = "src/tl_00426ad7.cpp"
+address = "0x00427b0c"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1g_00429ee4@@UAE@XZ|cleanup:1"
+
+[[function]]
 name = "tl_00415405_00427b18"
 source = "src/tl_00415405.cpp"
 address = "0x00427b18"
 size = 8
 flags = "/O1 /GX"
 symbol = "??1g_00429ee4@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_00415405_00427b20"
+source = "src/tl_00415405.cpp"
+address = "0x00427b20"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1g_00429ee4@@UAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_0042169d_00427b2c"
@@ -8961,6 +9345,14 @@ flags = "/O1 /GX"
 symbol = "?fn_0042169d@@YG?AVCString@@XZ|cleanup:1"
 
 [[function]]
+name = "tl_0042169d_00427b4b"
+source = "src/tl_0042169d.cpp"
+address = "0x00427b4b"
+size = 10
+flags = "/O1 /GX"
+symbol = "?fn_0042169d@@YG?AVCString@@XZ|cleanup:2"
+
+[[function]]
 name = "tl_0042171f_00427b58"
 source = "src/tl_0042171f.cpp"
 address = "0x00427b58"
@@ -8977,6 +9369,14 @@ flags = "/O1 /GX"
 symbol = "?fn_0042171f@@YG?AVCString@@XZ|cleanup:1"
 
 [[function]]
+name = "tl_0042171f_00427b77"
+source = "src/tl_0042171f.cpp"
+address = "0x00427b77"
+size = 10
+flags = "/O1 /GX"
+symbol = "?fn_0042171f@@YG?AVCString@@XZ|cleanup:2"
+
+[[function]]
 name = "tl_004218cb_00427b84"
 source = "src/tl_004218cb.cpp"
 address = "0x00427b84"
@@ -8991,6 +9391,14 @@ address = "0x00427b8c"
 size = 8
 flags = "/O1 /GX"
 symbol = "?GetErrorMessage@CFileException@@UAEHPADIPAI@Z|cleanup:1"
+
+[[function]]
+name = "tl_004218cb_00427b94"
+source = "src/tl_004218cb.cpp"
+address = "0x00427b94"
+size = 10
+flags = "/O1 /GX"
+symbol = "?GetErrorMessage@CFileException@@UAEHPADIPAI@Z|cleanup:2"
 
 [[function]]
 name = "tl_0042196b_00427ba0"
@@ -9015,6 +9423,14 @@ address = "0x00427bb1"
 size = 11
 flags = "/O1 /GX"
 symbol = "?fn_0042196b@@YGXHJPBD@Z|cleanup:2"
+
+[[function]]
+name = "tl_0042196b_00427bbc"
+source = "src/tl_0042196b.cpp"
+address = "0x00427bbc"
+size = 10
+flags = "/O1 /GX"
+symbol = "?fn_0042196b@@YGXHJPBD@Z|cleanup:3"
 
 [[function]]
 name = "tl_0042290a_00427bc8"
@@ -9063,3 +9479,11 @@ address = "0x00427bf5"
 size = 11
 flags = "/O1 /GX"
 symbol = "?fn_004229aa@@YGXHPBD@Z|cleanup:2"
+
+[[function]]
+name = "tl_004229aa_00427c00"
+source = "src/tl_004229aa.cpp"
+address = "0x00427c00"
+size = 10
+flags = "/O1 /GX"
+symbol = "?fn_004229aa@@YGXHPBD@Z|cleanup:3"

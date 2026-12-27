@@ -2,6 +2,8 @@
 // SYMBOL: ?fn_00421d0d@@YGPAVCHandleMap@@H@Z
 // 0x0042787c MATCH flags=/O1 /GX size=10
 // SYMBOL: ?fn_00421d0d@@YGPAVCHandleMap@@H@Z|cleanup:0
+// 0x00427886 MATCH flags=/O1 /GX size=10
+// SYMBOL: ?fn_00421d0d@@YGPAVCHandleMap@@H@Z|cleanup:1
 extern "C" int g_004293d0;
 
 typedef int (__cdecl *PNH)(unsigned int);

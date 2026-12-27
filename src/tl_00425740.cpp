@@ -2,6 +2,8 @@
 // SYMBOL: ??0CWinThread@@QAE@XZ
 // 0x00427604 MATCH flags=/O1 /GX size=8
 // SYMBOL: ??0CWinThread@@QAE@XZ|cleanup:0
+// 0x0042760c MATCH flags=/O1 /GX size=10
+// SYMBOL: ??0CWinThread@@QAE@XZ|cleanup:1
 class CCmdTarget
 {
 public:

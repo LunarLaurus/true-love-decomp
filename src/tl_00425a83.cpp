@@ -4,6 +4,8 @@
 // SYMBOL: ??1AFX_MODULE_STATE@@UAE@XZ|cleanup:0
 // 0x004276f4 MATCH flags=/O1 /GX size=14
 // SYMBOL: ??1AFX_MODULE_STATE@@UAE@XZ|cleanup:1
+// 0x00427702 MATCH flags=/O1 /GX size=10
+// SYMBOL: ??1AFX_MODULE_STATE@@UAE@XZ|cleanup:2
 class __declspec(novtable) CNoTrackObject
 {
 public:

@@ -4,6 +4,8 @@
 // SYMBOL: ?fn_0042169d@@YG?AVCString@@XZ|cleanup:0
 // 0x00427b34 MATCH flags=/O1 /GX size=23
 // SYMBOL: ?fn_0042169d@@YG?AVCString@@XZ|cleanup:1
+// 0x00427b4b MATCH flags=/O1 /GX size=10
+// SYMBOL: ?fn_0042169d@@YG?AVCString@@XZ|cleanup:2
 extern "C" const char* g_0042f828;
 class CString
 {

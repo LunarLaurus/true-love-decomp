@@ -2,6 +2,8 @@
 // SYMBOL: ??1CMemFile@@UAE@XZ
 // 0x004279ec MATCH flags=/O1 /GX size=8
 // SYMBOL: ??1CMemFile@@UAE@XZ|cleanup:0
+// 0x004279f4 MATCH flags=/O1 /GX size=10
+// SYMBOL: ??1CMemFile@@UAE@XZ|cleanup:1
 class CFile
 {
 public:

@@ -2,6 +2,8 @@
 // SYMBOL: ?ReflectLastMsg@CWnd@@SGHPAXPAJ@Z
 // 0x004277a4 MATCH flags=/O1 /GX size=8
 // SYMBOL: ?ReflectLastMsg@CWnd@@SGHPAXPAJ@Z|cleanup:0
+// 0x004277ac MATCH flags=/O1 /GX size=10
+// SYMBOL: ?ReflectLastMsg@CWnd@@SGHPAXPAJ@Z|cleanup:1
 extern "C" __declspec(dllimport) void* __stdcall GetParent(void*);
 
 class CMapPtrToPtr

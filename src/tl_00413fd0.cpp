@@ -4,6 +4,12 @@
 // Tried: nested and early returns, goto exits, result variables, flag sets, read-operator spellings, width/height spellings.
 // Names of the types and members are guesses from how the bytes are used.
 // DISTANCE order=138 size=44 slots=1 regs_local=32 regs_eval=83 bytes=1602
+// 0x00427580 MATCH flags=/O2 /GX size=8
+// SYMBOL: ?fn_00413fd0@Script@@QAEPAUImage@@PBDPAUSize@@PAULogPalette@@H@Z|cleanup:0
+// 0x00427588 MATCH flags=/O2 /GX size=11
+// SYMBOL: ?fn_00413fd0@Script@@QAEPAUImage@@PBDPAUSize@@PAULogPalette@@H@Z|cleanup:1
+// 0x00427593 MATCH flags=/O2 /GX size=10
+// SYMBOL: ?fn_00413fd0@Script@@QAEPAUImage@@PBDPAUSize@@PAULogPalette@@H@Z|cleanup:2
 class CFile;
 
 class CDC

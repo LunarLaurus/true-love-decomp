@@ -2,6 +2,8 @@
 // SYMBOL: ?fn_00420e93@@YGHPADPBD@Z
 // 0x00427854 MATCH flags=/O1 /GX size=8
 // SYMBOL: ?fn_00420e93@@YGHPADPBD@Z|cleanup:0
+// 0x0042785c MATCH flags=/O1 /GX size=10
+// SYMBOL: ?fn_00420e93@@YGHPADPBD@Z|cleanup:1
 extern "C" const char* g_0042f828;
 extern "C" __declspec(dllimport) unsigned long __stdcall GetFullPathNameA(const char*, unsigned long, char*, char**);
 extern "C" __declspec(dllimport) char* __stdcall lstrcpynA(char*, const char*, int);

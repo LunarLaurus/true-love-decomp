@@ -2,6 +2,8 @@
 // SYMBOL: ??1ThreadState@@UAE@XZ
 // 0x0042770c MATCH flags=/O1 /GX size=8
 // SYMBOL: ??1ThreadState@@UAE@XZ|cleanup:0
+// 0x00427714 MATCH flags=/O1 /GX size=10
+// SYMBOL: ??1ThreadState@@UAE@XZ|cleanup:1
 extern void fn_0041de52(void*);
 
 class CHandleMap

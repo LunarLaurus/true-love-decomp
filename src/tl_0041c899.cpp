@@ -2,6 +2,8 @@
 // SYMBOL: ??1CMapPtrToPtr@@UAE@XZ
 // 0x00427ac8 MATCH flags=/O1 /GX size=8
 // SYMBOL: ??1CMapPtrToPtr@@UAE@XZ|cleanup:0
+// 0x00427ad0 MATCH flags=/O1 /GX size=10
+// SYMBOL: ??1CMapPtrToPtr@@UAE@XZ|cleanup:1
 class __declspec(novtable) CObject
 {
 public:

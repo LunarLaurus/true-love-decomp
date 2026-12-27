@@ -4,6 +4,8 @@
 // SYMBOL: ??H@YG?AVCString@@ABV0@PBD@Z|cleanup:0
 // 0x00427688 MATCH flags=/O1 /GX size=23
 // SYMBOL: ??H@YG?AVCString@@ABV0@PBD@Z|cleanup:1
+// 0x0042769f MATCH flags=/O1 /GX size=10
+// SYMBOL: ??H@YG?AVCString@@ABV0@PBD@Z|cleanup:2
 extern "C" const char* g_0042f828;
 extern "C" __declspec(dllimport) int __stdcall lstrlenA(const char*);
 

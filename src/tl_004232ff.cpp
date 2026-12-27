@@ -6,6 +6,8 @@
 // SYMBOL: ??0CFrameWnd@@QAE@XZ|cleanup:1
 // 0x0042792f MATCH flags=/O1 /GX size=14
 // SYMBOL: ??0CFrameWnd@@QAE@XZ|cleanup:2
+// 0x0042793d MATCH flags=/O1 /GX size=10
+// SYMBOL: ??0CFrameWnd@@QAE@XZ|cleanup:3
 extern void fn_0041de52(void*);
 extern "C" const char* g_0042f828;
 extern "C" __declspec(dllimport) int __stdcall SetRectEmpty(void*);

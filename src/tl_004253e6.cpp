@@ -2,6 +2,8 @@
 // SYMBOL: ??0CWinApp@@QAE@PBD@Z
 // 0x004275b4 MATCH flags=/O1 /GX size=8
 // SYMBOL: ??0CWinApp@@QAE@PBD@Z|cleanup:0
+// 0x004275bc MATCH flags=/O1 /GX size=10
+// SYMBOL: ??0CWinApp@@QAE@PBD@Z|cleanup:1
 extern "C" __declspec(dllimport) void* __stdcall GetCurrentThread();
 extern "C" __declspec(dllimport) unsigned long __stdcall GetCurrentThreadId();
 extern "C" char* __cdecl _strdup(const char*);

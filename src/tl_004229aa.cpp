@@ -6,6 +6,8 @@
 // SYMBOL: ?fn_004229aa@@YGXHPBD@Z|cleanup:1
 // 0x00427bf5 MATCH flags=/O1 /GX size=11
 // SYMBOL: ?fn_004229aa@@YGXHPBD@Z|cleanup:2
+// 0x00427c00 MATCH flags=/O1 /GX size=10
+// SYMBOL: ?fn_004229aa@@YGXHPBD@Z|cleanup:3
 extern "C" const char* g_0042f828;
 class CException
 {

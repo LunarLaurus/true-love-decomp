@@ -23,5 +23,6 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0016 | New command `score`: gates every `OPEN` source of a folder and lists them nearest first, the ones that now match on top. 67 open functions take 6 seconds. |
 | 0017 | `keep` and `score` read the switches from the first header line, so a source that also heads its clean-up routines is measured. |
 | 0018 | New command `diff`: the target's instructions beside a source's, registers kept, addresses masked. Replaces a project script. |
+| 0019 | New command `cleanups`: finds each function's exception clean-up routines through the target's unwind table and heads those that are `SAME`. Replaces three project scripts, and found 53 routines they had missed. |
 
 The patches change Reddington code, which is under the Apache License 2.0.

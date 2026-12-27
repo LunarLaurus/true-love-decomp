@@ -4,6 +4,8 @@
 // SYMBOL: ??1CHandleMap@@UAE@XZ|cleanup:0
 // 0x00427aa7 MATCH flags=/O1 /GX size=11
 // SYMBOL: ??1CHandleMap@@UAE@XZ|cleanup:1
+// 0x00427ab2 MATCH flags=/O1 /GX size=10
+// SYMBOL: ??1CHandleMap@@UAE@XZ|cleanup:2
 class CMapPtrToPtr
 {
 public:

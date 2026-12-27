@@ -2,6 +2,8 @@
 // SYMBOL: ?OnSetMessageString@CFrameWnd@@QAEJIJ@Z
 // 0x0042799c MATCH flags=/O1 /GX size=8
 // SYMBOL: ?OnSetMessageString@CFrameWnd@@QAEJIJ@Z|cleanup:0
+// 0x004279a4 MATCH flags=/O1 /GX size=10
+// SYMBOL: ?OnSetMessageString@CFrameWnd@@QAEJIJ@Z|cleanup:1
 extern "C" const char* g_0042f828;
 class CString
 {

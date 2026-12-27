@@ -4,6 +4,8 @@
 // SYMBOL: ?GetErrorMessage@CFileException@@UAEHPADIPAI@Z|cleanup:0
 // 0x00427b8c MATCH flags=/O1 /GX size=8
 // SYMBOL: ?GetErrorMessage@CFileException@@UAEHPADIPAI@Z|cleanup:1
+// 0x00427b94 MATCH flags=/O1 /GX size=10
+// SYMBOL: ?GetErrorMessage@CFileException@@UAEHPADIPAI@Z|cleanup:2
 extern "C" const char* g_0042f828;
 extern "C" __declspec(dllimport) char* __stdcall lstrcpynA(char*, const char*, int);
 

@@ -2,6 +2,8 @@
 // SYMBOL: ??0CPaintDC@@QAE@PAVCWnd@@@Z
 // 0x004278a4 MATCH flags=/O1 /GX size=8
 // SYMBOL: ??0CPaintDC@@QAE@PAVCWnd@@@Z|cleanup:0
+// 0x004278ac MATCH flags=/O1 /GX size=10
+// SYMBOL: ??0CPaintDC@@QAE@PAVCWnd@@@Z|cleanup:1
 extern "C" __declspec(dllimport) void* __stdcall BeginPaint(void*, void*);
 extern "C" __declspec(dllimport) int __stdcall EndPaint(void*, void*);
 

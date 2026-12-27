@@ -1,0 +1,10 @@
+# Reddington patches for upstream
+
+Local changes made while matching, waiting to go upstream. Apply in number order from a Reddington checkout with
+`git apply`.
+
+| Patch | What it does |
+| --- | --- |
+| 0001 | Gate: trim the padding after a backward jump or a jump table. Draft: ignore `fs:[0]` in exception frames. New gate flag `--suggest-symbols`. |
+
+The patches change Reddington code, which is under the Apache License 2.0.

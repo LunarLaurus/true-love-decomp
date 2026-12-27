@@ -1,0 +1,356 @@
+diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
+index 264073a..4a239ef 100644
+--- a/cmd/reddington-x86gate/main.go
++++ b/cmd/reddington-x86gate/main.go
+@@ -80,7 +80,7 @@ type common struct {
+ 	compilerProgram, compilerKind, symbolsFile                      *string
+ 	functionsSHA, symbolsSHA                                        *string
+ 	maxMasked                                                       *int
+-	strictPaths, fromNames, fromHeader, movedBlocks                 *bool
++	strictPaths, fromNames, fromHeader, movedBlocks, suggestSymbols *bool
+ 	includeDirs, importLibs                                         *[]string
+ }
+ 
+@@ -106,6 +106,7 @@ func addCommon(fs *flag.FlagSet) *common {
+ 		fromHeader:      set.Bool(settings.X86FlagsFromHeader),
+ 		fromNames:       set.Bool(settings.X86SymbolsFromNames),
+ 		movedBlocks:     set.Bool(settings.X86MovedBlocks),
++		suggestSymbols:  set.Bool(settings.X86SuggestSymbols),
+ 		symbolsFile:     set.String(settings.X86SymbolsFile),
+ 	}
+ }
+@@ -214,6 +215,9 @@ func runSingle(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+ 		return usageError(stderr, "read switch override: "+err.Error())
+ 	}
+ 
++	if *c.suggestSymbols {
++		cfg.Suggestions = &gate.Suggestions{}
++	}
+ 	verdict, err := gate.Check(context.Background(), cfg, runner)
+ 	var compileErr *gate.CompileError
+ 	var refused *gate.RefusedError
+@@ -235,6 +239,9 @@ func runSingle(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+ 		line += "; DISTANCE " + verdict.Distance.String()
+ 	}
+ 	_, _ = fmt.Fprintln(stdout, line)
++	for _, suggestion := range cfg.Suggestions.Lines() {
++		_, _ = fmt.Fprintln(stdout, suggestion)
++	}
+ 	return 1
+ }
+ 
+diff --git a/docs/settings.md b/docs/settings.md
+index 965106f..0305632 100644
+--- a/docs/settings.md
++++ b/docs/settings.md
+@@ -360,6 +360,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.source_dir | --source-dir | flag only: a per-run argument | empty | string | open: for a 16-bit program, the repository folder its sources go in, such as src/simantw (default: src) |
+ | x86gate.src | --src | flag only: a per-run argument | empty | string | open: a source folder whose MATCH header lines (// 0x00401234 MATCH) name matched functions to leave out |
+ | x86gate.strict_paths | --strict-paths | flag only: a gate strictness: the environment must not loosen it | empty | boolean | require the function list and symbol map to be outside the working directory |
++| x86gate.suggest_symbols | --suggest-symbols | flag only: it only adds report lines | empty | boolean | after a verdict that is not SAME, print the address the target implies for each name the symbol map lacks; the verdict does not change |
+ | x86gate.symbols | --symbols | flag only: it selects what the gate compares | empty | string | symbol map used to resolve calls and globals: TOML of names and addresses, or a 16-bit program's .SYM file |
+ | x86gate.symbols_from_names | --symbols-from-names | flag only: it selects what the gate compares | empty | boolean | resolve fixup targets named fn_XXXXXXXX or g_XXXXXXXX to that address |
+ | x86gate.symbols_sha256 | --symbols-sha256 | flag only: a pin: it belongs to the command that verifies | empty | string | pinned SHA-256 of the symbol map; a different file is refused |
+diff --git a/internal/adapters/x86/draft/lift.go b/internal/adapters/x86/draft/lift.go
+index 0c58ca5..2483bcc 100644
+--- a/internal/adapters/x86/draft/lift.go
++++ b/internal/adapters/x86/draft/lift.go
+@@ -443,6 +443,11 @@ func (l *lifter) put(r int, v *value, high bool) {
+ 
+ // ---- memory
+ 
++// exceptionChain reports whether m is fs:[0], the head of the thread's chain of exception frames.
++func exceptionChain(m x86asm.Mem) bool {
++	return m.Segment == x86asm.FS && m.Base == 0 && m.Index == 0 && m.Disp == 0
++}
++
+ // place is where a memory operand lies.
+ type place struct {
+ 	stack bool // off is an offset in the frame
+@@ -671,6 +676,9 @@ func resized(v *value, size int) *value {
+ }
+ 
+ func (l *lifter) load(m x86asm.Mem, size int) *value {
++	if exceptionChain(m) {
++		return number(0, size)
++	}
+ 	q := l.place(m)
+ 	if q.stack {
+ 		off := int(q.off)
+@@ -694,6 +702,9 @@ func (l *lifter) load(m x86asm.Mem, size int) *value {
+ }
+ 
+ func (l *lifter) store(m x86asm.Mem, v *value, size int) {
++	if exceptionChain(m) {
++		return // the compiler writes the exception frame itself: the source has no line for it
++	}
+ 	q := l.place(m)
+ 	if q.stack {
+ 		off := int(q.off)
+diff --git a/internal/adapters/x86/gate/check.go b/internal/adapters/x86/gate/check.go
+index 4575bab..449adaa 100644
+--- a/internal/adapters/x86/gate/check.go
++++ b/internal/adapters/x86/gate/check.go
+@@ -62,7 +62,7 @@ func (c Config) resolverFor(img *pe.Image) symbolResolver {
+ // resolver builds the symbol rules of this run: the explicit map, and the name rules of the compiler family that writes the
+ // configured object format.
+ func (c Config) resolver() symbolResolver {
+-	r := symbolResolver{explicit: c.Symbols, fromNames: c.SymbolsFromNames}
++	r := symbolResolver{explicit: c.Symbols, fromNames: c.SymbolsFromNames, suggest: c.Suggestions}
+ 	if _, fam, err := profileFor(c.Compiler, c.ObjFormat); err == nil {
+ 		r.names = fam.AddressFromName
+ 		if abs, ok := fam.(absoluteSymbols); ok {
+diff --git a/internal/adapters/x86/gate/codeseg.go b/internal/adapters/x86/gate/codeseg.go
+index 567e9c0..6103ef4 100644
+--- a/internal/adapters/x86/gate/codeseg.go
++++ b/internal/adapters/x86/gate/codeseg.go
+@@ -133,6 +133,11 @@ func checkCodeFixup(obj *object.Object, segIdx int, fx object.Fixup, stored, fou
+ 	case fx.Symbol != "":
+ 		target, known := syms.resolve(fx.Symbol)
+ 		if !known {
++			implied := found - stored
++			if fx.Relative {
++				implied += at + 4
++			}
++			syms.suggest.add(fx.Symbol, implied)
+ 			st.mask(4, fmt.Sprintf("the fixup at address 0x%08x to %q, which the symbol map does not hold", at, fx.Symbol))
+ 			return ""
+ 		}
+diff --git a/internal/adapters/x86/gate/communal.go b/internal/adapters/x86/gate/communal.go
+index 0ed092b..053e43b 100644
+--- a/internal/adapters/x86/gate/communal.go
++++ b/internal/adapters/x86/gate/communal.go
+@@ -125,6 +125,9 @@ func verifyInline(obj *object.Object, name string, addr uint32, img imageReader,
+ 		}
+ 		symAddr, known := syms.resolve(fx.Symbol)
+ 		if fx.Symbol == "" || !known || fx.Width != 4 || int(fx.Offset)+4 > n {
++			if fx.Symbol != "" && !known && fx.Width == 4 && int(fx.Offset)+4 <= n {
++				syms.suggest.add(fx.Symbol, binary.LittleEndian.Uint32(got[fx.Offset:])-fixupValue(fx, seg.Data, addr, 0))
++			}
+ 			st.masked += fx.Width
+ 			masked += fx.Width
+ 			if st.unresolved == "" && fx.Symbol != "" && !known {
+diff --git a/internal/adapters/x86/gate/compare.go b/internal/adapters/x86/gate/compare.go
+index a1591ca..9475cf6 100644
+--- a/internal/adapters/x86/gate/compare.go
++++ b/internal/adapters/x86/gate/compare.go
+@@ -182,6 +182,10 @@ func compareFunction(obj *object.Object, f object.Function, fn Function, img ima
+ 			}
+ 			outcome, detail := res.outcome, res.detail
+ 			if outcome == selfSkip {
++				if !known && fx.Width == 4 && int(fx.Offset)+4 <= len(target) {
++					// fixupValue with a symbol at 0 is what the target would hold then; the rest is the symbol.
++					syms.suggest.add(fx.Symbol, binary.LittleEndian.Uint32(target[fx.Offset:])-fixupValue(fx, f.Bytes, fn.Address, 0))
++				}
+ 				if firstMask == "" {
+ 					firstMask = skippedFixup(obj, fx, fn.Address, known)
+ 				}
+@@ -296,7 +300,8 @@ func fixupValue(fx object.Fixup, code []byte, address, addr uint32) uint32 {
+ // C++ 6.0 pads each function's COMDAT section to 16 bytes with nop inside the object, so without this a 4-byte getter is
+ // 16 bytes long.
+ func withoutPadding(f object.Function, size int) (object.Function, bool) {
+-	if size < 1 || len(f.Bytes) <= size || (!endsInRet(f.Bytes[:size]) && !endsInTailJump(f, size)) {
++	if size < 1 || len(f.Bytes) <= size || (!endsInRet(f.Bytes[:size]) && !endsInTailJump(f, size) &&
++		!endsInBackJump(f, size) && !endsInTableEntry(f, size)) {
+ 		return f, false
+ 	}
+ 	for i := size; i < len(f.Bytes); i++ {
+@@ -323,6 +328,37 @@ func endsInTailJump(f object.Function, size int) bool {
+ 	return false
+ }
+ 
++// endsInBackJump reports whether the first size bytes end in a jump backwards to inside the function (eb rel8, or e9 rel32
++// with no relocation over it), which closes a loop: control never runs into what follows.
++func endsInBackJump(f object.Function, size int) bool {
++	if size >= 2 && f.Bytes[size-2] == 0xeb && !f.Mask[size-1] {
++		if d := int(int8(f.Bytes[size-1])); d < 0 && size+d >= 0 {
++			return true
++		}
++	}
++	if size < 5 || f.Bytes[size-5] != 0xe9 {
++		return false
++	}
++	for _, fx := range f.Fixups {
++		if int(fx.Offset) < size && int(fx.Offset)+fx.Width > size-4 {
++			return false
++		}
++	}
++	d := int(int32(binary.LittleEndian.Uint32(f.Bytes[size-4 : size])))
++	return d < 0 && size+d >= 0
++}
++
++// endsInTableEntry reports whether the first size bytes end in an absolute address into the module's own segments, as the
++// last entry of a jump table after the function's code does.
++func endsInTableEntry(f object.Function, size int) bool {
++	for _, fx := range f.Fixups {
++		if int(fx.Offset) == size-4 && fx.Width == 4 && !fx.Relative && fx.TargetSegment != 0 {
++			return true
++		}
++	}
++	return false
++}
++
+ // endsInRet reports whether code ends in a ret instruction: c3, or c2 followed by a 16-bit count. Borland compiles a function
+ // to a single shared epilogue, so a function that really ends at a declared size ends in a ret there.
+ func endsInRet(code []byte) bool {
+diff --git a/internal/adapters/x86/gate/datatable.go b/internal/adapters/x86/gate/datatable.go
+index b66ce8e..ff08017 100644
+--- a/internal/adapters/x86/gate/datatable.go
++++ b/internal/adapters/x86/gate/datatable.go
+@@ -226,6 +226,7 @@ func walkDataTable(obj *object.Object, segIdx int, offset, address, site uint32,
+ 		case fx.Symbol != "":
+ 			target, known := syms.resolve(fx.Symbol)
+ 			if !known {
++				syms.suggest.add(fx.Symbol, found-stored)
+ 				st.mask(4, fmt.Sprintf("the pointer at address 0x%08x to %q, which the symbol map does not hold", at, fx.Symbol))
+ 				break
+ 			}
+diff --git a/internal/adapters/x86/gate/suggest.go b/internal/adapters/x86/gate/suggest.go
+new file mode 100644
+index 0000000..cabc9cb
+--- /dev/null
++++ b/internal/adapters/x86/gate/suggest.go
+@@ -0,0 +1,50 @@
++package gate
++
++import (
++	"fmt"
++	"slices"
++)
++
++// Suggestions collects, for names the symbol map does not hold, the address the target's own bytes imply for each. A
++// suggestion never resolves anything: a verdict is the same with or without the collector. A person adds the entry to
++// the symbol file after checking that the address is the routine or object the name means.
++type Suggestions struct {
++	addr     map[string]uint32
++	conflict map[string]bool
++}
++
++// add records that the target has address where the object names name. A name seen at two addresses is dropped: at
++// least one of the two references is wrong, and the gate cannot tell which.
++func (s *Suggestions) add(name string, address uint32) {
++	if s == nil || name == "" {
++		return
++	}
++	if s.addr == nil {
++		s.addr, s.conflict = map[string]uint32{}, map[string]bool{}
++	}
++	if old, ok := s.addr[name]; ok && old != address {
++		s.conflict[name] = true
++	}
++	s.addr[name] = address
++}
++
++// Lines returns one line for each name, in name order: the address, or that the references disagree.
++func (s *Suggestions) Lines() []string {
++	if s == nil {
++		return nil
++	}
++	names := make([]string, 0, len(s.addr))
++	for name := range s.addr {
++		names = append(names, name)
++	}
++	slices.Sort(names)
++	lines := make([]string, 0, len(names))
++	for _, name := range names {
++		if s.conflict[name] {
++			lines = append(lines, fmt.Sprintf("SUGGEST-CONFLICT %s: the references disagree about its address", name))
++			continue
++		}
++		lines = append(lines, fmt.Sprintf("SUGGEST %s 0x%08x", name, s.addr[name]))
++	}
++	return lines
++}
+diff --git a/internal/adapters/x86/gate/suggest_test.go b/internal/adapters/x86/gate/suggest_test.go
+new file mode 100644
+index 0000000..25c7532
+--- /dev/null
++++ b/internal/adapters/x86/gate/suggest_test.go
+@@ -0,0 +1,45 @@
++package gate
++
++import (
++	"fmt"
++	"reflect"
++	"testing"
++)
++
++func TestSuggestionsAreSortedAndAConflictIsNotAnAddress(t *testing.T) {
++	s := &Suggestions{}
++	s.add("b", 0x402000)
++	s.add("a", 0x401000)
++	s.add("a", 0x401000)
++	s.add("c", 0x403000)
++	s.add("c", 0x404000)
++	s.add("", 0x405000)
++	want := []string{"SUGGEST a 0x00401000", "SUGGEST b 0x00402000",
++		"SUGGEST-CONFLICT c: the references disagree about its address"}
++	if got := s.Lines(); !reflect.DeepEqual(got, want) {
++		t.Fatalf("lines = %q", got)
++	}
++}
++
++func TestNoCollectorCollectsNothing(t *testing.T) {
++	var s *Suggestions
++	s.add("a", 1)
++	if s.Lines() != nil {
++		t.Fatal("a nil collector returned lines")
++	}
++}
++
++// A run with a name missing from the map stays DIFFERENT and suggests the address the target holds.
++func TestAMissingSymbolIsSuggestedAndStaysMasked(t *testing.T) {
++	s := &Suggestions{}
++	r := symbolResolver{explicit: map[string]uint32{baseName: tBaseAt}, suggest: s}
++	img, target := targetImage(t, dtorBytes, nil)
++	v, err := compare(inlineObject(communalSeg(dtorName, dtorBytes)), inlineFunction(), img, target, 0, r)
++	if err != nil || v.Same {
++		t.Fatalf("verdict = %+v, err = %v", v, err)
++	}
++	want := []string{fmt.Sprintf("SUGGEST %s 0x%08x", dtorName, tDtorAt)}
++	if got := s.Lines(); !reflect.DeepEqual(got, want) {
++		t.Fatalf("lines = %q, want %q", got, want)
++	}
++}
+diff --git a/internal/adapters/x86/gate/symbols.go b/internal/adapters/x86/gate/symbols.go
+index e5abfaa..6981e91 100644
+--- a/internal/adapters/x86/gate/symbols.go
++++ b/internal/adapters/x86/gate/symbols.go
+@@ -17,6 +17,8 @@ type symbolResolver struct {
+ 	imports func(string) (uint32, bool)
+ 	// absolute gives the value of a symbol the family's run-time library defines as an absolute number; nil when it has none.
+ 	absolute func(string) (uint32, bool)
++	// suggest collects addresses for unknown names; nil collects nothing. resolve never reads it.
++	suggest *Suggestions
+ }
+ 
+ // absoluteSymbols is a family whose run-time library defines symbols as absolute numbers, the same in every program.
+diff --git a/internal/adapters/x86/gate/types.go b/internal/adapters/x86/gate/types.go
+index 17c0332..918bdc1 100644
+--- a/internal/adapters/x86/gate/types.go
++++ b/internal/adapters/x86/gate/types.go
+@@ -64,6 +64,9 @@ type Config struct {
+ 	// MovedBlocks compares a function that is not Same a second time, by following its blocks to wherever a tool moved them
+ 	// after linking (compareMoved). It never changes Same; an equal function gets Moved. 32-bit programs only.
+ 	MovedBlocks bool
++	// Suggestions, when set, collects the address the target implies for each name the symbol map does not hold. It never
++	// changes a verdict.
++	Suggestions *Suggestions
+ 
+ 	// lines asks the compiler for line numbers, which do not change the code. Only a search does.
+ 	lines bool
+diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
+index 76c83d7..3c89ea5 100644
+--- a/internal/settings/catalog_x86gate.go
++++ b/internal/settings/catalog_x86gate.go
+@@ -42,6 +42,10 @@ var (
+ 	X86MovedBlocks = define(Spec{Key: "x86gate.moved_blocks", Command: "reddington-x86gate", Flag: "moved-blocks", Kind: KindBool,
+ 		FlagOnly: "a gate strictness: the environment must not loosen a verdict",
+ 		Help:     "compare a function that is not SAME again, following blocks a tool moved after linking; an equal one is SAME-MOVED, never SAME, and exits 4"})
++	// X86SuggestSymbols prints the symbol-file entries a run was missing.
++	X86SuggestSymbols = define(Spec{Key: "x86gate.suggest_symbols", Command: "reddington-x86gate", Flag: "suggest-symbols", Kind: KindBool,
++		FlagOnly: "it only adds report lines",
++		Help:     "after a verdict that is not SAME, print the address the target implies for each name the symbol map lacks; the verdict does not change"})
+ 	// X86ExpectMoved lists the functions whose SAME-MOVED verdict a regress run accepts.
+ 	X86ExpectMoved = define(Spec{Key: "x86gate.expect_moved", Command: "reddington-x86gate", Flag: "expect-moved",
+ 		FlagOnly: "a gate strictness: the environment must not loosen a verdict",

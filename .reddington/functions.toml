@@ -2399,6 +2399,14 @@ flags = "/O2 /GX"
 symbol = "??1g_00429620@@UAE@XZ"
 
 [[function]]
+name = "tl_004130c0"
+source = "src/tl_004130c0.cpp"
+address = "0x004130c0"
+size = 73
+flags = "/O2"
+symbol = "?fn_004130c0@S1@@QAEXPAUR@@@Z"
+
+[[function]]
 name = "tl_00413260"
 source = "src/tl_00413260.cpp"
 address = "0x00413260"

@@ -465,6 +465,14 @@ flags = "/O2"
 symbol = "fn_00404970"
 
 [[function]]
+name = "tl_00404a90"
+source = "src/tl_00404a90.cpp"
+address = "0x00404a90"
+size = 616
+flags = "/O2 /GX"
+symbol = "??0S@@QAE@PBD00@Z"
+
+[[function]]
 name = "tl_00404d00"
 source = "src/tl_00404d00.cpp"
 address = "0x00404d00"
@@ -7479,6 +7487,86 @@ address = "0x00427068"
 size = 10
 flags = "/O2 /GX"
 symbol = "??1g_0042859c@@UAE@XZ|cleanup:1"
+
+[[function]]
+name = "tl_00404a90_00427080"
+source = "src/tl_00404a90.cpp"
+address = "0x00427080"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0S@@QAE@PBD00@Z|cleanup:0"
+
+[[function]]
+name = "tl_00404a90_0042708b"
+source = "src/tl_00404a90.cpp"
+address = "0x0042708b"
+size = 14
+flags = "/O2 /GX"
+symbol = "??0S@@QAE@PBD00@Z|cleanup:1"
+
+[[function]]
+name = "tl_00404a90_00427099"
+source = "src/tl_00404a90.cpp"
+address = "0x00427099"
+size = 14
+flags = "/O2 /GX"
+symbol = "??0S@@QAE@PBD00@Z|cleanup:2"
+
+[[function]]
+name = "tl_00404a90_004270a7"
+source = "src/tl_00404a90.cpp"
+address = "0x004270a7"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0S@@QAE@PBD00@Z|cleanup:3"
+
+[[function]]
+name = "tl_00404a90_004270b2"
+source = "src/tl_00404a90.cpp"
+address = "0x004270b2"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0S@@QAE@PBD00@Z|cleanup:4"
+
+[[function]]
+name = "tl_00404a90_004270bd"
+source = "src/tl_00404a90.cpp"
+address = "0x004270bd"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0S@@QAE@PBD00@Z|cleanup:5"
+
+[[function]]
+name = "tl_00404a90_004270c8"
+source = "src/tl_00404a90.cpp"
+address = "0x004270c8"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0S@@QAE@PBD00@Z|cleanup:6"
+
+[[function]]
+name = "tl_00404a90_004270d3"
+source = "src/tl_00404a90.cpp"
+address = "0x004270d3"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0S@@QAE@PBD00@Z|cleanup:7"
+
+[[function]]
+name = "tl_00404a90_004270de"
+source = "src/tl_00404a90.cpp"
+address = "0x004270de"
+size = 11
+flags = "/O2 /GX"
+symbol = "??0S@@QAE@PBD00@Z|cleanup:8"
+
+[[function]]
+name = "tl_00404a90_004270e9"
+source = "src/tl_00404a90.cpp"
+address = "0x004270e9"
+size = 10
+flags = "/O2 /GX"
+symbol = "??0S@@QAE@PBD00@Z|cleanup:9"
 
 [[function]]
 name = "tl_00404d00_00427100"

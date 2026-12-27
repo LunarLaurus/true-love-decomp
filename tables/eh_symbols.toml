@@ -955,3 +955,19 @@ address = "0x00422619"
 [[symbol]]
 name = "??1CPaintDC@@UAE@XZ"
 address = "0x0042228d"
+
+[[symbol]]
+name = "??4CString@@QAEABV0@ABV0@@Z"
+address = "0x0041da7f"
+
+[[symbol]]
+name = "??H@YG?AVCString@@ABV0@0@Z"
+address = "0x0041db34"
+
+[[symbol]]
+name = "??H@YG?AVCString@@PBDABV0@@Z"
+address = "0x0041dc0e"
+
+[[symbol]]
+name = "??YCString@@QAEABV0@PBD@Z"
+address = "0x0041dce1"

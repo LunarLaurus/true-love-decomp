@@ -78,3 +78,11 @@ address = "0x004027d0"
 [[symbol]]
 name = "??_7Store@@6B@"
 address = "0x00429620"
+
+[[symbol]]
+name = "??0Frame4232@@QAE@XZ"
+address = "0x004232ff"
+
+[[symbol]]
+name = "??1Frame4232@@UAE@XZ"
+address = "0x004233dd"

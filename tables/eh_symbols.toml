@@ -138,3 +138,83 @@ address = "0x0042f3fc"
 [[symbol]]
 name = "??_C@_01PLJA@0?$AA@"
 address = "0x0042f3f8"
+
+[[symbol]]
+name = "??0CException@@QAE@XZ"
+address = "0x00421213"
+
+[[symbol]]
+name = "??4CString@@QAEABV0@PBD@Z"
+address = "0x0041dacf"
+
+[[symbol]]
+name = "??_7CArchiveException@@6B@"
+address = "0x00429f78"
+
+[[symbol]]
+name = "__CxxThrowException@8"
+address = "0x0041643c"
+
+[[symbol]]
+name = "__TI3PAVCArchiveException@@"
+address = "0x0042c7c0"
+
+[[symbol]]
+name = "??_7CFileException@@6B@"
+address = "0x00429394"
+
+[[symbol]]
+name = "__TI3PAVCFileException@@"
+address = "0x0042c710"
+
+[[symbol]]
+name = "??0CPtrList@@QAE@H@Z"
+address = "0x0041c66a"
+
+[[symbol]]
+name = "??0CWnd@@QAE@XZ"
+address = "0x0041e124"
+
+[[symbol]]
+name = "??1CPtrList@@UAE@XZ"
+address = "0x0041c6c9"
+
+[[symbol]]
+name = "??1CWnd@@UAE@XZ"
+address = "0x0041eb9e"
+
+[[symbol]]
+name = "??_7CFrameWnd@@6B@"
+address = "0x00429b94"
+
+[[symbol]]
+name = "?AddFrameWnd@CFrameWnd@@QAEXXZ"
+address = "0x00423444"
+
+[[symbol]]
+name = "?RemoveFrameWnd@CFrameWnd@@QAEXXZ"
+address = "0x00423468"
+
+[[symbol]]
+name = "??0CMapPtrToPtr@@QAE@H@Z"
+address = "0x0041c7e6"
+
+[[symbol]]
+name = "??1CMapPtrToPtr@@UAE@XZ"
+address = "0x0041c899"
+
+[[symbol]]
+name = "??_7CHandleMap@@6B@"
+address = "0x00429e20"
+
+[[symbol]]
+name = "?InitHashTable@CMapPtrToPtr@@QAEXIH@Z"
+address = "0x0041c829"
+
+[[symbol]]
+name = "??1CException@@UAE@XZ"
+address = "0x00414f84"
+
+[[symbol]]
+name = "??3CException@@SGXPAX@Z"
+address = "0x00401b20"

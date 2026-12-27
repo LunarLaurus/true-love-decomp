@@ -4,12 +4,12 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 1078, 73,247 bytes of at most 134,749 (54.36 percent)
+Matched functions: 1083, 73,730 bytes of at most 134,749 (54.72 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 1,078, 73,247 bytes (54.36 percent) | not recorded | contributor-claimed |
-| The program's own code | 690 | 77,776 | 538, 35,832 bytes (46.07 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 1,083, 73,730 bytes (54.72 percent) | not recorded | contributor-claimed |
+| The program's own code | 690 | 77,776 | 541, 36,295 bytes (46.67 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
 | Microsoft's MFC library | 401 | 37,195 | 367, 27,822 bytes (74.80 percent) | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |

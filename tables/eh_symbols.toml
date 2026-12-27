@@ -951,3 +951,7 @@ address = "0x00422507"
 [[symbol]]
 name = "?FillBuffer@CArchive@@QAEXI@Z"
 address = "0x00422619"
+
+[[symbol]]
+name = "??1CPaintDC@@UAE@XZ"
+address = "0x0042228d"

@@ -1,0 +1,207 @@
+From af08bdfa52be42d39bdad40417f6c2a4cff57d26 Mon Sep 17 00:00:00 2001
+From: LunarLaurus <noreply@example.invalid>
+Date: Sun, 27 Dec 2026 20:12:37 +0000
+Subject: [PATCH] x
+
+---
+ cmd/reddington-x86gate/search.go | 31 +++++++++++++++++++++-
+ internal/permute/keep.go         | 45 ++++++++++++++++++++++++++++++++
+ internal/permute/keep_test.go    | 20 ++++++++++++++
+ internal/permute/rewrites.go     | 12 ++++++---
+ internal/permute/search.go       |  4 ++-
+ 5 files changed, 107 insertions(+), 5 deletions(-)
+ create mode 100644 internal/permute/keep.go
+ create mode 100644 internal/permute/keep_test.go
+
+diff --git a/cmd/reddington-x86gate/search.go b/cmd/reddington-x86gate/search.go
+index 99dcb26..f080646 100644
+--- a/cmd/reddington-x86gate/search.go
++++ b/cmd/reddington-x86gate/search.go
+@@ -43,6 +43,7 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+ 	furthest := c.set.Int(settings.X86Furthest)
+ 	seed := c.set.Int(settings.X86Seed)
+ 	shard := c.set.String(settings.X86Shard)
++	fs.BoolVar(&keepMeaning, "keep-meaning", false, "use only rewrites that cannot change what a function does")
+ 	fail := func(err error) int { return usageError(stderr, "search: "+err.Error()) }
+ 	if err := parse(fs, args, c, namedFlag{"--out", out}); err != nil {
+ 		return fail(err)
+@@ -133,6 +134,29 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+ 	return 0
+ }
+ 
++// keepMeaning is --keep-meaning.
++var keepMeaning bool
++
++// simplified takes the junk out of the nearest spelling, and keeps the result when it is no further from the target.
++func simplified(res permute.Result, compile permute.Compile) (permute.Result, error) {
++	f, err := csrc.Parse(res.Source)
++	if err != nil {
++		return res, nil // a nearest spelling the reader cannot take back stays as it is
++	}
++	g, changed := permute.Simplify(f)
++	if !changed {
++		return res, nil
++	}
++	done, err := compile([]string{g.String()})
++	if err != nil {
++		return res, err
++	}
++	if len(done) == 1 && done[0].Code.Distance() <= res.Best {
++		res.Source, res.Best = g.String(), done[0].Code.Distance()
++	}
++	return res, nil
++}
++
+ // rewritesTable is a row for each rewrite, the one that came nearer most often first.
+ func rewritesTable(total map[string]permute.Record) string {
+ 	names := make([]string, 0, len(total))
+@@ -299,11 +323,16 @@ func searchOne(cfg gate.Config, v *gate.Variants, w *drafts, starts map[uint32]b
+ 		fn.Flags = set
+ 	}
+ 	compile := func(texts []string) ([]permute.Compiled, error) { return compileWith(fn, texts) }
+-	o := permute.Options{Seed: seed ^ int64(fn.Address), Tries: tries, Batch: v.Batch, Furthest: furthest}
++	o := permute.Options{Seed: seed ^ int64(fn.Address), Tries: tries, Batch: v.Batch, Furthest: furthest, KeepMeaning: keepMeaning}
+ 	res, err := permute.Search(o, files, compile)
+ 	if err != nil {
+ 		return searched{}, err
+ 	}
++	if keepMeaning && !res.Found && res.Source != "" {
++		if res, err = simplified(res, compile); err != nil {
++			return searched{}, err
++		}
++	}
+ 	s := searched{word: "DIFFERENT", rewrites: res.Rewrites, flags: fn.Flags, first: res.First, best: res.Best, tried: res.Tried, detail: "no equal spelling found"}
+ 	if res.Source == "" {
+ 		s.detail = "no draft compiles"
+diff --git a/internal/permute/keep.go b/internal/permute/keep.go
+new file mode 100644
+index 0000000..02f382e
+--- /dev/null
++++ b/internal/permute/keep.go
+@@ -0,0 +1,45 @@
++package permute
++
++import "reddington/internal/csrc"
++
++// keeping are the rewrites whose tree form cannot change what a function does. The others may drop a statement, move one
++// across another or change a type, which is fine for finding an equal source (all its bytes are judged) and wrong for a
++// draft that is kept although it is not equal.
++var keeping = map[string]bool{
++	"mirror-cmp": true, "compound": true, "join-conditions": true, "split-condition": true, "flip-if": true,
++	"flip-conditional": true, "unwrap-else": true, "shift-form": true, "regroup": true, "conditional-value": true,
++	"value-condition": true,
++}
++
++// Simplify takes out what a search leaves behind and no programmer writes: "x + 0", "0 + x", "x - 0", "x * 1" and "0 * 0".
++// It says whether it changed anything.
++func Simplify(f *csrc.File) (*csrc.File, bool) {
++	c := &change{f: f.Clone()}
++	number := func(e *csrc.Expr, n string) bool { return e.Op == csrc.Number && e.Text == n }
++	for changed := false; ; changed = true {
++		done := true
++		for _, s := range c.allSlots() {
++			e := *s.at
++			if e.Op == csrc.Binary && len(e.Kids) == 2 {
++				a, b := e.Kids[0], e.Kids[1]
++				switch {
++				case (e.Text == "+" || e.Text == "-") && number(b, "0"), e.Text == "*" && number(b, "1"):
++					*s.at, done = a, false
++				case e.Text == "+" && number(a, "0"), e.Text == "*" && number(a, "1"):
++					*s.at, done = b, false
++				case e.Text == "*" && number(a, "0") && number(b, "0"):
++					*s.at, done = a, false
++				}
++			}
++			if !done {
++				break // the slots below the one replaced are stale
++			}
++		}
++		if done {
++			if changed {
++				tidy(c.f)
++			}
++			return c.f, changed
++		}
++	}
++}
+diff --git a/internal/permute/keep_test.go b/internal/permute/keep_test.go
+new file mode 100644
+index 0000000..3b8000d
+--- /dev/null
++++ b/internal/permute/keep_test.go
+@@ -0,0 +1,20 @@
++package permute
++
++import (
++	"strings"
++	"testing"
++
++	"reddington/internal/csrc"
++)
++
++func TestSimplify(t *testing.T) {
++	f, err := csrc.Parse("void f(int *p, int a)\n{\n    p[0 + 0 * 0] = a + 0;\n    p[1] = 0 + a * 1 - 0;\n}\n")
++	if err != nil {
++		t.Fatal(err)
++	}
++	g, changed := Simplify(f)
++	out := g.String()
++	if !changed || !strings.Contains(out, "p[0] = a;") || !strings.Contains(out, "p[1] = a;") {
++		t.Fatalf("changed=%v:\n%s", changed, out)
++	}
++}
+diff --git a/internal/permute/rewrites.go b/internal/permute/rewrites.go
+index 43bbb53..35fd54c 100644
+--- a/internal/permute/rewrites.go
++++ b/internal/permute/rewrites.go
+@@ -11,16 +11,22 @@ import (
+ )
+ 
+ // Mutate returns a copy of f with one random rewrite, and the rewrite's name, or nil when none applied.
+-func Mutate(f *csrc.File, r *rand.Rand) (*csrc.File, string) { return mutate(f, nil, r) }
++func Mutate(f *csrc.File, r *rand.Rand) (*csrc.File, string) { return mutate(f, nil, r, false) }
+ 
+ // mutate is Mutate that prefers the places with the most heat.
+-func mutate(f *csrc.File, heat []float64, r *rand.Rand) (*csrc.File, string) {
+-	for try := 0; try < 12; try++ {
++func mutate(f *csrc.File, heat []float64, r *rand.Rand, keep bool) (*csrc.File, string) {
++	for try, tries := 0, 12; try < tries; try++ {
++		if keep {
++			tries = 60 // most picks fall on a rewrite that is left out
++		}
+ 		n := r.Intn(totalWeight)
+ 		for _, w := range table {
+ 			if n -= w.weight; n >= 0 {
+ 				continue
+ 			}
++			if keep && !keeping[w.name] {
++				break
++			}
+ 			c := &change{f: f.Clone(), r: r}
+ 			c.aim(heat)
+ 			if w.tree(c) {
+diff --git a/internal/permute/search.go b/internal/permute/search.go
+index 3e9fb08..b025a66 100644
+--- a/internal/permute/search.go
++++ b/internal/permute/search.go
+@@ -48,6 +48,8 @@ type Options struct {
+ 	Batch int
+ 	// Furthest is the largest distance worth searching from.
+ 	Furthest float64
++	// KeepMeaning uses only the rewrites that cannot change what the function does.
++	KeepMeaning bool
+ }
+ 
+ // Result is what a search found.
+@@ -263,7 +265,7 @@ func Search(o Options, drafts []*csrc.File, compile Compile) (Result, error) {
+ 			f, hot := from.file, from.heat
+ 			var by []string
+ 			for {
+-				if g, name := mutate(f, hot, r); name != "" {
++				if g, name := mutate(f, hot, r, o.KeepMeaning); name != "" {
+ 					f, hot = g, nil // the places have moved
+ 					by = append(by, name)
+ 				}
+-- 
+2.43.0
+

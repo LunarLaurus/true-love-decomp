@@ -15,5 +15,6 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0008 | `search` with a decorated `SYMBOL:` found none of its own spellings in a batch and reported that no draft compiles. |
 | 0009 | A draft that calls `::Function` did not compile inside the `namespace vN` wrapper, so `search` reported that no draft compiles. |
 | 0010 | A draft whose blocks are placed differently scored distance 0 while its bytes differed, so `search` had nothing to follow. A tiebreak on block layout fixes the score. It has not yet produced a match. |
+| 0011 | `search` could drop a write or a statement to come nearer, so a kept draft no longer described the function. `--keep-meaning` limits the rewrites and takes out leftovers such as `x + 0`. |
 
 The patches change Reddington code, which is under the Apache License 2.0.

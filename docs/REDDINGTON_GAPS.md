@@ -283,3 +283,14 @@ builds repeat it. The original at `0x401170` sends its success path (`mov eax, 1
 Tried on `0x401170`, with no effect or a worse score: `/G3` to `/G6`, `/Ox`, `/Ob1`, `/Os`, `/Oa`, `/Ow`, `/Oi-`,
 `/Og-`, `/Oy-`, `/EHs`, `/GR`, `/Gz`, `/MD`, `/MT`, and `goto` spellings of the returns. `/Os` with exceptions switches
 to `__EH_prolog` and a frame pointer, which the original does not have.
+
+## Search can change what a draft does (patch 0011)
+
+Several of `search`'s rewrites drop or alter behaviour: a statement is removed, a type changes, a constant moves. That is
+harmless for a `SAME` result, because every byte is judged. It is not harmless for a draft that is kept at a distance,
+because the next reader takes it as a description of the function. `search --keep-meaning` uses only rewrites that
+cannot change behaviour and removes leftovers such as `x + 0`. Drafts kept from earlier searches were replaced by the
+nearest version that keeps the function's meaning, so some distances are further than before. Drafts that started from a
+generated first attempt have still not been read against the disassembly.
+
+`cut` on the gate's output also hid results: a long decorated name pushes the `DISTANCE` fields past any short limit.

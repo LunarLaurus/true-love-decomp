@@ -1,8 +1,6 @@
-// 0x00402e80 OPEN flags=/O2 size=208
+// 0x00402e80 MATCH flags=/O2 size=208
 // The gate needs --symbols tables/eh_symbols.toml for this file.
-// OPEN: first difference: byte 50 (address 0x00402eb2) differs
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=10 size=0 slots=0 regs_local=0 regs_eval=0 bytes=5
+// The narrow last parameter decides which spare parameter slots the compiler reuses.
 class Image
 {
 public:
@@ -42,10 +40,10 @@ struct S
     int f0;
     Image::Head* f4;
     unsigned char* f8;
-    int fn_00402e80(int name, int x, int y, int key, int flags);
+    int fn_00402e80(int name, int x, int y, int key, unsigned short flags);
 };
 
-int S::fn_00402e80(int name, int x, int y, int key, int flags)
+int S::fn_00402e80(int name, int x, int y, int key, unsigned short flags)
 {
     Size size;
     Image* image = g_00430af4->ff8->fn_00413fd0(name, &size, key, 1);

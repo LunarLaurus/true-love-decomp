@@ -1,7 +1,7 @@
 // 0x00413260 MATCH flags=/O2 size=111
 typedef struct S1 S1;
 typedef struct S2 S2;
-struct S1 { int fn_00402e80(int, int, int, int, int); };
+struct S1 { int fn_00402e80(int, int, int, int, unsigned short); };
 struct S2 { int unk0; int unk4; int unk8; int unkc; int unk10; int unk14; int unk18; int f1c; int fn_0040ff70(int, int, int); int fn_00413260(int, int, int, int, int); };
 extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, int, int);
 extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);

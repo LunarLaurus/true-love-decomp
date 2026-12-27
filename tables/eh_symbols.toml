@@ -1,0 +1,8 @@
+# Names that --symbols-from-names cannot read, for the destructors whose headers say so. Pass with --symbols.
+[[symbol]]
+name = "___CxxFrameHandler"
+address = "0x00415536"
+
+[[symbol]]
+name = "__EH_prolog"
+address = "0x00415de8"

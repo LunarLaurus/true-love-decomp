@@ -247,3 +247,20 @@ a guarded clean-up routine for selectany-style data. Ordinary source reproduces 
 - The guarded clean-up routines at `0x425d83`, `0x425f7b` and `0x426b2b` refer to a flag byte in the
   object's `.bss` with no symbol, so the gate masks it. A way to place a local `.bss` reference by the
   address the target uses, checked for consistency across the file, would close it.
+
+## Spellings that decided a match (27 December 2026)
+
+Each of these turned a near miss into `SAME` by hand. The permuter or drafter could try them.
+
+| Target shows | Spelling that gave it | Function |
+| --- | --- | --- |
+| no `xor eax, eax` on the null path of an accessor | `this == 0 ? 0 : m_hWnd`, not `this ? m_hWnd : 0` | `0x41cf69` (patch 0006) |
+| byte pairs written to a stack word, pointer advanced once | an inline reader that fills an `unsigned short` through `unsigned char*`, result held in an `int` | `0x40a1b0` |
+| field stores in another order | `items[i].field` in place of a `T*` local | `0x402c10`, `0x404970` |
+| two registers for a point reset | `POINT none = { -1, -1 }; last = none;` | |
+| `rep`-free clear loop | a loop over `int*` in place of `memset` | `0x407290` |
+
+## Flag sweep over the open functions
+
+Every open draft was gated with `/O1`, `/O2`, `/Oa` and `/Ow` variants. Only one moved, so the wrong flags are not
+what holds the rest back. A gate option that does this sweep by itself would save a script.

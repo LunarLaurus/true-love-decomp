@@ -1,0 +1,118 @@
+diff --git a/internal/csrc/csrc_test.go b/internal/csrc/csrc_test.go
+index f6052d0..a1e5acb 100644
+--- a/internal/csrc/csrc_test.go
++++ b/internal/csrc/csrc_test.go
+@@ -117,14 +117,13 @@ func TestParenthesesFollowThePrecedence(t *testing.T) {
+ 
+ func TestWhatIsNotUnderstoodIsRefused(t *testing.T) {
+ 	for name, src := range map[string]string{
+-		"two functions":    "int f(void) { return 1; }\nint g(void) { return 2; }\n",
+ 		"no function":      "extern int a;\n",
++		"two functions":    "int f(void) { return 1; }\nint g(void) { return 2; }\n",
+ 		"assembly":         "int f(void) { __asm { nop } }\n",
+ 		"initialiser list": "int f(void) { int a[2] = {1, 2}; return a[0]; }\n",
+ 		"preprocessor":     "int f(void) {\n#if 1\nreturn 1;\n#endif\n}\n",
+ 		"no end":           "int f(void) { return 1;\n",
+ 		"a stray sign":     "int f(void) { return 1 @ 2; }\n",
+-		"new":              "int f(void) { return (int)new int; }\n",
+ 	} {
+ 		if _, err := Parse(src); err == nil || !strings.Contains(err.Error(), "line ") {
+ 			t.Errorf("%s: error %v, want one that names the line", name, err)
+@@ -219,3 +218,26 @@ func TestConvertTakesTheDeclarationWithAsManyParameters(t *testing.T) {
+ 		}
+ 	}
+ }
++
++func TestNewDeleteAndAHelperBeforeTheFunctionAreRead(t *testing.T) {
++	src := "struct T { ~T(); };\n" +
++		"inline int Hi(int v) { return v >> 4; }\n" +
++		"void g(T** a, int n) {\n    delete *a;\n    delete[] a[1];\n    *a = new T(n, Hi(n));\n    a[1] = new T[n];\n}\n"
++	f, err := Parse(src)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if f.Func == nil || f.Func.Name != "g" {
++		t.Fatalf("the function read is %+v", f.Func)
++	}
++	out := f.String()
++	for _, want := range []string{"inline int Hi(int v) { return v >> 4; }", "delete *a;", "delete[] a[1];",
++		"new T(n, Hi(n))", "new T[n]"} {
++		if !strings.Contains(out, want) {
++			t.Errorf("the printed file lacks %q:\n%s", want, out)
++		}
++	}
++	if _, err := Parse(out); err != nil {
++		t.Fatalf("the printed file does not read back: %v", err)
++	}
++}
+diff --git a/internal/csrc/parse.go b/internal/csrc/parse.go
+index 8633092..970bb93 100644
+--- a/internal/csrc/parse.go
++++ b/internal/csrc/parse.go
+@@ -25,10 +25,12 @@ var conventions = map[string]bool{"__cdecl": true, "__stdcall": true, "__fastcal
+ var storage = map[string]bool{"extern": true, "static": true, "inline": true, "__inline": true, "__forceinline": true, "virtual": true}
+ 
+ type parser struct {
+-	src   string
+-	toks  []token
+-	at    int
+-	types map[string]bool
++	// funcStart and funcEnd are the source bytes of the last function read.
++	funcStart, funcEnd int
++	src                string
++	toks               []token
++	at                 int
++	types              map[string]bool
+ }
+ 
+ // parseError carries a fault out of the recursive descent; Parse turns it into an error.
+@@ -224,10 +226,16 @@ func (p *parser) item(f *File) {
+ 	}
+ 	switch first := p.cur().text; {
+ 	case body > 0 && p.toks[body-1].text == ")":
++		// An inline helper before the function is kept as written. Any other second function is refused.
+ 		if f.Func != nil {
+-			p.fail("a second function")
++			if !strings.Contains(f.Func.Head, "inline") {
++				p.fail("a second function")
++			}
++			f.Items = append(f.Items, &Item{Kind: Raw, Text: p.src[p.funcStart:p.funcEnd]})
+ 		}
++		p.funcStart = p.toks[p.at].start
+ 		f.Func = p.function()
++		p.funcEnd = p.toks[p.at-1].end
+ 		return
+ 	case (first == "struct" || first == "class" || first == "union") && body >= 0 && p.toks[end-1].text == "}":
+ 		p.at++
+@@ -691,6 +699,15 @@ func (p *parser) expr(least int) *Expr {
+ 
+ func (p *parser) unary() *Expr {
+ 	t := p.cur()
++	if t.kind == 'n' && t.text == "delete" {
++		p.at++
++		op := "delete "
++		if p.accept("[") {
++			p.want("]")
++			op = "delete[] "
++		}
++		return Un(op, p.unary())
++	}
+ 	if t.kind == 'p' {
+ 		switch t.text {
+ 		case "-", "+", "!", "~", "*", "&", "++", "--":
+@@ -730,7 +747,14 @@ func (p *parser) postfix() *Expr {
+ 		}
+ 		e = &Expr{Op: Sizeof, Text: p.src[p.toks[from].start:p.toks[p.at-1].end]}
+ 		p.at++
+-	case t.text == "new" || t.text == "delete" || t.text == "operator" || t.text == "throw":
++	case t.text == "new" && t.kind == 'n':
++		// "new T" is read as a name, so that the arguments and the array bound behind it are a call and a subscript.
++		p.at++
++		if p.is("(") {
++			p.fail("a placement new")
++		}
++		e = N("new " + p.typeName(true))
++	case t.text == "delete" || t.text == "operator" || t.text == "throw":
+ 		p.fail("%q in an expression", t.text)
+ 	case t.kind == 'n':
+ 		e = N(p.name())

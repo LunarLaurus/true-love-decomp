@@ -3595,6 +3595,14 @@ flags = "/O1 /Oy-"
 symbol = "fn_00422c75"
 
 [[function]]
+name = "tl_00422d06"
+source = "src/tl_00422d06.cpp"
+address = "0x00422d06"
+size = 156
+flags = "/O1"
+symbol = "fn_00422d06"
+
+[[function]]
 name = "tl_00422da2"
 source = "src/tl_00422da2.cpp"
 address = "0x00422da2"

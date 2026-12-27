@@ -1,4 +1,5 @@
 // 0x004108b0 OPEN flags=/O2 size=225
+// GATE: size differs: the object's function "?fn_004108b0@S2@@QAEXHPAUS1@@HHHH0@Z" is 256 bytes, declared 225 (if the 31 extra bytes are the file's own static init and exit code, declare behind=31 on the header line); DISTANCE order=95 size=31 slots=2 regs_local=16 regs_eval=11 bytes=206
 // OPEN: the closest spelling Reddington `search` found, at distance 291.7 (lower is closer). Names and types are guesses.
 typedef struct S1 S1;
 typedef struct S2 S2;

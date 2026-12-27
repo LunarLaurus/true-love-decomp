@@ -1,4 +1,5 @@
 // 0x0040a600 OPEN flags=/O2 size=157
+// GATE: size differs: the object's function "?fn_0040a600@S@@QAEHXZ" is 160 bytes, declared 157 (if the 3 extra bytes are the file's own static init and exit code, declare behind=3 on the header line); DISTANCE order=36 size=3 slots=0 regs_local=0 regs_eval=4 bytes=104
 // OPEN: gate says "DIFFERENT size differs: the object's function is 160 bytes, declared 157". The target stores the three
 // script bytes in the stack slots at +0x14, +0xc and +0x10 and reads the third separately; ours drops the unused third
 // byte and uses +0xc and +0x10. Tried the three int locals in two declaration orders and a 36-byte buffer.

@@ -1,4 +1,5 @@
 // 0x0040d710 OPEN flags=/O2 size=260
+// GATE: size differs: the object's function "?fn_0040d710@S2@@QAEXXZ" is 240 bytes, declared 260; DISTANCE order=62 size=20 slots=0 regs_local=0 regs_eval=10 bytes=193
 // OPEN: the closest spelling Reddington `search` found, at distance 157.5 (lower is closer). Names and types are guesses.
 typedef struct S1 S1;
 typedef struct S2 S2;

@@ -1,4 +1,5 @@
 // 0x0040c170 OPEN flags=/O2 size=224
+// GATE: byte 2 (address 0x0040c172) differs; DISTANCE order=68 size=0 slots=0 regs_local=4 regs_eval=10 bytes=196
 // OPEN: the closest spelling Reddington `search` found, at distance 239.2 (lower is closer). Names and types are guesses.
 typedef struct S1 S1;
 typedef struct S2 S2;

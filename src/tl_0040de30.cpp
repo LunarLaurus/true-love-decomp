@@ -1,4 +1,5 @@
 // 0x0040de30 OPEN flags=/O2 size=149
+// GATE: size differs: the object's function "?fn_0040de30@S@@QAEHXZ" is 144 bytes, declared 149; DISTANCE order=10 size=5 slots=0 regs_local=0 regs_eval=9 bytes=77
 // OPEN: gate says "DIFFERENT size differs: the object's function is 144 bytes, declared 149". The target builds the
 // first big-endian value, copies it to a second stack slot and then builds the second one over the first slot; ours
 // builds both in separate slots, or reuses one slot but orders the stores differently. Tried both.

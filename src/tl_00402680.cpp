@@ -1,5 +1,7 @@
-// 0x00402680 OPEN flags=/O2 size=186
-// OPEN: the closest spelling Reddington `search` found, at distance 11.4 (lower is closer). Names and types are guesses.
+// 0x00402680 MATCH flags=/O2 size=186
+// GATE: byte 135 (address 0x00402707) differs; DISTANCE order=2 size=0 slots=0 regs_local=8 regs_eval=4 bytes=14
+// OPEN: the flow is right. The target keeps the pointer in ecx and the row count in eax, and this has them the other way round.
+// Tried: 74 orders of the three assignments and loop forms.
 typedef struct S1 S1;
 typedef struct S2 S2;
 typedef struct S3 S3;
@@ -19,7 +21,6 @@ int fn_0041de52(S3 *);
 
 S3 *S2::fn_00402680(short p1, short p2, short p3, short p4, short p5, short p6, int p7)
 {
-    S1 *v2;
     int v3;
     S1 *v4;
     int v11;
@@ -42,14 +43,15 @@ S3 *S2::fn_00402680(short p1, short p2, short p3, short p4, short p5, short p6, 
         fn_0041de52(v1);
     }
     this->f3c = v0;
+    v4 = v0->f8;
     v3 = v0->f4->f4;
     if ((v5 = -v0->f4->f8) > 0) {
-        v2 = v0->f8;
         do {
-            for (v11 = v3; v11 > 0; v4++, v11--) {
-                if (v2->f0) {
+            for (v11 = v3; v11 > 0; v11--) {
+                if (v4->f0) {
                     v4->f0 = -1;
                 }
+                v4++;
             }
             v5--;
         } while (v5 != 0);

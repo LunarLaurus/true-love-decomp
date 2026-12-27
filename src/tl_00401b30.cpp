@@ -1,6 +1,10 @@
 // 0x00401b30 MATCH flags=/O2 /GX size=156
 // SYMBOL: ??0BaseA@@QAE@XZ
 // The gate needs --symbols tables/eh_symbols.toml for this file.
+// 0x00426f80 MATCH flags=/O2 /GX size=11
+// SYMBOL: ??0BaseA@@QAE@XZ|cleanup:0
+// 0x00426f8b MATCH flags=/O2 /GX size=10
+// SYMBOL: ??0BaseA@@QAE@XZ|cleanup:1
 struct HFONT__;
 extern "C" __declspec(dllimport) HFONT__* __stdcall CreateFontA(int, int, int, int, int, unsigned long, unsigned long,
     unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, const char*);

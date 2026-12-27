@@ -1,5 +1,14 @@
 // 0x00408b80 MATCH flags=/O2 /GX size=211
+// SYMBOL: ??0fn_00408b80@@QAE@XZ
 // The gate needs --symbols tables/eh_symbols.toml for this file: it names CString's members and operator new.
+// 0x004272c0 MATCH flags=/O2 /GX size=11
+// SYMBOL: ??0fn_00408b80@@QAE@XZ|cleanup:0
+// 0x004272cb MATCH flags=/O2 /GX size=8
+// SYMBOL: ??0fn_00408b80@@QAE@XZ|cleanup:1
+// 0x004272d3 MATCH flags=/O2 /GX size=11
+// SYMBOL: ??0fn_00408b80@@QAE@XZ|cleanup:2
+// 0x004272de MATCH flags=/O2 /GX size=10
+// SYMBOL: ??0fn_00408b80@@QAE@XZ|cleanup:3
 class CString
 {
 public:

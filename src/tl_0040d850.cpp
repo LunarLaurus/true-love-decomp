@@ -1,5 +1,10 @@
 // 0x0040d850 MATCH flags=/O2 /GX size=137
+// SYMBOL: ?fn_0040d850@S@@QAEHXZ
 // The gate needs --symbols tables/eh_symbols.toml for this file.
+// 0x00427470 MATCH flags=/O2 /GX size=8
+// SYMBOL: ?fn_0040d850@S@@QAEHXZ|cleanup:0
+// 0x00427478 MATCH flags=/O2 /GX size=10
+// SYMBOL: ?fn_0040d850@S@@QAEHXZ|cleanup:1
 class CString
 {
 public:

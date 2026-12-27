@@ -1,6 +1,12 @@
 // 0x0040f080 MATCH flags=/O2 /GX size=166
 // SYMBOL: ??1g_00428950@@UAE@XZ
 // The gate needs --symbols tables/eh_symbols.toml for this file.
+// 0x004274d0 MATCH flags=/O2 /GX size=8
+// SYMBOL: ??1g_00428950@@UAE@XZ|cleanup:0
+// 0x004274d8 MATCH flags=/O2 /GX size=11
+// SYMBOL: ??1g_00428950@@UAE@XZ|cleanup:1
+// 0x004274e3 MATCH flags=/O2 /GX size=10
+// SYMBOL: ??1g_00428950@@UAE@XZ|cleanup:2
 struct Frame
 {
     virtual ~Frame();

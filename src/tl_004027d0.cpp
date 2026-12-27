@@ -1,6 +1,10 @@
 // 0x004027d0 MATCH flags=/O2 /GX size=60
 // SYMBOL: ??1g_00429620@@UAE@XZ
 // The gate needs --symbols tables/eh_symbols.toml for this file (docs/EH_DESTRUCTORS.md).
+// 0x00427000 MATCH flags=/O2 /GX size=8
+// SYMBOL: ??1g_00429620@@UAE@XZ|cleanup:0
+// 0x00427008 MATCH flags=/O2 /GX size=10
+// SYMBOL: ??1g_00429620@@UAE@XZ|cleanup:1
 struct Heap {
     void operator delete(void *p);
 };

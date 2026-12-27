@@ -1,6 +1,12 @@
 // 0x004035d0 MATCH flags=/O2 /GX size=126
 // SYMBOL: ??0g_0042859c@@QAE@XZ
 // The gate needs --symbols tables/eh_symbols.toml for this file.
+// 0x00427040 MATCH flags=/O2 /GX size=8
+// SYMBOL: ??0g_0042859c@@QAE@XZ|cleanup:0
+// 0x00427048 MATCH flags=/O2 /GX size=11
+// SYMBOL: ??0g_0042859c@@QAE@XZ|cleanup:1
+// 0x00427053 MATCH flags=/O2 /GX size=10
+// SYMBOL: ??0g_0042859c@@QAE@XZ|cleanup:2
 struct BaseA
 {
     BaseA();

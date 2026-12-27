@@ -1,6 +1,10 @@
-// 0x004211b4 OPEN flags=/O1 /GX size=56
+// 0x004211b4 MATCH flags=/O1 /GX size=56 behind=14
 // SYMBOL: ?CreateObject@CRuntimeClass@@QAEPAVCObject@@XZ
-class CException;
+class CException
+{
+public:
+    void Delete();
+};
 class CObject;
 
 struct CRuntimeClass
@@ -14,16 +18,16 @@ struct CRuntimeClass
 
 CObject* CRuntimeClass::CreateObject()
 {
+    if (m_pfnCreateObject == 0)
+        return 0;
     CObject* object = 0;
-    if (m_pfnCreateObject != 0)
+    try
     {
-        try
-        {
-            object = m_pfnCreateObject();
-        }
-        catch (CException*)
-        {
-        }
+        object = m_pfnCreateObject();
+    }
+    catch (CException* e)
+    {
+        e->Delete();
     }
     return object;
 }

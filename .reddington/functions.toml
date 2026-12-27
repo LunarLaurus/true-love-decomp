@@ -3925,6 +3925,14 @@ flags = "/O1"
 symbol = "fn_00421029"
 
 [[function]]
+name = "tl_0042107f"
+source = "src/tl_0042107f.cpp"
+address = "0x0042107f"
+size = 132
+flags = "/O1"
+symbol = "?LoadString@CString@@QAEHI@Z"
+
+[[function]]
 name = "tl_00421103"
 source = "src/tl_00421103.cpp"
 address = "0x00421103"
@@ -3947,6 +3955,14 @@ address = "0x004211a2"
 size = 18
 flags = "/O1"
 symbol = "fn_004211a2"
+
+[[function]]
+name = "tl_004211b4"
+source = "src/tl_004211b4.cpp"
+address = "0x004211b4"
+size = 56
+flags = "/O1 /GX"
+symbol = "?CreateObject@CRuntimeClass@@QAEPAVCObject@@XZ"
 
 [[function]]
 name = "tl_004211fa"
@@ -4026,6 +4042,14 @@ address = "0x0042142f"
 size = 101
 flags = "/O1 /GX"
 symbol = "??0CHandleMap@@QAE@PAXHH@Z"
+
+[[function]]
+name = "tl_00421494"
+source = "src/tl_00421494.cpp"
+address = "0x00421494"
+size = 174
+flags = "/O1 /GX"
+symbol = "?FromHandle@CHandleMap@@QAEPAVCObject@@PAX@Z"
 
 [[function]]
 name = "tl_00421553"

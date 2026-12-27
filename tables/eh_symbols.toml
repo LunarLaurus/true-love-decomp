@@ -386,3 +386,27 @@ address = "0x00428ac0"
 [[symbol]]
 name = "??_7AFX_MODULE_THREAD_STATE@@6B@"
 address = "0x00428d3c"
+
+[[symbol]]
+name = "??_R0PAVCException@@@8"
+address = "0x0042f7a0"
+
+[[symbol]]
+name = "?Delete@CException@@QAEXXZ"
+address = "0x00421229"
+
+[[symbol]]
+name = "??ACMapPtrToPtr@@QAEAAPAXPAX@Z"
+address = "0x0041c98d"
+
+[[symbol]]
+name = "?GetValueAt@CMapPtrToPtr@@QBEPAXPAX@Z"
+address = "0x0041c95a"
+
+[[symbol]]
+name = "?CreateObject@CRuntimeClass@@QAEPAVCObject@@XZ"
+address = "0x004211b4"
+
+[[symbol]]
+name = "?FromHandle@CHandleMap@@QAEPAVCObject@@PAX@Z"
+address = "0x00421494"

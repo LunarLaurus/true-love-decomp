@@ -215,3 +215,13 @@ symbol file, all 14 suggestions that could be compared agreed with the entries m
   argument gets which slot: splitting or merging a variable, and adding or removing a named intermediate.
 - 0x004054d0 and 0x00402680 differ only in register choice. No current move reaches them.
 - `patches/reddington/0003` makes the line say when `--furthest` stopped the search.
+
+## Exception code (27 December 2026)
+
+- Clean-up routines and frame handlers in `.text$x` had no selector, so matched parents left them uncounted.
+  `patches/reddington/0004` adds `<symbol>|cleanup:N`. A routine ends at a `ret` or `jmp` that no earlier branch jumps
+  past: the routine for a returned object jumps over its `jmp` to a `ret`.
+- A function with `try`/`catch` matches with `behind=N`, where N is the catch block the compiler puts after the function
+  inside its symbol. The function's own decorated name has to be in `tables/eh_symbols.toml`, because the catch table
+  points back into the function. `--suggest-symbols` does not always offer it. `tools/progress.py` now accepts
+  `behind=N` on a header line. The catch block is compared but its bytes are not counted.

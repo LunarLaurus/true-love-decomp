@@ -26,3 +26,27 @@ address = "0x0041de29"
 [[symbol]]
 name = "??3@YAXPAX@Z"
 address = "0x0041de52"
+
+[[symbol]]
+name = "??0BaseA@@QAE@XZ"
+address = "0x00401b30"
+
+[[symbol]]
+name = "??1BaseA@@UAE@XZ"
+address = "0x00401bf0"
+
+[[symbol]]
+name = "??0Item@@QAE@XZ"
+address = "0x0040eb70"
+
+[[symbol]]
+name = "??1Item@@QAE@XZ"
+address = "0x0040eb80"
+
+[[symbol]]
+name = "??1Image@@QAE@XZ"
+address = "0x00402d40"
+
+[[symbol]]
+name = "??1Member@@QAE@XZ"
+address = "0x00420aaa"

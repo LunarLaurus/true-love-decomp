@@ -5,8 +5,6 @@
 // SYMBOL: ??1g_0042858c@@UAE@XZ|cleanup:0
 // 0x00426fab MATCH flags=/O2 /GX size=8
 // SYMBOL: ??1g_0042858c@@UAE@XZ|cleanup:1
-// 0x00426fb3 MATCH flags=/O2 /GX size=10
-// SYMBOL: ??1g_0042858c@@UAE@XZ|cleanup:2
 extern "C" __declspec(dllimport) void* __stdcall GlobalFree(void*);
 
 struct Object

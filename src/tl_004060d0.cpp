@@ -3,8 +3,6 @@
 // The gate needs --symbols tables/eh_symbols.toml for this file.
 // 0x004271b0 MATCH flags=/O2 /GX size=8
 // SYMBOL: ??0g_004287a8@@QAE@XZ|cleanup:0
-// 0x004271b8 MATCH flags=/O2 /GX size=10
-// SYMBOL: ??0g_004287a8@@QAE@XZ|cleanup:1
 extern "C" __declspec(dllimport) unsigned long __stdcall GetSysColor(int);
 
 struct Frame4232

@@ -5,8 +5,6 @@
 // SYMBOL: ??0g_0042859c@@QAE@XZ|cleanup:0
 // 0x00427048 MATCH flags=/O2 /GX size=11
 // SYMBOL: ??0g_0042859c@@QAE@XZ|cleanup:1
-// 0x00427053 MATCH flags=/O2 /GX size=10
-// SYMBOL: ??0g_0042859c@@QAE@XZ|cleanup:2
 struct BaseA
 {
     BaseA();

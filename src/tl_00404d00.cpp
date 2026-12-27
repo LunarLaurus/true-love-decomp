@@ -5,8 +5,6 @@
 // SYMBOL: ??1T404@@QAE@XZ|cleanup:0
 // 0x00427108 MATCH flags=/O2 /GX size=11
 // SYMBOL: ??1T404@@QAE@XZ|cleanup:1
-// 0x00427113 MATCH flags=/O2 /GX size=10
-// SYMBOL: ??1T404@@QAE@XZ|cleanup:2
 extern "C" __declspec(dllimport) void* __stdcall GlobalFree(void*);
 
 class CString

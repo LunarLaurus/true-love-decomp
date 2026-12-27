@@ -5401,28 +5401,12 @@ flags = "/O2 /GX"
 symbol = "??1Dialog@@UAE@XZ|cleanup:4"
 
 [[function]]
-name = "tl_004010a0_00426ed0"
-source = "src/tl_004010a0.cpp"
-address = "0x00426ed0"
-size = 10
-flags = "/O2 /GX"
-symbol = "??1Dialog@@UAE@XZ|cleanup:5"
-
-[[function]]
 name = "tl_00401b30_00426f80"
 source = "src/tl_00401b30.cpp"
 address = "0x00426f80"
 size = 11
 flags = "/O2 /GX"
 symbol = "??0BaseA@@QAE@XZ|cleanup:0"
-
-[[function]]
-name = "tl_00401b30_00426f8b"
-source = "src/tl_00401b30.cpp"
-address = "0x00426f8b"
-size = 10
-flags = "/O2 /GX"
-symbol = "??0BaseA@@QAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_00401bf0_00426fa0"
@@ -5441,28 +5425,12 @@ flags = "/O2 /GX"
 symbol = "??1g_0042858c@@UAE@XZ|cleanup:1"
 
 [[function]]
-name = "tl_00401bf0_00426fb3"
-source = "src/tl_00401bf0.cpp"
-address = "0x00426fb3"
-size = 10
-flags = "/O2 /GX"
-symbol = "??1g_0042858c@@UAE@XZ|cleanup:2"
-
-[[function]]
 name = "tl_004025d0_00426fc0"
 source = "src/tl_004025d0.cpp"
 address = "0x00426fc0"
 size = 8
 flags = "/O2 /GX"
 symbol = "?fn_004025d0@S@@QAE?AUCSize@@PBDH@Z|cleanup:0"
-
-[[function]]
-name = "tl_004025d0_00426fc8"
-source = "src/tl_004025d0.cpp"
-address = "0x00426fc8"
-size = 10
-flags = "/O2 /GX"
-symbol = "?fn_004025d0@S@@QAE?AUCSize@@PBDH@Z|cleanup:1"
 
 [[function]]
 name = "tl_00402770_00426fe0"
@@ -5473,28 +5441,12 @@ flags = "/O2 /GX"
 symbol = "??1g_00429620@@UAE@XZ|cleanup:0"
 
 [[function]]
-name = "tl_00402770_00426fe8"
-source = "src/tl_00402770.cpp"
-address = "0x00426fe8"
-size = 10
-flags = "/O2 /GX"
-symbol = "??1g_00429620@@UAE@XZ|cleanup:1"
-
-[[function]]
 name = "tl_004027d0_00427000"
 source = "src/tl_004027d0.cpp"
 address = "0x00427000"
 size = 8
 flags = "/O2 /GX"
 symbol = "??1g_00429620@@UAE@XZ|cleanup:0"
-
-[[function]]
-name = "tl_004027d0_00427008"
-source = "src/tl_004027d0.cpp"
-address = "0x00427008"
-size = 10
-flags = "/O2 /GX"
-symbol = "??1g_00429620@@UAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_004035d0_00427040"
@@ -5513,28 +5465,12 @@ flags = "/O2 /GX"
 symbol = "??0g_0042859c@@QAE@XZ|cleanup:1"
 
 [[function]]
-name = "tl_004035d0_00427053"
-source = "src/tl_004035d0.cpp"
-address = "0x00427053"
-size = 10
-flags = "/O2 /GX"
-symbol = "??0g_0042859c@@QAE@XZ|cleanup:2"
-
-[[function]]
 name = "tl_00403670_00427060"
 source = "src/tl_00403670.cpp"
 address = "0x00427060"
 size = 8
 flags = "/O2 /GX"
 symbol = "??1g_0042859c@@UAE@XZ|cleanup:0"
-
-[[function]]
-name = "tl_00403670_00427068"
-source = "src/tl_00403670.cpp"
-address = "0x00427068"
-size = 10
-flags = "/O2 /GX"
-symbol = "??1g_0042859c@@UAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_00404d00_00427100"
@@ -5553,14 +5489,6 @@ flags = "/O2 /GX"
 symbol = "??1T404@@QAE@XZ|cleanup:1"
 
 [[function]]
-name = "tl_00404d00_00427113"
-source = "src/tl_00404d00.cpp"
-address = "0x00427113"
-size = 10
-flags = "/O2 /GX"
-symbol = "??1T404@@QAE@XZ|cleanup:2"
-
-[[function]]
 name = "tl_004060d0_004271b0"
 source = "src/tl_004060d0.cpp"
 address = "0x004271b0"
@@ -5569,28 +5497,12 @@ flags = "/O2 /GX"
 symbol = "??0g_004287a8@@QAE@XZ|cleanup:0"
 
 [[function]]
-name = "tl_004060d0_004271b8"
-source = "src/tl_004060d0.cpp"
-address = "0x004271b8"
-size = 10
-flags = "/O2 /GX"
-symbol = "??0g_004287a8@@QAE@XZ|cleanup:1"
-
-[[function]]
 name = "tl_00407610_00427280"
 source = "src/tl_00407610.cpp"
 address = "0x00427280"
 size = 8
 flags = "/O2 /GX"
 symbol = "??0g_0042889c@@QAE@XZ|cleanup:0"
-
-[[function]]
-name = "tl_00407610_00427288"
-source = "src/tl_00407610.cpp"
-address = "0x00427288"
-size = 10
-flags = "/O2 /GX"
-symbol = "??0g_0042889c@@QAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_004076d0_004272a0"

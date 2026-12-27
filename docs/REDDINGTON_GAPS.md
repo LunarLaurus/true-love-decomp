@@ -348,3 +348,18 @@ The copy in use has SHA-256 `d76603ac149d9d11f89eb1f30b696575353be44e247306971da
 
 The right-hand column is what the surrounding code suggests, not something seen in an original. When a new copy arrives,
 gate every matched function against it again before counting anything, since it may differ elsewhere too.
+
+## Shared exit sequences under /O2 with an exception frame
+
+`0x00413fd0` (and `0x0040f130`) return from several places, and the target has one `ret`: each early return is
+`xor eax,eax` and a jump to it. The same source under `/O2 /GX` gets a copy of the whole exit sequence at most returns.
+Seen with small test functions and Visual C++ 6.0 build 8168:
+
+- With less than about 0x80 bytes of locals the exit is copied (three `ret` in a two-exit function).
+- With a local buffer of 64 bytes or more beside a 0x44-byte object, or with a second object that needs unwinding, there
+  is one `ret`. `0x00404d70` matches with one `ret` and four returns.
+- `/Os` also gives one `ret`, but changes the exception frame to `__EH_prolog`, which the target does not have.
+- `goto` to one label halves the copies and does not remove them.
+
+`0x00413fd0` has a 0x60-byte frame, so neither condition explains it. A feature that would help: `search` reporting
+"the target shares its exit" and trying the source shapes that lead to that.

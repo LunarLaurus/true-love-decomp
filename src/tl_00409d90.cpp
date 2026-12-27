@@ -1,14 +1,20 @@
 // 0x00409d90 OPEN flags=/O2 size=54
-// GATE: size differs: the object's function "?fn_00409d90@S2@@QAEXH@Z" is 48 bytes, declared 54; DISTANCE order=14 size=6 slots=0 regs_local=3 regs_eval=3 bytes=37
-// OPEN: the closest spelling Reddington `search` found, at distance 53.8 (lower is closer). Names and types are guesses.
-typedef struct S1 S1;
-typedef struct S2 S2;
-typedef struct S3 S3;
-struct S1 { unsigned char f0; unsigned char f1; };
-struct S2 { int unk0[1044]; S3 *f1050; int f1054; void fn_00409d90(int); };
-struct S3 { unsigned char f0; unsigned char f1; };
+// GATE: size differs: the object's function "?fn_00409d90@S@@QAEXH@Z" is 64 bytes, declared 54 (if the 10 extra bytes are the file's own static init and exit code, declare behind=10 on the header line); DISTANCE order=21 size=10 slots=0 regs_local=7 regs_eval=3 bytes=39
+// OPEN: hand-written; the gap is which register holds the second read (ours reuses edx for the address). Names and types are guesses.
+inline int Read(const unsigned char* p) { return (p[0] << 8) | p[1]; }
 
-void S2::fn_00409d90(int p1)
+struct S
 {
-    this->f1054 = ((S1 *)(((p1 + p1 + 2) & 0xffff) + (int)this->f1050))->f1 + ((int)this->f1050 + this->f1050->f1);
+    // STAND-IN: S, layout between the named fields unknown
+    char pad_0000[0x1050];
+    unsigned char* f1050;
+    unsigned char* f1054;
+    void fn_00409d90(int);
+};
+
+void S::fn_00409d90(int p1)
+{
+    unsigned short o = p1 * 2 + 2;
+    int a = Read(&f1050[o]);
+    f1054 = &f1050[Read(f1050)] + a;
 }

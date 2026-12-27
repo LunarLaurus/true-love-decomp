@@ -755,3 +755,55 @@ address = "0x00426070"
 [[symbol]]
 name = "??3T004257b5@@SGXPAX@Z"
 address = "0x0042608e"
+
+[[symbol]]
+name = "__expand"
+address = "0x00416ab0"
+
+[[symbol]]
+name = "__msize"
+address = "0x00416b27"
+
+[[symbol]]
+name = "??0B00425c73@@QAE@H@Z"
+address = "0x00425a05"
+
+[[symbol]]
+name = "??2B00425c73@@SGPAXI@Z"
+address = "0x00426070"
+
+[[symbol]]
+name = "??_7D00425c73@@6B@"
+address = "0x00428d44"
+
+[[symbol]]
+name = "??0T00425cbb@@QAE@XZ"
+address = "0x0041e124"
+
+[[symbol]]
+name = "??0B00425cf3@@QAE@XZ"
+address = "0x0041e124"
+
+[[symbol]]
+name = "??_7D00425cf3@@6B@"
+address = "0x0042925c"
+
+[[symbol]]
+name = "??0T00425d9e@@QAE@XZ"
+address = "0x004253c2"
+
+[[symbol]]
+name = "??2T00425d9e@@SGPAXI@Z"
+address = "0x00426070"
+
+[[symbol]]
+name = "??3T00425d9e@@SGXPAX@Z"
+address = "0x0042608e"
+
+[[symbol]]
+name = "??3T00425cbb@@SGXPAX@Z"
+address = "0x00401b20"
+
+[[symbol]]
+name = "??3D00425cf3@@SAXPAX@Z"
+address = "0x004209a6"

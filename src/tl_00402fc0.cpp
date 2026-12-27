@@ -1,7 +1,7 @@
 // 0x00402fc0 OPEN flags=/O2 size=325
 // SYMBOL: ?fn_00402fc0@S2@@QAEXPAUtagPOINT@@PAUS1@@PAUtagRECT@@@Z
-// GATE: byte 7 (address 0x00402fc7) differs; DISTANCE order=40 size=0 slots=0 regs_local=13 regs_eval=17 bytes=183
-// OPEN: hand-written from the target; register allocation differs. The second y test adjusts x in the original.
+// GATE: byte 7 (address 0x00402fc7) differs; DISTANCE order=38 size=0 slots=0 regs_local=12 regs_eval=18 bytes=173
+// OPEN: position copied as a point
 struct tagPOINT { long x, y; };
 struct tagRECT { long left, top, right, bottom; };
 extern "C" __declspec(dllimport) int __stdcall IntersectRect(tagRECT*, const tagRECT*, const tagRECT*);
@@ -41,7 +41,6 @@ void S2::fn_00402fc0(tagPOINT* at, S1* image, tagRECT* area)
         left += screen.top - at->y;
     int height = bounds.Height() < screen.Height() ? bounds.Height() : screen.Height();
     int width = bounds.right - left < screen.Width() ? bounds.right - left : screen.Width();
-    at->x = screen.left;
-    at->y = screen.top;
+    *at = *(tagPOINT*)&screen;
     *area = CRect(left, bounds.top, left + width, bounds.top + height);
 }

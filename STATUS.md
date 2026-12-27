@@ -138,4 +138,4 @@ against the original and no byte masked.
    front of those two.
 - 98 more were matched on 2026-12-27: 94 written by `reddington-x86gate draft` and `search` (machine written: names, types and
   layouts are invented and the source style needs a clean-up), 4 by hand. The gate, running Visual C++ 6.0 8168 under
-  wibo, gives `537 SAME ... 1127 resolved references, 0 masked` on the whole list.
+  wibo, gives `617 SAME ... 1458 resolved references, 0 masked` on the whole list.

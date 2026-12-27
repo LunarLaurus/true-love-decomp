@@ -1,0 +1,101 @@
+From c1b591f5f8a9ea5bd8678e797bfb758a3606fb2f Mon Sep 17 00:00:00 2001
+From: LunarLaurus <noreply@example.invalid>
+Date: Sun, 27 Dec 2026 13:51:54 +0000
+Subject: [PATCH] Scope symbol map entries to one source
+
+---
+ docs/X86-GATE.md                          |  3 +++
+ internal/adapters/x86/gate/check.go       |  1 +
+ internal/adapters/x86/gate/scoped.go      | 31 +++++++++++++++++++++++
+ internal/adapters/x86/gate/scoped_test.go | 15 +++++++++++
+ 4 files changed, 50 insertions(+)
+ create mode 100644 internal/adapters/x86/gate/scoped.go
+ create mode 100644 internal/adapters/x86/gate/scoped_test.go
+
+diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
+index 1f9cdcb..4d4b10d 100644
+--- a/docs/X86-GATE.md
++++ b/docs/X86-GATE.md
+@@ -158,6 +158,9 @@ it checks (a Borland exception table points to its type descriptors):
+   reached only through a reference the gate masks (a table in the BSS, a pointer it cannot place).
+ - The `SAME` line gains `N inline functions the compiler wrote (M bytes) equal the target`.
+ 
++A symbol map entry named `source|symbol` (`src/a.cpp|_$E1`) holds only for functions of that source and wins there over
++the plain name. It is for names the compiler numbers afresh in every file, such as its static initialiser routines.
++
+ ## Include directories, whole-file modules and code behind a function
+ 
+ - `--include-dir DIR` (repeatable) adds a header directory to the compile, before the compiler's own. It must be a relative path
+diff --git a/internal/adapters/x86/gate/check.go b/internal/adapters/x86/gate/check.go
+index 449adaa..3eb9524 100644
+--- a/internal/adapters/x86/gate/check.go
++++ b/internal/adapters/x86/gate/check.go
+@@ -16,6 +16,7 @@ func Check(ctx context.Context, cfg Config, run Runner) (Verdict, error) {
+ 		return Verdict{}, err
+ 	}
+ 	cfg.Function = fn
++	cfg.Symbols = scopedSymbols(cfg.Symbols, cfg.Function.Source)
+ 	if cfg.Function.Size < 1 || cfg.Function.Size > MaxFunctionSize {
+ 		return Verdict{}, fmt.Errorf("function size %d is not between 1 and %d", cfg.Function.Size, MaxFunctionSize)
+ 	}
+diff --git a/internal/adapters/x86/gate/scoped.go b/internal/adapters/x86/gate/scoped.go
+new file mode 100644
+index 0000000..80a3050
+--- /dev/null
++++ b/internal/adapters/x86/gate/scoped.go
+@@ -0,0 +1,31 @@
++package gate
++
++import (
++	"maps"
++	"strings"
++)
++
++// scopedSymbols applies the entries of a symbol map that belong to one source file. An entry named "source|symbol"
++// holds only while the function under test has that source, and wins there over the plain entry. Visual C++ numbers the
++// routines it writes for static initialisers (_$E1, _$E2) afresh in every file, so one name stands for a different
++// address in each.
++func scopedSymbols(syms map[string]uint32, source string) map[string]uint32 {
++	if source == "" {
++		return syms
++	}
++	var out map[string]uint32
++	for name, address := range syms {
++		symbol, ok := strings.CutPrefix(name, source+"|")
++		if !ok || symbol == "" {
++			continue
++		}
++		if out == nil {
++			out = maps.Clone(syms)
++		}
++		out[symbol] = address
++	}
++	if out == nil {
++		return syms
++	}
++	return out
++}
+diff --git a/internal/adapters/x86/gate/scoped_test.go b/internal/adapters/x86/gate/scoped_test.go
+new file mode 100644
+index 0000000..63c5fbc
+--- /dev/null
++++ b/internal/adapters/x86/gate/scoped_test.go
+@@ -0,0 +1,15 @@
++package gate
++
++import "testing"
++
++func TestScopedSymbols(t *testing.T) {
++	syms := map[string]uint32{"_$E1": 1, "src/a.cpp|_$E1": 2, "src/b.cpp|_$E1": 3}
++	for source, want := range map[string]uint32{"src/a.cpp": 2, "src/b.cpp": 3, "src/c.cpp": 1, "": 1} {
++		if got := scopedSymbols(syms, source)["_$E1"]; got != want {
++			t.Errorf("source %q: got %d, want %d", source, got, want)
++		}
++	}
++	if syms["_$E1"] != 1 {
++		t.Error("the caller's map was changed")
++	}
++}
+-- 
+2.43.0
+

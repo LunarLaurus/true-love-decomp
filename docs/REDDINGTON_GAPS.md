@@ -235,3 +235,15 @@ shares the epilogue but also changes the prolog to `__EH_prolog`, which the orig
 
 Feature that would help: when the gate sees a size difference equal to one epilogue length, say so
 in the verdict instead of only reporting `size=`.
+
+## Static initialisers
+
+Visual C++ 6 writes a file's static initialiser as a five-byte jump (`_$E2`) and a body (`_$E1`), and
+a guarded clean-up routine for selectany-style data. Ordinary source reproduces them. Three gaps:
+
+- The names repeat in every file. Patch 0005 adds `source|symbol` entries to the symbol map.
+- `map` lists some bodies as part of the thunk before them (`0x41c492`, `0x41e01b`, `0x423291`, `0x4232b4`,
+  `0x426a37`, `0x426a70`), so the function list refuses a header there. The bodies gate `SAME` but are not counted.
+- The guarded clean-up routines at `0x425d83`, `0x425f7b` and `0x426b2b` refer to a flag byte in the
+  object's `.bss` with no symbol, so the gate masks it. A way to place a local `.bss` reference by the
+  address the target uses, checked for consistency across the file, would close it.

@@ -843,3 +843,63 @@ address = "0x004232ff"
 [[symbol]]
 name = "??3T00425fd6@@SGXPAX@Z"
 address = "0x00401b20"
+
+[[symbol]]
+name = "_$E1"
+address = "0x0041e01b"
+
+[[symbol]]
+name = "??0P0041e04f@@QAE@XZ"
+address = "0x0041eb9e"
+
+[[symbol]]
+name = "??_B?1???obj@?$CWndTop@H@@$D@@9@51"
+address = "0x004324dc"
+
+[[symbol]]
+name = "?obj@?$CWndTop@H@@2UP0041e04f@@A"
+address = "0x004324e0"
+
+[[symbol]]
+name = "??1P00425d83@@QAE@XZ"
+address = "0x004152f2"
+
+[[symbol]]
+name = "?obj@?$CPoolA@H@@2UP00425d83@@A"
+address = "0x004323f8"
+
+[[symbol]]
+name = "??1P00425f7b@@QAE@XZ"
+address = "0x004152f2"
+
+[[symbol]]
+name = "?obj@?$CPoolB@H@@2UP00425f7b@@A"
+address = "0x004326a0"
+
+[[symbol]]
+name = "??1P00426b2b@@QAE@XZ"
+address = "0x004152f2"
+
+[[symbol]]
+name = "?obj@?$CPoolC@H@@2UP00426b2b@@A"
+address = "0x00432ad0"
+
+[[symbol]]
+name = "src/tl_0041c48d.cpp|_$E1"
+address = "0x0041c492"
+
+[[symbol]]
+name = "src/tl_0042328c.cpp|_$E1"
+address = "0x00423291"
+
+[[symbol]]
+name = "src/tl_004232af.cpp|_$E1"
+address = "0x004232b4"
+
+[[symbol]]
+name = "src/tl_00426a6b.cpp|_$E1"
+address = "0x00426a70"
+
+[[symbol]]
+name = "_atexit"
+address = "0x004158f8"

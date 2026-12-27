@@ -911,3 +911,7 @@ address = "0x004151c0"
 [[symbol]]
 name = "??0CString@@QAE@ABU0@@Z"
 address = "0x0041d74b"
+
+[[symbol]]
+name = "_rand"
+address = "0x00415483"

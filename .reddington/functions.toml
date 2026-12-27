@@ -1599,12 +1599,28 @@ flags = "/O2"
 symbol = "fn_004106a0"
 
 [[function]]
+name = "tl_004106f0"
+source = "src/tl_004106f0.cpp"
+address = "0x004106f0"
+size = 179
+flags = "/O2"
+symbol = "fn_004106f0"
+
+[[function]]
 name = "tl_004107b0"
 source = "src/tl_004107b0.cpp"
 address = "0x004107b0"
 size = 88
 flags = "/O2"
 symbol = "fn_004107b0"
+
+[[function]]
+name = "tl_00410810"
+source = "src/tl_00410810.cpp"
+address = "0x00410810"
+size = 160
+flags = "/O2"
+symbol = "fn_00410810"
 
 [[function]]
 name = "tl_00410c70"

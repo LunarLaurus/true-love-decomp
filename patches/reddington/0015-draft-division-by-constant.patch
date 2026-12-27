@@ -1,0 +1,184 @@
+From 0da1e23b29b442390138c52efde0025ab690c7fb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:00:51 +0000
+Subject: [PATCH] draft: read a division by a constant
+
+The one-operand imul of a division by a constant was refused as "a long
+multiplication". The drafter now follows the multiply, the optional add of the
+dividend, the shift and the add of the sign, and writes the division.
+---
+ internal/adapters/x86/draft/draft_test.go |  4 ++
+ internal/adapters/x86/draft/lift.go       |  3 ++
+ internal/adapters/x86/draft/program.go    |  2 +
+ internal/adapters/x86/draft/step.go       | 62 ++++++++++++++++++++++-
+ internal/adapters/x86/draft/text.go       |  2 +
+ internal/adapters/x86/draft/value.go      |  4 ++
+ 6 files changed, 76 insertions(+), 1 deletion(-)
+
+diff --git a/internal/adapters/x86/draft/draft_test.go b/internal/adapters/x86/draft/draft_test.go
+index 9aaf7a9..daa2afd 100644
+--- a/internal/adapters/x86/draft/draft_test.go
++++ b/internal/adapters/x86/draft/draft_test.go
+@@ -95,6 +95,10 @@ func TestWhatADraftSays(t *testing.T) {
+ 			head: "extern int g_00410000[];", body: "return g_00410000[p1];"},
+ 		"a division": {fast: true, code: []byte{0x8b, 0xc1, 0x99, 0x2b, 0xc2, 0xd1, 0xf8, 0xc3}, // mov eax,ecx; cdq; sub eax,edx; sar eax,1; ret
+ 			body: "return p1 / 2;"},
++		"a division by a constant": {fast: true, code: []byte{0xb8, 0x79, 0x78, 0x78, 0x78, 0xf7, 0xe9, 0xc1, 0xfa, 0x03, 0x8b, 0xc2, 0xc1, 0xe8, 0x1f, 0x03, 0xc2, 0xc3}, // mov eax,78787879h; imul ecx; sar edx,3; mov eax,edx; shr eax,31; add eax,edx
++			body: "return p1 / 0x11;"},
++		"a division by a constant whose multiplier is negative": {fast: true, code: []byte{0xb8, 0x93, 0x24, 0x49, 0x92, 0xf7, 0xe9, 0x03, 0xd1, 0xc1, 0xfa, 0x02, 0x8b, 0xc2, 0xc1, 0xe8, 0x1f, 0x03, 0xc2, 0xc3}, // imul ecx; add edx,ecx; sar edx,2
++			body: "return p1 / 7;"},
+ 		"a bit that was a bool": {code: []byte{0x66, 0x8b, 0x01, 0x8a, 0xc8, 0xc0, 0xe9, 0x07, 0xf6, 0xc1, 0x01, 0x74, 0x06, 0xb8, 1, 0, 0, 0, 0xc3, 0xb8, 5, 0, 0, 0, 0xc3},
+ 			// mov ax,[ecx]; mov cl,al; shr cl,7; test cl,1; je
+ 			body: "if (!(bool)((this->f0 >> 7) & 1)) { goto L00401013; } L0040100d: return 1; L00401013: return 5;"},
+diff --git a/internal/adapters/x86/draft/lift.go b/internal/adapters/x86/draft/lift.go
+index 2483bcc..1e28682 100644
+--- a/internal/adapters/x86/draft/lift.go
++++ b/internal/adapters/x86/draft/lift.go
+@@ -328,6 +328,9 @@ func (l *lifter) emit(s *stmt) { l.out = append(l.out, s) }
+ 
+ // define gives a value the identity of the instruction that computed it.
+ func (l *lifter) define(v *value, x *inst) *value {
++	if v.kind == operation && v.op == highProduct {
++		return v // an unfinished division: it gets no variable
++	}
+ 	switch v.kind {
+ 	case constant, global, function, parameter, variable, frame, saved:
+ 		return v
+diff --git a/internal/adapters/x86/draft/program.go b/internal/adapters/x86/draft/program.go
+index 81b2f8e..b1178f5 100644
+--- a/internal/adapters/x86/draft/program.go
++++ b/internal/adapters/x86/draft/program.go
+@@ -333,6 +333,8 @@ func touches(x *inst) (reads, writes set) {
+ 			switch x.Op {
+ 			case x86asm.CMP, x86asm.TEST, x86asm.PUSH, x86asm.CALL, x86asm.JMP, x86asm.DIV, x86asm.IDIV, x86asm.MUL:
+ 				dest = false
++			case x86asm.IMUL:
++				dest = x.Args[1] != nil // the one-operand form reads its operand and writes edx:eax
+ 			}
+ 			if !dest {
+ 				add(&reads, a)
+diff --git a/internal/adapters/x86/draft/step.go b/internal/adapters/x86/draft/step.go
+index 69e5f0a..88ceb7e 100644
+--- a/internal/adapters/x86/draft/step.go
++++ b/internal/adapters/x86/draft/step.go
+@@ -126,6 +126,9 @@ func (l *lifter) step(x *inst) {
+ 		if d := halved(a, by); d != nil && x.Op == x86asm.SAR {
+ 			v = d
+ 		}
++		if q := quotient(x.Op, a, by); q != nil {
++			v = q
++		}
+ 		l.write(x, v)
+ 		l.result(x, v)
+ 	case x86asm.NEG, x86asm.NOT:
+@@ -445,7 +448,8 @@ func (l *lifter) arithmetic(x *inst) {
+ 		return
+ 	}
+ 	if x.Op == x86asm.IMUL && x.Args[1] == nil {
+-		refuse("a long multiplication")
++		l.reciprocal(x)
++		return
+ 	}
+ 	if x.Op == x86asm.IMUL && x.Args[2] != nil {
+ 		v := bin("*", l.read1(x, 1, size), l.read1(x, 2, size))
+@@ -481,6 +485,11 @@ func (l *lifter) arithmetic(x *inst) {
+ 		return
+ 	}
+ 	a, b := l.read1(x, 0, size), l.read1(x, 1, size)
++	if v := quotient(x.Op, a, b); v != nil {
++		l.write(x, v)
++		l.result(x, v)
++		return
++	}
+ 	v := bin(operators[x.Op], a, b)
+ 	if x.Op == x86asm.AND && size == 4 { // c ? p : 0 is a pointer when p is
+ 		if maskOf(a) != nil {
+@@ -493,6 +502,57 @@ func (l *lifter) arithmetic(x *inst) {
+ 	l.result(x, v)
+ }
+ 
++// reciprocal follows the one-operand imul of a division by a constant: eax holds 2^(32+s)/d, and edx gets the high half of
++// its product with the dividend. Any other long multiplication is refused.
++func (l *lifter) reciprocal(x *inst) {
++	m := l.get(eax, 4, false)
++	if m.kind != constant {
++		refuse("a long multiplication")
++	}
++	high := bin(highProduct, l.read1(x, 0, 4), m)
++	l.st.regs[eax], l.st.regs[edx] = cell{}, cell{v: high} // the low half is not used
++	l.st.flags = nil
++}
++
++// quotient takes the steps that follow reciprocal: the addition of the dividend when the constant does not fit in 31 bits,
++// the shift, and the addition of the sign, which makes the value the quotient. num counts the shift and scale records the
++// addition.
++func quotient(op x86asm.Op, a, b *value) *value {
++	same := func(p, q *value) bool {
++		return p.kind == operation && q.kind == operation && p.op == highProduct && q.op == highProduct && p.a == q.a && p.b == q.b && p.num == q.num
++	}
++	sign := func(v, of *value) bool { return v.kind == operation && v.op == ">>u" && v.b.is(31) && same(v.a, of) }
++	high := a.kind == operation && a.op == highProduct
++	switch {
++	case op == x86asm.ADD && high && a.num == 0 && a.scale == 0 && b == a.a:
++		n := *a
++		n.scale = 1
++		return &n
++	case op == x86asm.SAR && high && a.num == 0 && b.kind == constant:
++		n := *a
++		n.num = b.num
++		return &n
++	case op == x86asm.ADD && sign(b, a):
++		return divided(a)
++	case op == x86asm.ADD && sign(a, b):
++		return divided(b)
++	}
++	return nil
++}
++
++// divided is the division that a finished reciprocal stands for.
++func divided(h *value) *value {
++	m := uint64(h.b.num) & 0xffffffff
++	if m == 0 || h.num > 30 || (m > 0x7fffffff) != (h.scale == 1) {
++		refuse("a long multiplication")
++	}
++	d := (uint64(1)<<(32+h.num) + m - 1) / m
++	if d < 2 || d > 0x7fffffff {
++		refuse("a long multiplication")
++	}
++	return bin("/", h.a, number(int64(d), 4))
++}
++
+ // bit sees one bit of a word made a bool: the word shifted down and then "test cl,1" or "and cl,1". For any other test of a bit
+ // Visual C++ has "test byte ptr [eax],80h", so the shift says that the source had a bool there, mostly the result of an
+ // inline function.
+diff --git a/internal/adapters/x86/draft/text.go b/internal/adapters/x86/draft/text.go
+index 0e06890..bb5651b 100644
+--- a/internal/adapters/x86/draft/text.go
++++ b/internal/adapters/x86/draft/text.go
+@@ -412,6 +412,8 @@ func (w *writer) operation(v *value) *csrc.Expr {
+ 		e = csrc.Bin(op, a, b)
+ 	case "*", "&", "|", "^", "<<", ">>", "/", "%":
+ 		e = csrc.Bin(v.op, a, b)
++	case highProduct: // the steps of a division by a constant that did not finish
++		refuse("a long multiplication")
+ 	default:
+ 		refuse("operator %s", v.op)
+ 	}
+diff --git a/internal/adapters/x86/draft/value.go b/internal/adapters/x86/draft/value.go
+index 35ff1e1..01ad9a4 100644
+--- a/internal/adapters/x86/draft/value.go
++++ b/internal/adapters/x86/draft/value.go
+@@ -182,6 +182,10 @@ func (v *value) signedNumber() int64 {
+ 	return n
+ }
+ 
++// highProduct is the operation that stands for the high half of a long multiplication by a constant, until quotient turns
++// it into a division.
++const highProduct = "mulhi"
++
+ func bin(op string, a, b *value) *value {
+ 	return &value{kind: operation, size: a.size, typ: &node{}, op: op, a: a, b: b}
+ }
+-- 
+2.43.0
+

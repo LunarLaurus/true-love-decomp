@@ -105,3 +105,39 @@ Features: draft functions with exception frames; let `--symbols-from-names` name
 - `stitch` refused 197 matched files, for example with `size differs` for 0x00401010 (112 bytes against 103), although
   `regress` prints `SAME` for the same file. It seems to count the padding after the function; the cause is not checked.
   What it did stitch, 10,295 bytes, gave an image equal to the original.
+
+## 9. A register choice: 0x00406fc0 (not matched)
+
+`draft` refused it (`the stack depth differs where paths meet`). This hand source has the right flow, but keeps the
+device number in `ecx` where the target keeps it in `eax`, and so needs one `xor eax, eax` fewer in the target:
+
+```cpp
+int Music::fn_00406fc0(unsigned long value)
+{
+    if (open) {
+        if (!device)
+            return 0;
+        f10 = 1;
+        track = value;
+        Parms parms;
+        parms.from = value & 0xffff;
+        if (mciSendCommandA(device, 0x806, 1, &parms))
+            return 0;
+        fn_00407150(volume);
+        playing = 1;
+    }
+    return 1;
+}
+```
+
+`search --tries 20000` went through 20,484 spellings and came from distance 41.8 to 11.0, with no match.
+
+Features: a rewrite that returns a value already known to be zero (`return device;` was tried by hand and did not do it
+alone); report the code's own length in a `size differs` line. The line gives 128 here, which includes the padding,
+while the code is 115 bytes against 116.
+
+## 10. Inline assembly in the original: not a gap to close
+
+0x00403110, 0x00403210, 0x00404970 and 0x00410e00 (1,132 bytes) use `loop`, `lodsb` or `xlatb`, which the compiler does
+not write from C++. This project does not accept inline assembly, so they cannot be matched under its rules as they
+stand. A feature that would help: have `census` mark such functions so that no time goes into them.

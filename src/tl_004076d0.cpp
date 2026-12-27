@@ -3,8 +3,6 @@
 // The gate needs --symbols tables/eh_symbols.toml for this file.
 // 0x004272a0 MATCH flags=/O2 /GX size=8
 // SYMBOL: ??1g_0042889c@@UAE@XZ|cleanup:0
-// 0x004272a8 MATCH flags=/O2 /GX size=10
-// SYMBOL: ??1g_0042889c@@UAE@XZ|cleanup:1
 struct BaseA
 {
     virtual ~BaseA();

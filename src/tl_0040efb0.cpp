@@ -1,6 +1,8 @@
 // 0x0040efb0 MATCH flags=/O2 /GX size=174
 // SYMBOL: ??0g_00428950@@QAE@XZ
 // The gate needs --symbols tables/eh_symbols.toml for this file.
+// 0x004274b0 MATCH flags=/O2 /GX size=8
+// SYMBOL: ??0g_00428950@@QAE@XZ|cleanup:0
 #include <string.h>
 
 struct Frame

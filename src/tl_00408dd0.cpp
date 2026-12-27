@@ -1,5 +1,10 @@
 // 0x00408dd0 MATCH flags=/O2 /GX size=251
+// SYMBOL: ?fn_00408dd0@S@@QAEXPBD@Z
 // The gate needs --symbols tables/eh_symbols.toml for this file: it names CString's members and operator new and delete.
+// 0x00427310 MATCH flags=/O2 /GX size=8
+// SYMBOL: ?fn_00408dd0@S@@QAEXPBD@Z|cleanup:0
+// 0x00427318 MATCH flags=/O2 /GX size=11
+// SYMBOL: ?fn_00408dd0@S@@QAEXPBD@Z|cleanup:1
 #include <string.h>
 
 class CString

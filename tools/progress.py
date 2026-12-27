@@ -46,7 +46,7 @@ LIBRARY_START = 0x428000  # not separated yet: the end of T_LOVE95.EXE's code se
 LIBRARY_END = 0x428000  # the same until the C run-time library and the import thunks are identified
 
 _HEADER = re.compile(
-    r"^//\s*(0x[0-9a-fA-F]{8})\s+(MATCH|OPEN)\b(?:\s+flags=(.*?))?(?:\s+size=(\d+))?\s*$"
+    r"^//\s*(0x[0-9a-fA-F]{8})\s+(MATCH|OPEN)\b(?:\s+flags=(.*?))?(?:\s+size=(\d+))?(?:\s+behind=\d+)?\s*$"
 )
 _FILE_VA = re.compile(r"tl_([0-9a-fA-F]{8})\.cpp$")
 GATED = "tl_*.cpp"  # the files of the main line: those that the maintainer's gate compiles today
@@ -486,7 +486,7 @@ MODULES = ROOT / ".reddington" / "modules.toml"
 COUNTED = ("game", "third-party", "launcher")  # kinds that get progress; a system file is listed, never counted
 OPTIONAL = ("third-party", "launcher")  # counted on their own and in the second total, never in the game's
 _ANY_HEADER = re.compile(
-    r"^//\s*(0x[0-9a-fA-F]{8}|[0-9]{1,4}:[0-9a-fA-F]{1,4})\s+(MATCH|OPEN)\b(?:\s+flags=(.*?))?(?:\s+size=(\d+))?\s*$"
+    r"^//\s*(0x[0-9a-fA-F]{8}|[0-9]{1,4}:[0-9a-fA-F]{1,4})\s+(MATCH|OPEN)\b(?:\s+flags=(.*?))?(?:\s+size=(\d+))?(?:\s+behind=\d+)?\s*$"
 )
 
 

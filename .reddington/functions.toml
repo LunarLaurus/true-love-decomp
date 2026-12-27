@@ -1433,6 +1433,14 @@ flags = "/O2"
 symbol = "fn_00409dd0"
 
 [[function]]
+name = "tl_00409e00"
+source = "src/tl_00409e00.cpp"
+address = "0x00409e00"
+size = 353
+flags = "/O2 /GX"
+symbol = "?fn_00409e00@S@@QAEHXZ"
+
+[[function]]
 name = "tl_00409f70"
 source = "src/tl_00409f70.cpp"
 address = "0x00409f70"
@@ -7687,6 +7695,38 @@ address = "0x00427323"
 size = 10
 flags = "/O2 /GX"
 symbol = "?fn_00408dd0@S@@QAEXPBD@Z|cleanup:2"
+
+[[function]]
+name = "tl_00409e00_004273b0"
+source = "src/tl_00409e00.cpp"
+address = "0x004273b0"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00409e00@S@@QAEHXZ|cleanup:0"
+
+[[function]]
+name = "tl_00409e00_004273bb"
+source = "src/tl_00409e00.cpp"
+address = "0x004273bb"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00409e00@S@@QAEHXZ|cleanup:1"
+
+[[function]]
+name = "tl_00409e00_004273c6"
+source = "src/tl_00409e00.cpp"
+address = "0x004273c6"
+size = 11
+flags = "/O2 /GX"
+symbol = "?fn_00409e00@S@@QAEHXZ|cleanup:2"
+
+[[function]]
+name = "tl_00409e00_004273d1"
+source = "src/tl_00409e00.cpp"
+address = "0x004273d1"
+size = 10
+flags = "/O2 /GX"
+symbol = "?fn_00409e00@S@@QAEHXZ|cleanup:3"
 
 [[function]]
 name = "tl_00409f70_004273e0"

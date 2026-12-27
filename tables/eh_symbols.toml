@@ -935,3 +935,7 @@ address = "0x00429620"
 [[symbol]]
 name = "?DeleteObject@CGdiObject@@QAEHXZ"
 address = "0x004223b2"
+
+[[symbol]]
+name = "?Read@CFile@@UAEIPAXI@Z"
+address = "0x00420c84"

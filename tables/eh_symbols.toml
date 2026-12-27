@@ -631,3 +631,43 @@ address = "0x00423af7"
 [[symbol]]
 name = "?LoadAccelTable@CFrameWnd@@QAEHPBD@Z"
 address = "0x0042348c"
+
+[[symbol]]
+name = "?Default@CFrameWnd@@QAEJXZ"
+address = "0x0041e492"
+
+[[symbol]]
+name = "?GetStyle@CFrameWnd@@QBEKXZ"
+address = "0x0041de74"
+
+[[symbol]]
+name = "?RepositionBars@CFrameWnd@@QAEXIIIIPAUtagRECT@@PBU2@H@Z"
+address = "0x0041fc9b"
+
+[[symbol]]
+name = "?SetWindowPos@CFrameWnd@@QAEHPBVCWnd@@HHHHI@Z"
+address = "0x0041df00"
+
+[[symbol]]
+name = "?AfxLoadString@@YGHIPADI@Z"
+address = "0x00421103"
+
+[[symbol]]
+name = "?_mbstowcsz@@YAHPAGPBDI@Z"
+address = "0x0041ddda"
+
+[[symbol]]
+name = "??0CWinThread@@QAE@XZ"
+address = "0x00425740"
+
+[[symbol]]
+name = "??1CWinThread@@UAE@XZ"
+address = "0x00426d78"
+
+[[symbol]]
+name = "??_7CWinApp@@6B@"
+address = "0x00428ac8"
+
+[[symbol]]
+name = "__strdup"
+address = "0x00415e07"

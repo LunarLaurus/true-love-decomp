@@ -5059,6 +5059,22 @@ flags = "/O1 /GX"
 symbol = "?fn_00424a2b@CApp@@QAEXXZ"
 
 [[function]]
+name = "tl_00424b58"
+source = "src/tl_00424b58.cpp"
+address = "0x00424b58"
+size = 215
+flags = "/O1 /GX"
+symbol = "?OnToolTipText@CFrameWnd@@QAEHIPAUtagNMHDR@@PAJ@Z"
+
+[[function]]
+name = "tl_00424c2f"
+source = "src/tl_00424c2f.cpp"
+address = "0x00424c2f"
+size = 97
+flags = "/O1 /GX"
+symbol = "?OnUpdateKeyIndicator@CFrameWnd@@QAEXPAVCCmdUI@@@Z"
+
+[[function]]
 name = "tl_00424c90"
 source = "src/tl_00424c90.cpp"
 address = "0x00424c90"
@@ -5083,20 +5099,36 @@ flags = "/O1"
 symbol = "fn_0042502f"
 
 [[function]]
+name = "tl_004250a1"
+source = "src/tl_004250a1.cpp"
+address = "0x004250a1"
+size = 237
+flags = "/O1 /GX"
+symbol = "?RecalcLayout@CFrameWnd@@UAEXH@Z"
+
+[[function]]
 name = "tl_0042518e"
 source = "src/tl_0042518e.cpp"
 address = "0x0042518e"
 size = 122
-flags = "/O1 /Gr"
-symbol = "fn_0042518e"
+flags = "/O1 /GX"
+symbol = "?NegotiateBorderSpace@CFrameWnd@@QAEHIPAUtagRECT@@@Z"
 
 [[function]]
 name = "tl_00425208"
 source = "src/tl_00425208.cpp"
 address = "0x00425208"
 size = 31
-flags = "/O1"
-symbol = "fn_00425208"
+flags = "/O1 /GX"
+symbol = "?OnSize@CFrameWnd@@QAEXIHH@Z"
+
+[[function]]
+name = "tl_00425227"
+source = "src/tl_00425227.cpp"
+address = "0x00425227"
+size = 22
+flags = "/O1 /GX"
+symbol = "?OnEraseBkgnd@CFrameWnd@@QAEHPAVCDC@@@Z"
 
 [[function]]
 name = "tl_0042523d"
@@ -5176,6 +5208,14 @@ address = "0x004253cb"
 size = 27
 flags = "/O1"
 symbol = "fn_004253cb"
+
+[[function]]
+name = "tl_004253e6"
+source = "src/tl_004253e6.cpp"
+address = "0x004253e6"
+size = 234
+flags = "/O1 /GX"
+symbol = "??0CWinApp@@QAE@PBD@Z"
 
 [[function]]
 name = "tl_004254d0"
@@ -6145,6 +6185,14 @@ flags = "/O1 /GX"
 symbol = "??1_AFX_WIN_STATE@@UAE@XZ|cleanup:0"
 
 [[function]]
+name = "tl_004253e6_004275b4"
+source = "src/tl_004253e6.cpp"
+address = "0x004275b4"
+size = 8
+flags = "/O1 /GX"
+symbol = "??0CWinApp@@QAE@PBD@Z|cleanup:0"
+
+[[function]]
 name = "tl_00422cad_004275f0"
 source = "src/tl_00422cad.cpp"
 address = "0x004275f0"
@@ -6481,6 +6529,14 @@ flags = "/O1 /GX"
 symbol = "?fn_00424a2b@CApp@@QAEXXZ|cleanup:0"
 
 [[function]]
+name = "tl_00424b58_004279c4"
+source = "src/tl_00424b58.cpp"
+address = "0x004279c4"
+size = 8
+flags = "/O1 /GX"
+symbol = "?OnToolTipText@CFrameWnd@@QAEHIPAUtagNMHDR@@PAJ@Z|cleanup:0"
+
+[[function]]
 name = "tl_00422dfa_004279ec"
 source = "src/tl_00422dfa.cpp"
 address = "0x004279ec"
@@ -6503,6 +6559,14 @@ address = "0x00427a18"
 size = 11
 flags = "/O1 /GX"
 symbol = "??1CArchive@@QAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_004211b4_00427a3c"
+source = "src/tl_004211b4.cpp"
+address = "0x00427a3c"
+size = 10
+flags = "/O1 /GX"
+symbol = "?CreateObject@CRuntimeClass@@QAEPAVCObject@@XZ|cleanup:0"
 
 [[function]]
 name = "tl_0042697e_00427a48"
@@ -6535,6 +6599,14 @@ address = "0x00427a7b"
 size = 11
 flags = "/O1 /GX"
 symbol = "??0CHandleMap@@QAE@PAXHH@Z|cleanup:1"
+
+[[function]]
+name = "tl_00421494_00427a90"
+source = "src/tl_00421494.cpp"
+address = "0x00427a90"
+size = 10
+flags = "/O1 /GX"
+symbol = "?FromHandle@CHandleMap@@QAEPAVCObject@@PAX@Z|cleanup:0"
 
 [[function]]
 name = "tl_00415282_00427a9c"

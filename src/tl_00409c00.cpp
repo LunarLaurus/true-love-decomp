@@ -1,87 +1,67 @@
 // 0x00409c00 OPEN flags=/O2 size=305
-// GATE: size differs: the object's function "?fn_00409c00@S2@@QAEHH@Z" is 320 bytes, declared 305 (if the 15 extra bytes are the file's own static init and exit code, declare behind=15 on the header line); DISTANCE order=70 size=15 slots=2 regs_local=22 regs_eval=17 bytes=233
-// OPEN: the closest spelling Reddington `search` found, at distance 186.7 (lower is closer). Names and types are guesses.
-typedef struct S1 S1;
-typedef struct S2 S2;
-typedef struct S3 S3;
-struct S1 { unsigned short f0; };
-struct S2 { S3 *f0; int unk4[1041]; int f1048; int unk104c; S1 *f1050; S1 *f1054; int unk1058; int unk105c; int unk1060; int f1064; int fn_00409c00(int); };
-struct S3 { int fn_00405160(int, S1 *, int); };
-int fn_00415a80(int, int, int);
-
-int S2::fn_00409c00(int p1)
+// OPEN: hand-written; one byte short. The byte swaps of the key and of the end offset compile in another order, and
+// the decode loop uses other registers. Names and types are guesses.
+inline unsigned short Swap(unsigned short v) { return (v >> 8) | (v << 8); }
+inline int Swap2(unsigned short v) { return ((v >> 8) & 0xff) + ((v & 0xff) << 8); }
+extern "C" char* strncpy(char*, const char*, unsigned int);
+inline void Decode(unsigned char* d, const unsigned char* s, unsigned short key, unsigned char x)
 {
-    int v0;
-    S1 *v2;
-    unsigned short v3;
-    S1 *v4;
-    int v5;
-    int v7;
-    unsigned char v9;
-    int v10;
-    unsigned char v11;
-    S1 *v12;
-    S1 *v13;
-    S1 *v15;
-    unsigned short v16;
+    int n = 0xfff9;
+    do {
+        switch (key) {
+        case 0x89ce:
+            *d = *s ^ x;
+            break;
+        case 0x97d1:
+            *d = ~*s;
+            break;
+        default:
+            *d = (*s << 6) | (*s >> 2);
+        }
+        d++;
+        s++;
+    } while (--n);
+}
+inline int Hi(unsigned short v) { int r = v >> 8; r &= 0xff; return r + ((v & 0xff) << 8); }
+struct F { int fn_00405160(const char*, unsigned char*, int); };
+struct S
+{
+    F* f0;
+    // STAND-IN: S, layout between the named fields unknown
+    char pad_0004[0x1044];
+    int f1048;
+    int f104c;
+    unsigned char* f1050;
+    unsigned char* f1054;
+    char pad_1058[0xc];
+    int f1064;
+    char pad_1068[0xc];
+    char f1074[9];
+    char f107d[9];
+    int fn_00409c00(const char*);
+};
 
-    v0 = this->f0->fn_00405160(p1, this->f1050, 0x10000);
-    if (v0 == 0) {
-        this->f1048 = 1;
-        return v0;
+int S::fn_00409c00(const char* name)
+{
+    if (!f0->fn_00405160(name, f1050, 0x10000)) {
+        f1048 = 1;
+        return 0;
     }
-    v12 = this->f1050;
-    this->f1054 = v12;
-    if (v12->f0 != 0) {
-        goto L00409cca;
+    f1054 = f1050;
+    if (*(unsigned short*)f1054 == 0) {
+        unsigned char* d = f1054;
+        f1054 += 4;
+        unsigned short key = Swap(*(unsigned short*)f1054);
+        f1054 += 2;
+        unsigned char x;
+        if (key == 0x89ce)
+            x = *f1054++;
+        Decode(f1050, f1054, key, x);
     }
-    v2 = (S1 *)((int)v12 + 4);
-    this->f1054 = v2;
-    v3 = v2->f0;
-    v4 = (S1 *)((int)v2 + 2);
-    this->f1054 = v4;
-    if ((short)(((char)(v3 >> 8) & -0xff01) | ((unsigned char)(char)v3 << 8)) != -0x7632) {
-        goto L00409c7a;
-    }
-    this->f1054 = (S1 *)((int)v4 + 1);
-L00409c7a:
-    v5 = (((char)(v3 >> 8) & -0xff01) | ((unsigned char)(char)v3 << 8)) & 0xffff;
-    v7 = 0xfff9;
-    v13 = this->f1054;
-L00409c90:
-    if (v5 == 0x89ce) {
-        goto L00409cb6;
-    }
-    v9 = *(char *)v13;
-    if (v5 == 0x97d1) {
-        goto L00409cb2;
-    }
-    *(char *)v12 = (v9 << 6) | ((unsigned int)v9 >> 2);
-    v12 = (S1 *)((int)v12 + 1);
-    v13 = (S1 *)((int)v13 + 1);
-    goto L00409cc2;
-L00409cb2:
-    v11 = ~v9;
-    goto L00409cbe;
-L00409cb6:
-    v11 = *(char *)v13 ^ (char)v10;
-L00409cbe:
-    *(char *)v12 = v11;
-    v12 = (S1 *)((int)v12 + 1);
-    v13 = (S1 *)((int)v13 + 1);
-L00409cc2:
-    v7 -= 1;
-    if (v7 != 0) {
-        goto L00409c90;
-    }
-L00409cca:
-    v15 = this->f1050;
-    v16 = v15->f0;
-    this->f1054 = (S1 *)(((v16 & 0xff) << 8) + ((int)v15 + (unsigned char)(char)(v16 >> 8)));
-    if (this->f1064) {
-        fn_00415a80((int)this + 0x107d, p1, 9);
-        return 1;
-    }
-    fn_00415a80((int)this + 0x1074, p1, 9);
+    f1054 = f1050 + Swap2(*(unsigned short*)f1050);
+    if (f1064)
+        strncpy(f107d, name, 9);
+    else
+        strncpy(f1074, name, 9);
     return 1;
 }

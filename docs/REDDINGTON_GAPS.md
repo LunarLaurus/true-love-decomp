@@ -331,3 +331,10 @@ Some blitters copy their rows with `loop`, `lodsb` or `rep movs` blocks that Vis
 allows assembly where the original really was assembly and it is not there to force a match. Such a block stays in its
 C++ function, with a `// HAND-ASSEMBLY:` line that states the evidence. Everything around the block is still C++.
 This replaces the earlier note that inline assembly functions stay open for good.
+
+## The copy of the program in use has been patched (not a tool gap)
+
+The drive check at 0x00401650 was changed after it was compiled. After `cmp eax, 5` (is this a CD drive?) six `nop`
+bytes stand where a conditional branch was, and a later `test eax, eax` is followed by an unconditional `jmp`. A scan of
+the program's own functions found no other run of `nop` inside code. A compiler does not write these bytes, so this
+function cannot match this copy. It needs the unpatched program; until then it stays open.

@@ -1,0 +1,72 @@
+From 3cbd8662a7cfc8033113cbba1523c184e8d39b00 Mon Sep 17 00:00:00 2001
+From: LunarLaurus <noreply@example.invalid>
+Date: Sun, 27 Dec 2026 16:50:25 +0000
+Subject: [PATCH] Variants: point ::name at the spelling's namespace for names
+ it declares extern "C"
+
+---
+ internal/adapters/x86/gate/variants.go  | 23 ++++++++++++++++++++++-
+ internal/adapters/x86/gate/wrap_test.go | 11 +++++++++++
+ 2 files changed, 33 insertions(+), 1 deletion(-)
+ create mode 100644 internal/adapters/x86/gate/wrap_test.go
+
+diff --git a/internal/adapters/x86/gate/variants.go b/internal/adapters/x86/gate/variants.go
+index 5985adc..551aa72 100644
+--- a/internal/adapters/x86/gate/variants.go
++++ b/internal/adapters/x86/gate/variants.go
+@@ -204,13 +204,34 @@ func together(texts []string, live []int, spaces bool) (string, []int) {
+ 	line := 1 + len(have)
+ 	for k, i := range live {
+ 		starts[k] = line
+-		text := fmt.Sprintf("namespace v%d {\n%s}\n", i, bodies[k])
++		text := fmt.Sprintf("namespace v%d {\n%s}\n", i, wrapGlobals(bodies[k], i))
+ 		line += strings.Count(text, "\n")
+ 		b.WriteString(text)
+ 	}
+ 	return b.String(), starts
+ }
+ 
++var (
++	externName = regexp.MustCompile(`(?m)^extern "C"[^\n;{]*\b(\w+)\s*\(`)
++	globalName = regexp.MustCompile(`(^|[^\w>:])::(\w+)`)
++)
++
++// wrapGlobals points `::name` at the namespace a spelling is wrapped in, for a name the spelling itself declares
++// `extern "C"`. Without it a call written `::CreatePalette(x)` does not compile once it is inside `namespace vN`.
++func wrapGlobals(body string, i int) string {
++	declared := map[string]bool{}
++	for _, m := range externName.FindAllStringSubmatch(body, -1) {
++		declared[m[1]] = true
++	}
++	return globalName.ReplaceAllStringFunc(body, func(s string) string {
++		m := globalName.FindStringSubmatch(s)
++		if !declared[m[2]] {
++			return s
++		}
++		return fmt.Sprintf("%sv%d::%s", m[1], i, m[2])
++	})
++}
++
+ // namesSymbol says whether the decorated name prefix, up to its namespace, names symbol as a whole: "?sym@" at its start or
+ // after a '?' or the '$' of a template name, and not the tail of a longer name such as "?asym@".
+ func namesSymbol(prefix, symbol string) bool {
+diff --git a/internal/adapters/x86/gate/wrap_test.go b/internal/adapters/x86/gate/wrap_test.go
+new file mode 100644
+index 0000000..dc44d91
+--- /dev/null
++++ b/internal/adapters/x86/gate/wrap_test.go
+@@ -0,0 +1,11 @@
++package gate
++
++import "testing"
++
++func TestWrapGlobals(t *testing.T) {
++	body := "extern \"C\" __declspec(dllimport) void* __stdcall Make(const void*);\nvoid f() { ::Make(0); ::Other(); C::Make(1); }\n"
++	want := "extern \"C\" __declspec(dllimport) void* __stdcall Make(const void*);\nvoid f() { v3::Make(0); ::Other(); C::Make(1); }\n"
++	if got := wrapGlobals(body, 3); got != want {
++		t.Fatalf("got %q", got)
++	}
++}
+-- 
+2.43.0
+

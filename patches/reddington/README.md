@@ -13,5 +13,6 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0006 | New permuter rewrite `flip-conditional`: exchanges the arms of a `?:`. |
 | 0007 | Source reader: member functions defined inside a class, and `T name(args);`. Without it `search` refuses most C++ drafts. |
 | 0008 | `search` with a decorated `SYMBOL:` found none of its own spellings in a batch and reported that no draft compiles. |
+| 0009 | A draft that calls `::Function` did not compile inside the `namespace vN` wrapper, so `search` reported that no draft compiles. |
 
 The patches change Reddington code, which is under the Apache License 2.0.

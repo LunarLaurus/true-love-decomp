@@ -307,3 +307,11 @@ not allow today. That is the maintainer's decision.
 
 0x4148f0 and 0x414b40 keep a separate copy of each `return 0` path in the original. Every spelling and flag set tried
 here merges them into one, so both stay short or long by the size of the copies.
+
+## Generated first drafts hide the shape (working note)
+
+The `goto` drafts from the generated first attempts scored far from the target and `search` could not move them, because
+no chain of small rewrites turns them into structured code. Reading the disassembly and writing each function again
+moved the wipe effects at 0x410f70 to 0x412d30 much nearer, several to within a few bytes of the right size. They share
+one shape: compute the source and destination pointers, wait on `timeGetTime`, copy a band with a colour key, then
+invalidate. A lifter that recovered loops as `for` and `while` would have started much closer.

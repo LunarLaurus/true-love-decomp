@@ -24,10 +24,10 @@ struct Fader {
     Entry to[256];
     long duration;
     Entry shown[254];
-    void fn_00410810(unsigned char blue, unsigned char red, unsigned char green, int time);
+    void fn_00410810(int blue, int red, int green, int time);
 };
 
-void Fader::fn_00410810(unsigned char blue, unsigned char red, unsigned char green, int time)
+void Fader::fn_00410810(int blue, int red, int green, int time)
 {
     for (int i = 0; i < 254; i++) {
         from[i].red = to[i].red = red;

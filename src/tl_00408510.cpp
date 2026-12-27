@@ -1,6 +1,6 @@
 // 0x00408510 OPEN flags=/O2 size=228
 // SYMBOL: ?fn_00408510@S4@@QAEXXZ
-// GATE: size differs: the object's function "?fn_00408510@S4@@QAEXXZ; DISTANCE order=46 size=12 slots=0 regs_local=15 regs_eval=4 bytes=159
+// GATE: byte 2 (address 0x00408512) differs; DISTANCE order=24 size=0 slots=0 regs_local=5 regs_eval=4 bytes=35
 // OPEN: one stack slot more than the target and the address terms are added in the other order.
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
@@ -40,18 +40,19 @@ void S4::fn_00408510()
     unsigned char* bits = s->bits;
     int width = s->info->biWidth;
     int* image = (int*)(f50->bits + (frame << 9));
+    int* mask = image + 4;
     for (int row = 0; row < 16; row++)
     {
         int* dst = (int*)((this->y + row) * width + x + bits);
         for (int i = 0; i < 4; i++)
         {
             *save++ = *dst;
-            *dst &= image[4];
-            *dst |= image[0];
+            *dst &= *mask++;
+            *dst |= *image++;
             dst++;
-            image++;
         }
         image += 4;
+        mask += 4;
     }
     CRect rect(x, y, x + 16, y + 16);
     InvalidateRect(g_00430af4->fd0->hwnd, &rect, 0);

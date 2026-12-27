@@ -14,5 +14,6 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0007 | Source reader: member functions defined inside a class, and `T name(args);`. Without it `search` refuses most C++ drafts. |
 | 0008 | `search` with a decorated `SYMBOL:` found none of its own spellings in a batch and reported that no draft compiles. |
 | 0009 | A draft that calls `::Function` did not compile inside the `namespace vN` wrapper, so `search` reported that no draft compiles. |
+| 0010 | A draft whose blocks are placed differently scored distance 0 while its bytes differed, so `search` had nothing to follow. A tiebreak on block layout fixes the score. It has not yet produced a match. |
 
 The patches change Reddington code, which is under the Apache License 2.0.

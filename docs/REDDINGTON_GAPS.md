@@ -264,3 +264,22 @@ Each of these turned a near miss into `SAME` by hand. The permuter or drafter co
 
 Every open draft was gated with `/O1`, `/O2`, `/Oa` and `/Ow` variants. Only one moved, so the wrong flags are not
 what holds the rest back. A gate option that does this sweep by itself would save a script.
+
+## Search gaps found on 27 December 2026
+
+| Gap | What happened | Patch |
+| --- | --- | --- |
+| Member bodies and `T name(args);` | The C source reader refused drafts written that way. | 0007 |
+| Decorated `SYMBOL:` in a batch | Spellings wrapped in `namespace vN` were not found, so no draft appeared to compile. | 0008 |
+| `::Function` calls | They do not compile inside `namespace vN` when the draft itself declares the function. | 0009 |
+| Block layout | Distance 0 with different bytes, as at `0x420f63`. | 0010 |
+
+## The shared epilogue (open)
+
+`0x401170`, `0x4062f0`, `0x40f130` and `0x413e10` share one epilogue between several returns in the original. Our
+builds repeat it. The original at `0x401170` sends its success path (`mov eax, 1`) back into the epilogue of the first
+`return 0`.
+
+Tried on `0x401170`, with no effect or a worse score: `/G3` to `/G6`, `/Ox`, `/Ob1`, `/Os`, `/Oa`, `/Ow`, `/Oi-`,
+`/Og-`, `/Oy-`, `/EHs`, `/GR`, `/Gz`, `/MD`, `/MT`, and `goto` spellings of the returns. `/Os` with exceptions switches
+to `__EH_prolog` and a frame pointer, which the original does not have.

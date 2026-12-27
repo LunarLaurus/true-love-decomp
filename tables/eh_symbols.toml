@@ -699,3 +699,59 @@ address = "0x00416978"
 [[symbol]]
 name = "_free"
 address = "0x00415b7e"
+
+[[symbol]]
+name = "_strchr"
+address = "0x004163a5"
+
+[[symbol]]
+name = "??0T@@QAE@XZ"
+address = "0x00425af8"
+
+[[symbol]]
+name = "??2T@@SGPAXI@Z"
+address = "0x00426070"
+
+[[symbol]]
+name = "??2A@@SGPAXI@Z"
+address = "0x00426070"
+
+[[symbol]]
+name = "??_7A@@6B@"
+address = "0x00428c10"
+
+[[symbol]]
+name = "??2B@@SGPAXI@Z"
+address = "0x00426070"
+
+[[symbol]]
+name = "??_7B@@6B@"
+address = "0x00428c18"
+
+[[symbol]]
+name = "??3T@@SGXPAX@Z"
+address = "0x0042608e"
+
+[[symbol]]
+name = "??0T004256f3@@QAE@XZ"
+address = "0x00425af8"
+
+[[symbol]]
+name = "??2T004256f3@@SGPAXI@Z"
+address = "0x00426070"
+
+[[symbol]]
+name = "??3T004256f3@@SGXPAX@Z"
+address = "0x0042608e"
+
+[[symbol]]
+name = "??0T004257b5@@QAE@XZ"
+address = "0x00425929"
+
+[[symbol]]
+name = "??2T004257b5@@SGPAXI@Z"
+address = "0x00426070"
+
+[[symbol]]
+name = "??3T004257b5@@SGXPAX@Z"
+address = "0x0042608e"

@@ -4401,6 +4401,22 @@ flags = "/O1"
 symbol = "fn_00426b1f"
 
 [[function]]
+name = "tl_00426b4c"
+source = "src/tl_00426b4c.cpp"
+address = "0x00426b4c"
+size = 99
+flags = "/O1"
+symbol = "fn_00426b4c"
+
+[[function]]
+name = "tl_00426ccc"
+source = "src/tl_00426ccc.cpp"
+address = "0x00426ccc"
+size = 86
+flags = "/O1"
+symbol = "fn_00426ccc"
+
+[[function]]
 name = "tl_00426d55"
 source = "src/tl_00426d55.cpp"
 address = "0x00426d55"

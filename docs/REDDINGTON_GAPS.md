@@ -324,3 +324,10 @@ that changes the control-flow graph. On the drafts here it brought 0x40f130 from
 562 and 0x409430 from 620 to 584.
 
 Still open: comments inside a function body are lost, and gotos that jump between two arms of a choice stay.
+
+## Hand-written assembly inside C++ functions (patch 0014)
+
+Some blitters copy their rows with `loop`, `lodsb` or `rep movs` blocks that Visual C++ does not produce. The maintainer
+allows assembly where the original really was assembly and it is not there to force a match. Such a block stays in its
+C++ function, with a `// HAND-ASSEMBLY:` line that states the evidence. Everything around the block is still C++.
+This replaces the earlier note that inline assembly functions stay open for good.

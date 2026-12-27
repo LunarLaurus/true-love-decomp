@@ -18,5 +18,6 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0011 | `search` could drop a write or a statement to come nearer, so a kept draft no longer described the function. `--keep-meaning` limits the rewrites and takes out leftovers such as `x + 0`. |
 | 0012 | A draft full of `goto` could not be rewritten into structured code outside `draft`. `unjump FILE...` takes the gotos out, `search` also starts from that spelling, and every step is checked against the control-flow graph of the source. |
 | 0013 | `unjump` copied the common tail of a large `switch` into every case. It now makes the tail the `default` case and the jumps `break`s (0x409430: 98 gotos to none, the same code from the compiler). |
+| 0014 | The gate refused every `__asm`, so a function whose original source had a hand-written loop could never be described. A source may now keep a block when it states its evidence on a `// HAND-ASSEMBLY:` line and the block holds an instruction the compiler never writes (`loop`, `lodsb` and the like). `_emit`, data directives and `naked` stay refused. |
 
 The patches change Reddington code, which is under the Apache License 2.0.

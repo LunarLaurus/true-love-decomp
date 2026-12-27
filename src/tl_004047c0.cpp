@@ -19,10 +19,12 @@ struct Item
 inline unsigned short Read(const unsigned char* p)
 {
     unsigned short w;
-    ((unsigned char*)&w)[0] = p[1];
     ((unsigned char*)&w)[1] = p[0];
+    ((unsigned char*)&w)[0] = p[1];
     return w;
 }
+// One map record on disk, 15 bytes. The last two are not read.
+struct Record { unsigned char left[2], top[2], right[2], bottom[2], extra[2], type, id[2], spare[2]; };
 struct S
 {
     // STAND-IN: S, items at +0xa0, members before it unknown
@@ -36,19 +38,14 @@ void S::fn_004047c0(const unsigned char* data)
     if (items)
         delete items;
     items = new Item[count];
-    for (unsigned short i = 0; i < count; i++) {
-        items[i].area.left = Read(data);
-        data += 2;
-        items[i].area.top = Read(data);
-        data += 2;
-        items[i].area.right = Read(data);
-        data += 2;
-        items[i].area.bottom = Read(data);
-        data += 2;
-        items[i].extra = Read(data);
-        data += 2;
-        items[i].type = *data++;
-        items[i].id = Read(data);
-        data += 2;
+    const Record* record = (const Record*)data;
+    for (unsigned short i = 0; i < count; i++, record++) {
+        items[i].area.left = Read(record->left);
+        items[i].area.top = Read(record->top);
+        items[i].area.right = Read(record->right);
+        items[i].area.bottom = Read(record->bottom);
+        items[i].extra = Read(record->extra);
+        items[i].type = record->type;
+        items[i].id = Read(record->id);
     }
 }

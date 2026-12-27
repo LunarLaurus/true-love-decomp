@@ -127,7 +127,7 @@ against the original and no byte masked.
 - Held back from the same work, though the gate printed `SAME`: 0x0041885b and 0x00418878 (run-time library code),
   0x00415fb3 and 0x0042509e (not function starts in `tables/functions.csv`). Nine more were `DIFFERENT` once their
   padding arrays were removed; 0x004055c0 and 0x004244c4 of them now match as seeds.
-- 27 December 2026: 51 more of the program's own functions, most of them C++ with exception frames (`/O2 /GX`).
+- 27 December 2026: 51 more of the program's own functions, many of them C++ with exception frames (`/O2 /GX`).
   The check needs `--symbols tables/eh_symbols.toml`. 0x0040bff0, 0x0040db00 and 0x0040dc60 also need
   `patches/reddington/0001`.
 

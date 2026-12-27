@@ -2240,6 +2240,14 @@ flags = "/O2"
 symbol = "fn_0040ec10"
 
 [[function]]
+name = "tl_0040ec50"
+source = "src/tl_0040ec50.cpp"
+address = "0x0040ec50"
+size = 417
+flags = "/O2 /GX"
+symbol = "?fn_0040ec50@S@@QAEXPAVCFile@@@Z"
+
+[[function]]
 name = "tl_0040ee00"
 source = "src/tl_0040ee00.cpp"
 address = "0x0040ee00"
@@ -7767,6 +7775,22 @@ address = "0x00427478"
 size = 10
 flags = "/O2 /GX"
 symbol = "?fn_0040d850@S@@QAEHXZ|cleanup:1"
+
+[[function]]
+name = "tl_0040ec50_00427490"
+source = "src/tl_0040ec50.cpp"
+address = "0x00427490"
+size = 8
+flags = "/O2 /GX"
+symbol = "?fn_0040ec50@S@@QAEXPAVCFile@@@Z|cleanup:0"
+
+[[function]]
+name = "tl_0040ec50_00427498"
+source = "src/tl_0040ec50.cpp"
+address = "0x00427498"
+size = 10
+flags = "/O2 /GX"
+symbol = "?fn_0040ec50@S@@QAEXPAVCFile@@@Z|cleanup:1"
 
 [[function]]
 name = "tl_0040efb0_004274b0"

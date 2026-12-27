@@ -939,3 +939,15 @@ address = "0x004223b2"
 [[symbol]]
 name = "?Read@CFile@@UAEIPAXI@Z"
 address = "0x00420c84"
+
+[[symbol]]
+name = "??0CArchive@@QAE@PAVCFile@@IHPAX@Z"
+address = "0x0042242b"
+
+[[symbol]]
+name = "??1CArchive@@QAE@XZ"
+address = "0x00422507"
+
+[[symbol]]
+name = "?FillBuffer@CArchive@@QAEXI@Z"
+address = "0x00422619"

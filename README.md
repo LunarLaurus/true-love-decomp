@@ -31,7 +31,7 @@ With Reddington's x86 gate and Visual C++ 6.0, the release build (12.00.8168):
 ```sh
 reddington-x86gate regress --target orig/T_LOVE95.EXE \
   --functions .reddington/functions.toml --functions-sha256 <sha256 of that file> \
-  --compiler-dir <your compiler folder> --compiler msvc-6.0-8168 --symbols-from-names --max-masked 0
+  --compiler-dir <your compiler folder> --compiler msvc-6.0-8168 --symbols-from-names --symbols tables/eh_symbols.toml --max-masked 0
 ```
 
 Only `SAME` counts.

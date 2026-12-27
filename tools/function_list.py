@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
+import re
 import sys
 from pathlib import Path
 from typing import List, NamedTuple, Optional
@@ -70,8 +71,13 @@ def collect(src_dir: Path) -> List[Item]:
         name = stem if paths.count(entry.path) == 1 else f"{stem}_{header.va:08x}"  # a file with several functions
         # The function is named fn_<address> in its source. When it is not (a class member keeps its own name), the
         # symbol is left empty and the gate takes the object's only function.
+        # A source whose compiler writes several functions (a destructor) names the one meant with `// SYMBOL: <name>`.
+        text = entry.path.read_text(encoding="utf-8", errors="replace")
         symbol = f"fn_{header.va:08x}"
-        if symbol not in entry.path.read_text(encoding="utf-8", errors="replace"):
+        given = re.search(r"^// SYMBOL: (\S+)$", text, re.M)
+        if given and paths.count(entry.path) == 1:
+            symbol = given[1]
+        elif symbol not in text:
             symbol = ""
         items.append(Item(name, f"src/{rel}", header.va, header.size, header.flags, symbol))
     return sorted(items, key=lambda item: item.va)

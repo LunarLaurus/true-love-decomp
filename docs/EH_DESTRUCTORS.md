@@ -1,8 +1,8 @@
 # Destructors with exception unwinding
 
-Seven destructors compile to the target's bytes but are not counted. Their unwind tables name `___CxxFrameHandler`,
-which `--symbols-from-names` cannot read. With `--symbols tables/eh_symbols.toml` added to the command, the gate prints
-`SAME` for each, with 0 masked, data tables included (checked on 27 December 2026).
+Seven destructors compile to the target's bytes. Their unwind tables name `___CxxFrameHandler`, which
+`--symbols-from-names` cannot read, so the check command also passes `--symbols tables/eh_symbols.toml`. With it the gate
+prints `SAME` for each, with 0 masked, data tables included.
 
 | Destructor | Virtual table | Call in the body | Switches | Size |
 | --- | --- | --- | --- | --- |
@@ -40,9 +40,8 @@ g_00429620::~g_00429620()
 ```
 
 The compiler writes three functions from this: the destructor, the base class's empty destructor (0x00402740) and a
-scalar deleting destructor. A source file needs a way to say which one it means before these can be counted: a header
-line per function picks by position, but `tools/progress.py` rejects a header for an address that is not a function
-start in the Ghidra list.
+scalar deleting destructor. A `// SYMBOL: <mangled name>` line says which one the header means, and
+`tools/function_list.py` puts it in the function list.
 
 The same class shape should reach the other destructors with exception unwinding, such as 0x00414fa1, 0x0041544a and
 0x00404d00, which also destroy members.

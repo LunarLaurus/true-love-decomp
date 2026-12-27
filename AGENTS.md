@@ -34,7 +34,7 @@ Needed: address, size, compiler switches.
    ```sh
    reddington-x86gate --target orig/T_LOVE95.EXE --function tl_XXXXXXXX \
        --functions .reddington/functions.toml --functions-sha256 <sha256 of that file> \
-       --compiler-dir <compiler folder> --compiler msvc-6.0-8168 --symbols-from-names --max-masked 0
+       --compiler-dir <compiler folder> --compiler msvc-6.0-8168 --symbols-from-names --symbols tables/eh_symbols.toml --max-masked 0
    ```
 5. Only `SAME` counts. `DIFFERENT` names the first difference.
 6. Work on the first difference only.

@@ -6,3 +6,11 @@ address = "0x00415536"
 [[symbol]]
 name = "__EH_prolog"
 address = "0x00415de8"
+
+[[symbol]]
+name = "??0CString@@QAE@PBD@Z"
+address = "0x0041da00"
+
+[[symbol]]
+name = "??1CString@@QAE@XZ"
+address = "0x0041d9d6"

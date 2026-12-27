@@ -121,6 +121,7 @@ class CodeMap(NamedTuple):
     functions: List[Function]
     modules: Dict[str, Module]
     fails: Optional[set] = None  # (address, file name) of the MATCH lines that tools/check.py does not pass
+    candidates: frozenset = frozenset()  # starts only weaker evidence found: a header may name one; not counted
 
 
 PARTS = {
@@ -218,7 +219,8 @@ def load_tables(tables: Path, library_start: int = LIBRARY_START, library_end: i
                                   row.get("detail", "").startswith("static ") or "made by the compiler" in row.get("detail", "")))
     fails = tables / "check_fail.csv"
     failed = {(int(r["address"], 16), Path(r["file"]).name) for r in _rows(fails) if r.get("address")} if fails.is_file() else None
-    return CodeMap(sorted(functions), modules, failed)
+    candidates = frozenset(int(r["address"], 16) for r in _rows(tables / "candidates.csv") if r.get("address"))
+    return CodeMap(sorted(functions), modules, failed, candidates)
 
 
 def _part_of_kind(kind: str) -> str:
@@ -250,7 +252,7 @@ def load_ghidra(path: Path) -> List[int]:
 
 
 def summarise(entries: List[Entry], ghidra: List[int], library_start: int = LIBRARY_START,
-              library_end: int = LIBRARY_END, code: Optional[CodeMap] = None) -> Summary:
+              library_end: int = LIBRARY_END, code: Optional[CodeMap] = None, extra: frozenset = frozenset()) -> Summary:
     """Count matches and compare them with the program's own code. Problems are listed, never raised."""
     starts = set(ghidra)
     program = [a for a in ghidra if a < library_start]
@@ -283,9 +285,11 @@ def summarise(entries: List[Entry], ghidra: List[int], library_start: int = LIBR
             problems.append(f"{name}: duplicate address 0x{header.va:08x} (also in {seen[header.va].name})")
         seen[header.va] = entry.path
         function = known.get(header.va)
+        if function is None and code and header.va in code.candidates:
+            continue
         if function.part in ("runtime", "imports") if function else header.va >= library_start:
             problems.append(f"{name}: 0x{header.va:08x} is library code, not the program's own code")
-        elif header.va not in starts:
+        elif header.va not in starts and header.va not in extra:
             problems.append(f"{name}: 0x{header.va:08x} is not a function start in "
                             + ("tables/functions.csv" if code else "the Ghidra list"))
         elif function and header.size is not None and header.size != function.size:
@@ -336,7 +340,7 @@ def main_line(entries: List[Entry], ghidra: List[int], library_start: int = LIBR
         return entries, summarise(entries, ghidra, library_start)
     entries = [e for e in entries if e.path.match(GATED)]
     library = {f.va: f.size for f in code.functions if f.part in ("runtime", "imports") and f.va < library_start}
-    summary = summarise(entries, [a for a in ghidra if a not in library], library_start)
+    summary = summarise(entries, [a for a in ghidra if a not in library], library_start, extra=code.candidates)
     span = library_start - min(a for a in ghidra if a < library_start) if any(a < library_start for a in ghidra) else 0
     program_bytes = span - sum(library.values())  # the span from the first start of all, then the library taken out
     return entries, summary._replace(program_bytes=program_bytes, percent=100.0 * summary.matched_bytes / program_bytes

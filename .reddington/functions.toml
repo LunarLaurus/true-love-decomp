@@ -4699,6 +4699,14 @@ flags = "/O1"
 symbol = "fn_0042313c"
 
 [[function]]
+name = "tl_00423176"
+source = "src/tl_00423176.cpp"
+address = "0x00423176"
+size = 255
+flags = "/O1 /GX"
+symbol = "?AfxFormatStrings@@YGXAAVCString@@PBDPBQBDH@Z"
+
+[[function]]
 name = "tl_00423275"
 source = "src/tl_00423275.cpp"
 address = "0x00423275"
@@ -4883,12 +4891,28 @@ flags = "/O1"
 symbol = "?GetIconWndClass@CFrameWnd@@QAEPBDKI@Z"
 
 [[function]]
+name = "tl_00423e0a"
+source = "src/tl_00423e0a.cpp"
+address = "0x00423e0a"
+size = 247
+flags = "/O1 /GX"
+symbol = "?OnClose@CFrameWnd@@QAEXXZ"
+
+[[function]]
 name = "tl_00423f01"
 source = "src/tl_00423f01.cpp"
 address = "0x00423f01"
 size = 83
 flags = "/O1"
 symbol = "fn_00423f01"
+
+[[function]]
+name = "tl_004240dc"
+source = "src/tl_004240dc.cpp"
+address = "0x004240dc"
+size = 212
+flags = "/O1 /GX"
+symbol = "?OnActivate@CFrameWnd@@QAEXIPAVCWnd@@H@Z"
 
 [[function]]
 name = "tl_004241b0"
@@ -4929,6 +4953,14 @@ address = "0x0042434b"
 size = 195
 flags = "/O1"
 symbol = "fn_0042434b"
+
+[[function]]
+name = "tl_0042440e"
+source = "src/tl_0042440e.cpp"
+address = "0x0042440e"
+size = 155
+flags = "/O1 /GX"
+symbol = "?OnDDEExecute@CFrameWnd@@QAEJIJ@Z"
 
 [[function]]
 name = "tl_004244c4"
@@ -5025,6 +5057,14 @@ address = "0x00425208"
 size = 31
 flags = "/O1"
 symbol = "fn_00425208"
+
+[[function]]
+name = "tl_0042523d"
+source = "src/tl_0042523d.cpp"
+address = "0x0042523d"
+size = 163
+flags = "/O1"
+symbol = "?OnRegisteredMouseWheel@CFrameWnd@@QAEJIJ@Z"
 
 [[function]]
 name = "tl_004252e0"
@@ -5176,6 +5216,14 @@ address = "0x0042582e"
 size = 27
 flags = "/O1"
 symbol = "fn_0042582e"
+
+[[function]]
+name = "tl_00425849"
+source = "src/tl_00425849.cpp"
+address = "0x00425849"
+size = 224
+flags = "/O1 /GX"
+symbol = "?AfxLoadDotBitmap@@YGXXZ"
 
 [[function]]
 name = "tl_00425929"

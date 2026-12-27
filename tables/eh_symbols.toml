@@ -486,3 +486,59 @@ address = "0x0041d37f"
 [[symbol]]
 name = "?OnWndMsg@CWnd@@QAEHIIJPAJ@Z"
 address = "0x0041f36e"
+
+[[symbol]]
+name = "?AfxGetModuleState@@YGPAUAFX_MODULE_STATE@@XZ"
+address = "0x00425c01"
+
+[[symbol]]
+name = "?IsWindowEnabled@CFrameWnd@@QAEHXZ"
+address = "0x0041df76"
+
+[[symbol]]
+name = "_ReuseDDElParam@20"
+address = "0x0041c420"
+
+[[symbol]]
+name = "_UnpackDDElParam@16"
+address = "0x0041c426"
+
+[[symbol]]
+name = "?AfxOleCanExitApp@@YGHXZ"
+address = "0x0042539a"
+
+[[symbol]]
+name = "?AfxOleSetUserCtrl@@YGXH@Z"
+address = "0x004253aa"
+
+[[symbol]]
+name = "?AfxPostQuitMessage@@YGXH@Z"
+address = "0x00426d55"
+
+[[symbol]]
+name = "?CloseAllDocuments@CWinApp@@QAEXH@Z"
+address = "0x00422adb"
+
+[[symbol]]
+name = "?GetParentFrame@CView@@QBEPAVCFrameWnd@@XZ"
+address = "0x0041fa13"
+
+[[symbol]]
+name = "?HideApplication@CWinApp@@QAEXXZ"
+address = "0x00422a0f"
+
+[[symbol]]
+name = "?Default@CWnd@@QAEJXZ"
+address = "0x0041e492"
+
+[[symbol]]
+name = "?GetActiveView@CFrameWnd@@QBEPAVCView@@XZ"
+address = "0x004244c4"
+
+[[symbol]]
+name = "?GetTopLevelFrame@CWnd@@QBEPAVCFrameWnd@@XZ"
+address = "0x0041fabe"
+
+[[symbol]]
+name = "?NotifyFloatingWindows@CFrameWnd@@QAEXK@Z"
+address = "0x00423a09"

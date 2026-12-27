@@ -146,7 +146,7 @@ stand. A feature that would help: have `census` mark such functions so that no t
 
 `0x0040bff0` ends in `jmp` (`eb`) back into its own body. `withoutPadding` in `internal/adapters/x86/gate/compare.go`
 trims `nop` padding only after a `ret` or a tail jump, so the object's function measures 176 bytes against 174 and reads
-`DIFFERENT`, though every byte outside the call displacements equals the original. `0x0040dc60` is the same case: it ends in its jump table, 460 bytes against 464. Suggested change: also trim when the
+`DIFFERENT`, though every byte outside the call displacements equals the original. `0x0040dc60` and `0x0040db00` are the same case: each ends in its jump tables (460 against 464, 340 against 352). Suggested change: also trim when the
 declared bytes end in an unconditional jump that stays inside the function, or in a jump table of the function.
 
 ## The `search` distance limit

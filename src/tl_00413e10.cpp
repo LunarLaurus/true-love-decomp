@@ -1,7 +1,8 @@
 // 0x00413e10 OPEN flags=/O2 /GX size=276
 // The gate needs --symbols tables/eh_symbols.toml for this file.
 // OPEN: first difference: size differs: the object's function "?fn_00413e10@S@@QAEHH@Z" is 304 bytes, declared 276
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// Tried: the target shares one epilogue between both returns; every return shape tried with an int result copies it
+// (a bool result shares it but adds a conversion). The failure path releases the DC itself.
 // DISTANCE order=28 size=28 slots=0 regs_local=0 regs_eval=0 bytes=17
 // 0x00427560 MATCH flags=/O2 /GX size=11
 // SYMBOL: fn_00413e10|cleanup:0

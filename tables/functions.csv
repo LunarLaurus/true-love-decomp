@@ -1036,8 +1036,8 @@ address,end,size,kind,name,name_from,detail,called_by,calls,imports,in_ghidra_li
 0x00426449,0x004264a2,89,program,fn_00426449,address,,1,0x004263b0,KERNEL32.dll!EnterCriticalSection KERNEL32.dll!TlsGetValue KERNEL32.dll!LeaveCriticalSection,yes,ghidra
 0x004264a2,0x00426519,119,program,fn_004264a2,address,,20,0x004260a2 0x0042613b 0x004262aa,KERNEL32.dll!TlsGetValue,yes,ghidra
 0x00426519,0x00426537,30,program,fn_00426519,address,,1,0x0042624d,,yes,ghidra
-0x00426537,0x00426582,75,program,fn_00426537,address,,5,0x00415de8 0x004267d6 0x00426846,,yes,ghidra
-0x00426582,0x004265b7,53,program,fn_00426582,address,,0,0x00426846 0x0041643c,,yes,ghidra
+0x00426537,0x00426592,91,program,fn_00426537,address,,5,0x00415de8 0x004267d6 0x00426846 0x0041643c,,yes,ghidra
+0x00426592,0x004265b7,37,program,fn_00426592,address,,0,,,yes,ghidra
 0x004265b7,0x004265d1,26,program,fn_004265b7,address,,0,0x00426449,,yes,ghidra
 0x004265f9,0x0042668d,148,program,fn_004265f9,address,,1,,ADVAPI32.dll!RegOpenKeyExA,yes,ghidra
 0x0042668d,0x004266d3,70,program,fn_0042668d,address,,1,0x004265f9,ADVAPI32.dll!RegCreateKeyExA ADVAPI32.dll!RegCloseKey,yes,ghidra

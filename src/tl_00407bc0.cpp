@@ -1,6 +1,6 @@
 // 0x00407bc0 OPEN flags=/O2 /GX size=2084
 // OPEN: does not match yet.
-// DISTANCE order=395 size=44 slots=59 regs_local=39 regs_eval=137 bytes=1699
+// DISTANCE order=395 size=12 slots=57 regs_local=38 regs_eval=137 bytes=1705
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: Reddington search with --keep-meaning from a hand-written draft.
 #include <string.h>
@@ -16,14 +16,14 @@ typedef struct S9 S9;
 typedef struct S10 S10;
 typedef struct S11 S11;
 typedef struct S12 S12;
-struct S1 { unsigned char f0; unsigned char f1; short unk2; int unk4; int unk8; unsigned char fc; char unkd; short unke; unsigned char f10; char unk11; short unk12; int unk14[59]; };
+struct S1 { unsigned char f0; unsigned char f1; short unk2; int unk4; int unk8; unsigned char fc; char unkd; short unke; unsigned char f10; };
 struct S2 { int unk0; int unk4; int unk8; int fc; int unk10; int unk14; int unk18; int unk1c; int unk20; int unk24; int unk28; int f2c; int unk30; int unk34; int unk38; int unk3c; int unk40; int unk44; int unk48; int f4c; int unk50[9]; S1 *f74; int f78; S1 *f7c; int f80; char unk84; unsigned char f85; short unk86; int unk88; int unk8c; int unk90; int f94; S1 *f98; int unk9c; int fa0; int fa4; int fa8; int fac; int fb0; int fb4; int unkb8; int fbc; int unkc0; int fc4; int fc8; int fn_00401ca0(int); int fn_00402590(int, int, int, S1 *, int); S6 *fn_004025d0(S8 *, S1 *, int); int fn_004079b0(void); S1 *fn_00407bc0(void); int fn_004086e0(void); int fn_00408730(void); int fn_004087c0(char); int fn_00408a00(void); int fn_00408a80(char, char, char, S1 *); };
 struct S3 { int unk0[52]; S5 *fd0; S10 *fd4; int unkd8; int unkdc; int unke0; int unke4; int unke8; int unkec; S4 *ff0; };
 struct S4 { int unk0[19]; int f4c; int unk50[9]; S1 *f74; int f78; int unk7c; int unk80; int unk84; int unk88; int unk8c; int unk90; int unk94; int f98; int f9c; int fa0; int unka4[9]; int fc8; int fcc; S1 *fn_00407bc0(void); };
 struct S5 { int unk0; int unk4; int unk8; int unkc; int unk10; int unk14; int unk18; int f1c; int unk20[750]; int fbd8; };
 struct S6 { int f0; int f4; };
 struct S7 { int f0; int f4; int f8; int fc; };
-struct S8 { int f0; short unk4; char unk6; };
+struct S8 { int f0; short unk4; };
 struct S9 { unsigned char f0; };
 struct S10 { int unk0; int unk4; int unk8; S11 *fc; S12 *f10; S11 *f14; int unk18[1035]; int f1044; };
 struct S11 { char fn_004052e0(char); };

@@ -615,6 +615,18 @@ reads the block as one opaque statement and keeps the line. None of the three ma
 ## Open observations (no patch yet)
 
 - `0x00413110`: the target keeps a spilled local and a later `CRect` in one stack slot. No source shape tried (scoped blocks, inline helpers, parameter passing) makes the compiler overlap them, and `search` has no rewrite that changes slot sharing.
-- `0x0040d710`: order and size match apart from which register reloads a global after a call, which costs one byte. A `bool` parameter fixes the size and breaks the instruction order.
+- `0x0040d710`: one byte. The target sets `edx` to zero and compares a word with it, then reloads `ecx` differently; the `xor edx,edx` / `setz` pattern suggests the parameter is an `int`. A `bool` parameter gives the right size only because three separate errors cancel, so it is not the answer.
 - `0x0040f130`, `0x00413e10`, `0x00401170`: the target jumps to one shared epilogue where every return shape tried makes the compiler duplicate it.
 
+
+## Switch tables were scored as instructions (patch 0061)
+
+A function with a large `switch` ends in a jump table and a byte table. The distance measurement decoded both as
+instructions, so the `order` field was mostly noise from table bytes, and a draft with the right structure ranked behind a
+worse one. Also, `behind=N` was only applied when the candidate had exactly the declared length, so a near miss was measured
+against a cut target. `reddington/patches/0061` reads the tables as data (one token per address and per index byte) and
+measures against size plus `behind` whatever the candidate's length. On the two script handlers, `order` went from 86 to 36
+(0x40b070) and from 563 to 312 (0x409430) with no source change. `SAME` is decided on bytes and is unchanged.
+
+Still open: the function table's size stops before the byte table, and `draft` does not write `behind=N` for it. Declare it
+by hand on the header line.

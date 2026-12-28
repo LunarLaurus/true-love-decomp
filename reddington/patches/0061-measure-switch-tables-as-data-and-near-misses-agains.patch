@@ -1,0 +1,153 @@
+From 1a8674e7fdae43b3178ee3c5b21dca4c52cbadc1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 13:45:09 +0000
+Subject: [PATCH] measure switch tables as data, and near misses against size
+ plus behind
+
+---
+ internal/adapters/x86/gate/behind_test.go     | 12 +++++
+ internal/adapters/x86/gate/compare.go         |  4 +-
+ internal/adapters/x86/gate/distance.go        | 48 +++++++++++++++++++
+ .../adapters/x86/gate/distance_table_test.go  | 22 +++++++++
+ 4 files changed, 85 insertions(+), 1 deletion(-)
+ create mode 100644 internal/adapters/x86/gate/distance_table_test.go
+
+diff --git a/internal/adapters/x86/gate/behind_test.go b/internal/adapters/x86/gate/behind_test.go
+index 5dff93f..7d4efc6 100644
+--- a/internal/adapters/x86/gate/behind_test.go
++++ b/internal/adapters/x86/gate/behind_test.go
+@@ -94,3 +94,15 @@ func TestTheDeclaredBehindMustEqualTheActualExtra(t *testing.T) {
+ 		t.Fatalf("a behind that is not the real length must be refused: %+v, %v", v, err)
+ 	}
+ }
++
++func TestANearMissWithBehindIsMeasuredAgainstTheWholeExtent(t *testing.T) {
++	cfg, fn, extra := behindWorkspace(t, "// 0x00401000 MATCH flags=-3 size=10 behind=7")
++	longer := append(append(append([]byte(nil), fn...), extra...), 0x33, 0xc0)
++	v, err := Check(context.Background(), cfg, &stubRunner{object: objectOfCompiled(longer)})
++	if err != nil || v.Same || v.Distance == nil {
++		t.Fatalf("verdict = %+v, err = %v", v, err)
++	}
++	if v.Distance.Size != 2 {
++		t.Fatalf("size distance = %d, want the 2 bytes over size plus behind", v.Distance.Size)
++	}
++}
+diff --git a/internal/adapters/x86/gate/compare.go b/internal/adapters/x86/gate/compare.go
+index 1817f10..18329ad 100644
+--- a/internal/adapters/x86/gate/compare.go
++++ b/internal/adapters/x86/gate/compare.go
+@@ -110,7 +110,9 @@ func compareFunction(obj *object.Object, f object.Function, fn Function, img ima
+ 	// A header may declare that the compiler's symbol holds the file's own unnamed code after the function. The whole extent is
+ 	// then compared, so those bytes are verified against the target and not trusted.
+ 	declared := fn.Size + fn.Behind
+-	if fn.Behind > 0 && len(f.Bytes) == declared {
++	// The extent is extended also when the candidate has another length, so that the distance of a near miss is measured
++	// against the whole of it and not against a cut target.
++	if fn.Behind > 0 {
+ 		extended, rerr := img.ReadAt(fn.Address, declared)
+ 		if rerr != nil {
+ 			return Verdict{}, fmt.Errorf("read the target bytes behind the function: %w", rerr)
+diff --git a/internal/adapters/x86/gate/distance.go b/internal/adapters/x86/gate/distance.go
+index 9d20ab0..41f50f0 100644
+--- a/internal/adapters/x86/gate/distance.go
++++ b/internal/adapters/x86/gate/distance.go
+@@ -1,6 +1,7 @@
+ package gate
+ 
+ import (
++	"encoding/binary"
+ 	"fmt"
+ 	"strconv"
+ 	"strings"
+@@ -97,6 +98,11 @@ type decoded struct {
+ func decode(code []byte, covered []bool, inImage func(uint32) bool) (out []decoded) {
+ 	pos := 0
+ 	for pos < len(code) {
++		if tokens, n := switchTables(code, covered, pos, inImage); n > 0 {
++			out = append(out, tokens...)
++			pos += n
++			continue
++		}
+ 		inst, err := x86asm.Decode(code[pos:], 32)
+ 		if err != nil || inst.Len < 1 {
+ 			break
+@@ -107,6 +113,48 @@ func decode(code []byte, covered []bool, inImage func(uint32) bool) (out []decod
+ 	return out
+ }
+ 
++// minTableEntries is the fewest addresses in a row that are read as a jump table. Fewer could be an instruction.
++const minTableEntries = 3
++
++// switchTables reads the tables a compiler lays behind a function's code for its switches, so that they are not decoded as
++// instructions: a jump table of four-byte addresses at pos, then, when nothing but padding follows it, the byte table that
++// picks its entries. Each address is one token, masked like any other, and each byte is one token holding its value. n is
++// the number of bytes read, 0 when there is no table at pos.
++func switchTables(code []byte, covered []bool, pos int, inImage func(uint32) bool) (out []decoded, n int) {
++	entries := 0
++	for p := pos; p+4 <= len(code) && isTableEntry(code, covered, p, inImage); p += 4 {
++		entries++
++	}
++	if entries < minTableEntries {
++		return nil, 0
++	}
++	for i := 0; i < entries; i++ {
++		out = append(out, decoded{token: "dd SYM"})
++	}
++	n = 4 * entries
++	end := len(code)
++	for end > pos+n && (code[end-1] == 0x90 || code[end-1] == 0xcc) {
++		end--
++	}
++	for _, b := range code[pos+n : end] {
++		if int(b) >= entries {
++			return out, n
++		}
++	}
++	for _, b := range code[pos+n : end] {
++		out = append(out, decoded{token: "db " + strconv.Itoa(int(b))})
++	}
++	return out, len(code) - pos
++}
++
++// isTableEntry says whether the four bytes at p are an address: all covered by a fixup, or pointing into the image.
++func isTableEntry(code []byte, covered []bool, p int, inImage func(uint32) bool) bool {
++	if p+4 <= len(covered) && covered[p] && covered[p+1] && covered[p+2] && covered[p+3] {
++		return true
++	}
++	return covered == nil && inImage != nil && inImage(binary.LittleEndian.Uint32(code[p:]))
++}
++
+ // fixupSpan says which operand fields of one instruction a fixup covers.
+ type fixupSpan struct {
+ 	// immediate is true when a fixup run reaches the last byte of the instruction, where an immediate sits.
+diff --git a/internal/adapters/x86/gate/distance_table_test.go b/internal/adapters/x86/gate/distance_table_test.go
+new file mode 100644
+index 0000000..686616c
+--- /dev/null
++++ b/internal/adapters/x86/gate/distance_table_test.go
+@@ -0,0 +1,22 @@
++package gate
++
++import "testing"
++
++func TestSwitchTablesAreReadAsDataNotAsInstructions(t *testing.T) {
++	inImage := func(a uint32) bool { return a >= 0x00400000 && a < 0x00500000 }
++	// ret, then three made-up addresses, then the byte table 0, 1, 2, 2 and padding.
++	target := []byte{0xc3, 0x10, 0x00, 0x40, 0x00, 0x20, 0x00, 0x40, 0x00, 0x30, 0x00, 0x40, 0x00, 0, 1, 2, 2, 0x90}
++	cand := []byte{0xc3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 0x90}
++	covered := make([]bool, len(cand))
++	for i := 1; i <= 12; i++ {
++		covered[i] = true
++	}
++	got := Measure(cand, covered, target, inImage)
++	// One byte of the index table differs: one token is dropped and one inserted.
++	if got.Order != 2 {
++		t.Fatalf("order = %d, want 2", got.Order)
++	}
++	if n := len(decode(target, nil, inImage)); n != 8 {
++		t.Fatalf("target tokens = %d, want 1 ret, 3 addresses and 4 table bytes", n)
++	}
++}
+-- 
+2.43.0
+

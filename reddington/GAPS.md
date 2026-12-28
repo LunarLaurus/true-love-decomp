@@ -441,3 +441,12 @@ instructions, and only the reference differs. `score` printed all-zero
 distance with no reason. The local patch now prints the gate's fault and the
 name that would resolve. 0x4105d0 matched this way. Still open: apply the
 suggested name automatically in `sweep`.
+
+## Grouping locals into a helper is not a move search knows
+
+0x407ab0 matched only with the image's pixel pointer and pitch held in a local
+structure, filled by an inline function and read through an inline accessor.
+That order, `(line * pitch + x) + bits`, did not come out of any spelling with
+plain locals. 0x4033c0 and 0x408510 came nearer the same way. A rewrite that
+moves two locals read from one pointer into such a structure would let search
+find it on its own.

@@ -2,8 +2,7 @@
 // SYMBOL: ?Alloc@CFixedAlloc@@QAEPAXXZ
 // The gate needs --symbols tables/eh_symbols.toml for this file.
 // The fixed-block allocator of the Microsoft class library, as tables/mfc_functions.csv names it. The catch block sits behind
-// the ret and
-// was listed as a function of its own at 0x004153a7. Member names are guesses.
+// the ret and was listed as a function of its own at 0x004153a7. Member names are guesses.
 // 0x00427abc MATCH flags=/O1 /GX size=10
 // SYMBOL: ?Alloc@CFixedAlloc@@QAEPAXXZ|cleanup:0
 extern "C" __declspec(dllimport) void __stdcall EnterCriticalSection(void*);

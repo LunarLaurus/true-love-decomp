@@ -1246,3 +1246,15 @@ address = "0x0041e607"
 [[symbol]]
 name = "?Attach@CWnd@@QAEHPAUHWND__@@@Z"
 address = "0x0041e570"
+
+[[symbol]]
+name = "?SetWindowPos@CWnd@@QAEHPBU1@HHHHI@Z"
+address = "0x0041df00"
+
+[[symbol]]
+name = "_xGetMonitorInfo@8"
+address = "0x00414ecd"
+
+[[symbol]]
+name = "_xMonitorFromWindow@8"
+address = "0x00414e62"

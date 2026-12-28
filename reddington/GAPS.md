@@ -389,3 +389,12 @@ both `SAME`. A tool that reads the unwind tables could join such rows itself, or
 argument. `keep` cannot tell. Run long searches with `--keep-meaning`, and read a kept candidate before committing it.
 The search output also drops the comments of the source it started from (names guessed, offsets, what was tried), so a
 project loses its notes when it keeps one. Wanted: `keep` or `search` carries them over.
+
+## Where the open functions stand (from `score`)
+
+A count of what kind of difference is left, to choose the next rewrite by. `sweep` at 4000 tries finds nothing more on any
+of them today.
+
+- registers only (order 0, size 0): 2: 0x00413960 (2 of 286 bytes), 0x00402680 (8 of 186 bytes)
+- right size, some order differences (order 1 to 10): 6: 0x00408600 (8 of 172 bytes), 0x0040c9c0 (6 of 616 bytes), 0x0041caf0 (30 of 119 bytes), 0x00410e00 (31 of 356 bytes), 0x00402190 (26 of 276 bytes), 0x004105d0 (30 of 76 bytes)
+- further: 50

@@ -1,8 +1,9 @@
 // 0x00402310 OPEN flags=/O2 size=216
-// OPEN: compiles 4 bytes off the original size; the loop set-up differs.
-// DISTANCE order=6 size=4 slots=0 regs_local=2 regs_eval=0 bytes=78
-// The gate needs --symbols tables/eh_symbols.toml for this file.
+// OPEN: the loop set-up differs; Fill is a guess at an inline helper.
+// DISTANCE order=5 size=2 slots=0 regs_local=10 regs_eval=0 bytes=81
 // Tried: hand-written spellings and search; the do-while loop shape came from reading decompiler output.
+// The gate needs --symbols tables/eh_symbols.toml for this file.
+// Tried: hand-written spellings and search; inline helper and member forms.
 class Image
 {
 public:
@@ -56,6 +57,20 @@ struct S
     int fn_00402310(int name);
 };
 
+inline void Fill(int height, int width, unsigned char* bits)
+{
+    while (height-- > 0)
+    {
+        int x;
+        int half = width / 2;
+        for (x = 0; x < half; x++, bits++)
+            if (*bits == 0xf)
+                *bits = 0xff;
+        for (; x < width; x++, bits++)
+            if (*bits)
+                *bits = 0xff;
+    }
+}
 int S::fn_00402310(int name)
 {
     Size size;
@@ -69,19 +84,6 @@ int S::fn_00402310(int name)
         delete f38;
         f38 = image;
     }
-    int width = image->f4->width;
-    int height = -image->f4->height;
-    unsigned char* bits = image->f8;
-    int y = height;
-    if (y > 0) do {
-        int x;
-        int half = width / 2;
-        for (x = 0; x < half; x++, bits++)
-            if (*bits == 0xf)
-                *bits = 0xff;
-        for (; x < width; x++, bits++)
-            if (*bits)
-                *bits = 0xff;
-    } while (--y);
+    Fill(-image->f4->height, image->f4->width, image->f8);
     return 1;
 }

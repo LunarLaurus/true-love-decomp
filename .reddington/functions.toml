@@ -6682,6 +6682,14 @@ flags = "/O1"
 symbol = "?fn_004254ec@S@@QAEHXZ"
 
 [[function]]
+name = "tl_00425530"
+source = "src/tl_00425530.cpp"
+address = "0x00425530"
+size = 310
+flags = "/O1 /GX"
+symbol = "??1CWinApp@@UAE@XZ"
+
+[[function]]
 name = "tl_00425666"
 source = "src/tl_00425666.cpp"
 address = "0x00425666"
@@ -8663,6 +8671,22 @@ address = "0x004275bc"
 size = 10
 flags = "/O1 /GX"
 symbol = "??0CWinApp@@QAE@PBD@Z|cleanup:1"
+
+[[function]]
+name = "tl_00425530_004275c8"
+source = "src/tl_00425530.cpp"
+address = "0x004275c8"
+size = 8
+flags = "/O1 /GX"
+symbol = "??1CWinApp@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_00425530_004275d0"
+source = "src/tl_00425530.cpp"
+address = "0x004275d0"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1CWinApp@@UAE@XZ|cleanup:1"
 
 [[function]]
 name = "tl_004256f3_004275dc"

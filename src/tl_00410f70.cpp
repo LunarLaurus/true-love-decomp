@@ -1,7 +1,7 @@
 // 0x00410f70 OPEN flags=/O2 size=536
 // SYMBOL: ?fn_00410f70@S@@QAEXXZ
 // OPEN: does not match yet.
-// DISTANCE order=37 size=13 slots=17 regs_local=31 regs_eval=18 bytes=426
+// DISTANCE order=19 size=2 slots=18 regs_local=3 regs_eval=3 bytes=263
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // GATE: byte 39 (address 0x00410f97) differs; DISTANCE order=52 size=0 slots=8 regs_local=14 regs_eval=21 bytes=233
 // Built from the draft of 0x00411190, which shares long stretches of code with this one. Names and types are guesses.
@@ -22,29 +22,28 @@ struct S { char pad0[0x1c]; void *hwnd; char pad20[0xbb8]; Surface *surfaces[1];
 
 void S::fn_00410f70(void)
 {
-    int v0;
     int bottom = from.y + size.cy;
     int rows = size.cy / step;
     int frames = (step + lines - 1) / lines;
-
-    if ((g_00430b0c < frames) && (lines != 0)) {
-        v0 = surfaces[0]->info->biWidth;
-        unsigned char *src = surfaces[source]->bits + from.y * v0 + from.x;
-        unsigned char *dst = surfaces[target]->bits + to.y * v0 + to.x;
-        unsigned long total = speed * step * 17u;
-        unsigned long end = timeGetTime() + total / step;
+    if (g_00430b0c < frames && lines) {
+        int pitch = surfaces[0]->info->biWidth;
+        unsigned char* src = surfaces[source]->bits + from.y * pitch + from.x;
+        unsigned char* dst = surfaces[target]->bits + to.y * pitch + to.x;
+        unsigned long total = speed * step * 17;
+        unsigned long start = timeGetTime();
+        unsigned long end = total / step + start;
         while (timeGetTime() < end) {
         }
         int first = lines * g_00430b0c;
-        int last = 0 + lines;
+        int last = first + lines;
         for (int i = 0; i <= rows; i++, first += step, last += step) {
-            unsigned char *p = src + first * v0;
-            for (int y = first; y <= last; y++, p += v0) {
+            for (int y = first; y <= last; y++) {
                 if (y < bottom) {
+                    unsigned char* p = src + y * pitch;
+                    unsigned char* q = dst + y * pitch;
                     for (int x = 0; x < size.cx; x++) {
-                        if ((p[x] != (unsigned char)key) || (key == 0xff)) {
-                            p[x + dst - src] = p[x];
-                        }
+                        if (p[x] != (unsigned char)key || key == 0xff)
+                            q[x] = p[x];
                     }
                 }
             }

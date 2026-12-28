@@ -2259,7 +2259,7 @@ index fdae03c..3c73e35 100644
  | x86gate.symbols_from_names | --symbols-from-names | flag only: it selects what the gate compares | empty | boolean | resolve fixup targets named fn_XXXXXXXX or g_XXXXXXXX to that address |
  | x86gate.symbols_sha256 | --symbols-sha256 | flag only: a pin: it belongs to the command that verifies | empty | string | pinned SHA-256 of the symbol map; a different file is refused |
 diff --git a/internal/adapters/x86/distance/distance.go b/internal/adapters/x86/distance/distance.go
-index 83cc3ea..5216329 100644
+index 83cc3ea..a733131 100644
 --- a/internal/adapters/x86/distance/distance.go
 +++ b/internal/adapters/x86/distance/distance.go
 @@ -30,6 +30,7 @@ type Code struct {
@@ -2279,7 +2279,23 @@ index 83cc3ea..5216329 100644
  }
  
  func (c *Code) add(exact, blind string, ends bool) {
-@@ -242,6 +243,7 @@ func ObjectCode(f object.Function) *Code {
+@@ -182,6 +183,15 @@ func (c *Code) instruction(in x86asm.Inst, address func(uint32) bool, leaves boo
+ 
+ // ObjectCode reads the instructions of a compiled function.
+ func ObjectCode(f object.Function) *Code {
++	// __except_list is not an address of the program: the linker puts 0 there, the offset of the exception list in the
++	// thread's block (fs:[0]). Read as an address it was a fault in every function with a handler.
++	kept := f.Fixups[:0:0]
++	for _, fx := range f.Fixups {
++		if fx.Symbol != "__except_list" {
++			kept = append(kept, fx)
++		}
++	}
++	f.Fixups = kept
+ 	c := newCode()
+ 	code := append([]byte(nil), f.Bytes...)
+ 	fixed := map[int]bool{}
+@@ -242,6 +252,7 @@ func ObjectCode(f object.Function) *Code {
  			c.arms(objectTable(f, at, int(s.next)-at, steps), steps)
  		}
  	}
@@ -2287,7 +2303,7 @@ index 83cc3ea..5216329 100644
  	return c
  }
  
-@@ -350,6 +352,21 @@ func (c *Code) direct(steps map[uint32]step) {
+@@ -350,6 +361,21 @@ func (c *Code) direct(steps map[uint32]step) {
  	}
  }
  
@@ -2309,7 +2325,7 @@ index 83cc3ea..5216329 100644
  // TargetCode reads the instructions of the target's function at address, following its jumps to wherever they lead. start
  // says which addresses are known to be other functions.
  func TargetCode(img Image, address uint32, start func(uint32) bool) *Code {
-@@ -434,6 +451,7 @@ func TargetCode(img Image, address uint32, start func(uint32) bool) *Code {
+@@ -434,6 +460,7 @@ func TargetCode(img Image, address uint32, start func(uint32) bool) *Code {
  	for _, t := range tables {
  		c.arms(t, steps)
  	}
@@ -2317,7 +2333,7 @@ index 83cc3ea..5216329 100644
  	return c
  }
  
-@@ -575,9 +593,14 @@ type Against struct {
+@@ -575,9 +602,14 @@ type Against struct {
  // Same implements permute.Measure.
  func (a Against) Same() bool { return a.Code.SameInstructions(a.Target) }
  
@@ -2334,6 +2350,26 @@ index 83cc3ea..5216329 100644
  }
  
  // Wrong implements permute.Measure.
+diff --git a/internal/adapters/x86/distance/distance_test.go b/internal/adapters/x86/distance/distance_test.go
+index a67e547..527ddc9 100644
+--- a/internal/adapters/x86/distance/distance_test.go
++++ b/internal/adapters/x86/distance/distance_test.go
+@@ -182,3 +182,15 @@ func TestTheOrderOfATableIsSeen(t *testing.T) {
+ 		t.Error("two cases that go the wrong way were not seen")
+ 	}
+ }
++
++func TestTheExceptionListIsNotAnAddress(t *testing.T) {
++	// mov eax, fs:[0]; ret
++	code := []byte{0x64, 0xa1, 0, 0, 0, 0, 0xc3}
++	m := make(memory, 0x10)
++	copy(m, code)
++	a := ObjectCode(object.Function{Bytes: code, Fixups: []object.Fixup{{Offset: 2, Width: 4, Symbol: "__except_list"}}})
++	b := TargetCode(m, 0x401000, func(uint32) bool { return false })
++	if d := (Against{Code: a, Target: b}).Distance(); d != 0 {
++		t.Errorf("distance %v of the same code", d)
++	}
++}
 diff --git a/internal/adapters/x86/draft/draft_test.go b/internal/adapters/x86/draft/draft_test.go
 index 18a973e..290c1a4 100644
 --- a/internal/adapters/x86/draft/draft_test.go

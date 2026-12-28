@@ -1,0 +1,54 @@
+From 0a6d6a74b81b8d0926add5671a756482f952f407 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 11:46:16 +0000
+Subject: [PATCH] distance: __except_list is the offset 0 of the thread block,
+ not an address of the program
+
+---
+ internal/adapters/x86/distance/distance.go      |  9 +++++++++
+ internal/adapters/x86/distance/distance_test.go | 12 ++++++++++++
+ 2 files changed, 21 insertions(+)
+
+diff --git a/internal/adapters/x86/distance/distance.go b/internal/adapters/x86/distance/distance.go
+index 5216329..a733131 100644
+--- a/internal/adapters/x86/distance/distance.go
++++ b/internal/adapters/x86/distance/distance.go
+@@ -183,6 +183,15 @@ func (c *Code) instruction(in x86asm.Inst, address func(uint32) bool, leaves boo
+ 
+ // ObjectCode reads the instructions of a compiled function.
+ func ObjectCode(f object.Function) *Code {
++	// __except_list is not an address of the program: the linker puts 0 there, the offset of the exception list in the
++	// thread's block (fs:[0]). Read as an address it was a fault in every function with a handler.
++	kept := f.Fixups[:0:0]
++	for _, fx := range f.Fixups {
++		if fx.Symbol != "__except_list" {
++			kept = append(kept, fx)
++		}
++	}
++	f.Fixups = kept
+ 	c := newCode()
+ 	code := append([]byte(nil), f.Bytes...)
+ 	fixed := map[int]bool{}
+diff --git a/internal/adapters/x86/distance/distance_test.go b/internal/adapters/x86/distance/distance_test.go
+index a67e547..527ddc9 100644
+--- a/internal/adapters/x86/distance/distance_test.go
++++ b/internal/adapters/x86/distance/distance_test.go
+@@ -182,3 +182,15 @@ func TestTheOrderOfATableIsSeen(t *testing.T) {
+ 		t.Error("two cases that go the wrong way were not seen")
+ 	}
+ }
++
++func TestTheExceptionListIsNotAnAddress(t *testing.T) {
++	// mov eax, fs:[0]; ret
++	code := []byte{0x64, 0xa1, 0, 0, 0, 0, 0xc3}
++	m := make(memory, 0x10)
++	copy(m, code)
++	a := ObjectCode(object.Function{Bytes: code, Fixups: []object.Fixup{{Offset: 2, Width: 4, Symbol: "__except_list"}}})
++	b := TargetCode(m, 0x401000, func(uint32) bool { return false })
++	if d := (Against{Code: a, Target: b}).Distance(); d != 0 {
++		t.Errorf("distance %v of the same code", d)
++	}
++}
+-- 
+2.43.0
+

@@ -584,3 +584,10 @@ Both keep the meaning, so `search --keep-meaning` uses them.
 At `0x409c00` several spellings had every byte right and were `DIFFERENT` only because the symbol map did not hold
 `_strncpy`. `keep --add-symbols` added it and the gate printed `SAME`; `search` had no such step.
 `reddington/patches/0056` gives `search` the same flag.
+
+## `search` counted the exception list as a wrong address (patch 0057)
+
+Every function with a handler uses `fs:[__except_list]`, which the linker makes `fs:[0]`. The search's own reading of
+an object took it for an address of the program, so its table of faults listed each such function with moves that
+differ only there, and its ranking carried the same extra weight on every spelling. `reddington/patches/0057` reads it
+as 0. The gate's `DISTANCE` lines did not change (all open drafts were measured again). `diff` still prints `fs:[A]`.

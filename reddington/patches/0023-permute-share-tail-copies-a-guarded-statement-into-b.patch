@@ -1,0 +1,61 @@
+From 0fa88682924db6d4683d6fb11dd1eb175769be62 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 00:27:02 +0000
+Subject: [PATCH] permute: share-tail copies a guarded statement into both arms
+ too
+
+---
+ internal/permute/paramwidth_test.go | 17 ++++++++++++++++-
+ internal/permute/rewrites.go        |  5 +++--
+ 2 files changed, 19 insertions(+), 3 deletions(-)
+
+diff --git a/internal/permute/paramwidth_test.go b/internal/permute/paramwidth_test.go
+index e2efe16..9df1624 100644
+--- a/internal/permute/paramwidth_test.go
++++ b/internal/permute/paramwidth_test.go
+@@ -1,6 +1,9 @@
+ package permute
+ 
+-import "testing"
++import (
++	"math/rand"
++	"testing"
++)
+ 
+ func TestAParameterOfADeclarationIsRetyped(t *testing.T) {
+ 	for _, c := range []struct{ in, want string }{
+@@ -15,3 +18,15 @@ func TestAParameterOfADeclarationIsRetyped(t *testing.T) {
+ 		}
+ 	}
+ }
++
++func TestAGuardedStatementGoesIntoBothArms(t *testing.T) {
++	from := parsed(t, "int fn_00401000(int a, int *p) { if (a) { a++; } else { a--; } if (a) { *p = a; } return a; }")
++	want := parsed(t, "int fn_00401000(int a, int *p) { if (a) { a++; if (a) { *p = a; } } else { a--; if (a) { *p = a; } } return a; }").String()
++	c := &change{f: from.Clone(), r: rand.New(rand.NewSource(1))}
++	if !shareTail(c) {
++		t.Fatal("nothing to move")
++	}
++	if got := c.f.String(); got != want {
++		t.Errorf("made\n%s", got)
++	}
++}
+diff --git a/internal/permute/rewrites.go b/internal/permute/rewrites.go
+index 35fd54c..e876f07 100644
+--- a/internal/permute/rewrites.go
++++ b/internal/permute/rewrites.go
+@@ -714,8 +714,9 @@ func shareTail(c *change) bool {
+ 		p.insert(1, a)
+ 		return true
+ 	}
+-	if n := p.next(); n != nil && (n.Kind == csrc.Simple || n.Kind == csrc.Return) {
+-		s.Body, s.Else = append(s.Body, n), append(s.Else, n.Clone())
++	if n := p.next(); n != nil && (n.Kind == csrc.Simple || n.Kind == csrc.Return || n.Kind == csrc.If && len(n.Else) == 0) {
++		other := n.Clone() // each arm ends by itself, a guarded statement too
++		s.Body, s.Else = append(s.Body, n), append(s.Else, other)
+ 		place{p.list, p.at + 1}.replace(1)
+ 		return true
+ 	}
+-- 
+2.43.0
+

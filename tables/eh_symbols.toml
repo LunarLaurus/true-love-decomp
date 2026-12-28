@@ -1258,3 +1258,11 @@ address = "0x00414ecd"
 [[symbol]]
 name = "_xMonitorFromWindow@8"
 address = "0x00414e62"
+
+[[symbol]]
+name = "?AfxRepositionWindow@@YGXPAUAFX_SIZEPARENTPARAMS@@PAUHWND__@@PBUtagRECT@@@Z"
+address = "0x0041fdd5"
+
+[[symbol]]
+name = "?FromHandlePermanent@CWnd@@SGPAU1@PAUHWND__@@@Z"
+address = "0x0041e552"

@@ -4789,6 +4789,14 @@ flags = "/O1"
 symbol = "?ScrollWindow@CWnd@@QAEXHHPBURect@@0@Z"
 
 [[function]]
+name = "tl_0041fc9b"
+source = "src/tl_0041fc9b.cpp"
+address = "0x0041fc9b"
+size = 314
+flags = "/O1 /GX"
+symbol = "?RepositionBars@CWnd@@QAEXIIIIPAUtagRECT@@PBU2@H@Z"
+
+[[function]]
 name = "tl_0041fdd5"
 source = "src/tl_0041fdd5.cpp"
 address = "0x0041fdd5"

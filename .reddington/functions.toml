@@ -3327,6 +3327,14 @@ flags = "/O1 /GX"
 symbol = "fn_0041c554"
 
 [[function]]
+name = "tl_0041c56d"
+source = "src/tl_0041c56d.cpp"
+address = "0x0041c56d"
+size = 25
+flags = "/O1 /GX"
+symbol = "?AfxThrowNotSupportedException@@YGXXZ"
+
+[[function]]
 name = "tl_0041c586"
 source = "src/tl_0041c586.cpp"
 address = "0x0041c586"

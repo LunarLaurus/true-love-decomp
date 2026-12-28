@@ -1046,3 +1046,7 @@ address = "0x0041c7b0"
 [[symbol]]
 name = "?Alloc@CFixedAlloc@@QAEPAXXZ"
 address = "0x0041532e"
+
+[[symbol]]
+name = "__TI2PAVCNotSupportedException@@"
+address = "0x0042c410"

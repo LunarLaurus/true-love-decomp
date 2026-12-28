@@ -1,8 +1,10 @@
 // 0x00408510 OPEN flags=/O2 size=228
 // SYMBOL: ?fn_00408510@S4@@QAEXXZ
-// OPEN: first difference: byte 2 (address 0x00408512) differs
-// DISTANCE order=20 size=0 slots=0 regs_local=3 regs_eval=2 bytes=18
+// OPEN: the stack frame is four bytes larger than the original; all else is equal.
+// DISTANCE order=10 size=0 slots=0 regs_local=0 regs_eval=2 bytes=7
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+//   Dib_ and At are guesses at the helper, as in 0x407ab0.
+// Tried: helper shapes, local declaration orders.
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
 struct tagRECT { long left, top, right, bottom; };
@@ -15,7 +17,7 @@ extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const tagRE
 extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
 extern "C" __declspec(dllimport) void* __stdcall GlobalLock(void*);
 extern "C" __declspec(dllimport) int __stdcall GlobalUnlock(void*);
-struct Info { unsigned long biSize; long biWidth; };
+struct Info { unsigned long biSize; long biWidth; long extra_; };
 struct Surface { int f0; Info* info; unsigned char* bits; };
 struct Panel { void fn_00402b30(); };
 // STAND-IN: View, hwnd at +0x1c, members before it unknown
@@ -36,17 +38,21 @@ struct S4
     void fn_00408510();
 };
 
+struct Dib { unsigned char* bits; int pitch; unsigned char* At(int l, int x) { return bits + (l * pitch + x); } };
 void S4::fn_00408510()
 {
     Surface* s = g_00430af4->fd0->fbd8;
     int* save = f54;
-    int width = s->info->biWidth;
-    unsigned char* bits = s->bits;
+    Dib dib;
+    dib.pitch = s->info->biWidth;
+    dib.bits = s->bits;
+    int width = dib.pitch;
+    unsigned char* bits = dib.bits;
     int* image = (int*)(f50->bits + (frame << 9));
     int* mask = image + 4;
     for (int row = 0; row < 16; row++)
     {
-        int* dst = (int*)((this->y + row) * width + x + bits);
+        int* dst = (int*)dib.At(this->y + row, x);
         for (int i = 0; i < 4; i++)
         {
             *save++ = *dst;

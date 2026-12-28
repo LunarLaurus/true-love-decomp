@@ -470,3 +470,9 @@ went from 30 wrong bytes to a match by becoming a member. Wanted: a rewrite, or 
 With `--any-meaning`, `sweep` keeps only accepted sources, because a near miss may no longer do what the function does.
 Running `search` on the sweep's `open1.toml` and reading `<out>/nearest` by hand recovered a spelling that was safe and
 that the gate ranked nearer. Wanted: `sweep` lists such drafts for a person to check.
+
+## A nearer DISTANCE can come from code that does something else
+
+`search` without `--keep-meaning` wrote a chunk walker that always returns nothing, and `keep` scored it nearer than
+the correct draft it would have replaced. It was caught only by reading it. Wanted: `keep` says when a candidate came
+from a rewrite that may change meaning, so that a person reads it before it replaces a correct draft.

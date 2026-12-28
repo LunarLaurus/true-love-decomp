@@ -3613,6 +3613,14 @@ flags = "/O1"
 symbol = "fn_0041cab9"
 
 [[function]]
+name = "tl_0041caf0"
+source = "src/tl_0041caf0.cpp"
+address = "0x0041caf0"
+size = 119
+flags = "/O1"
+symbol = "?fn_0041caf0@V@@QAEHPAUW@@PAUtagMSG@@@Z"
+
+[[function]]
 name = "tl_0041cb67"
 source = "src/tl_0041cb67.cpp"
 address = "0x0041cb67"

@@ -2,6 +2,8 @@
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
 // DISTANCE order=15 size=1 slots=6 regs_local=16 regs_eval=15 bytes=426
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// Known wrong: the original tests x < from.x + size.cx where this draft tests x < 0, and keeps the count as an int.
+// Fixing both gives order=17 size=2, one step further in order, so this text stays.
 // GATE: size differs: the object's function "?fn_00411910@S4@@QAEXXZ; DISTANCE order=15 size=1 slots=6 regs_local=16 regs_eval=15 bytes=426
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };

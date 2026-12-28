@@ -735,8 +735,7 @@ address,end,size,kind,name,name_from,detail,called_by,calls,imports,in_ghidra_li
 0x0041e5a9,0x0041e5d7,46,program,fn_0041e5a9,address,,2,0x0041e4b9 0x0041c9dd,,yes,ghidra
 0x0041e5d8,0x0041e607,47,program,fn_0041e5d8,address,,0,0x0041e552 0x0041e36a,,yes,ghidra
 0x0041e607,0x0041e60d,6,program,fn_0041e607,address,,1,,,yes,ghidra
-0x0041e60d,0x0041e730,291,program,fn_0041e60d,address,,1,0x00415de8 0x0041e52b 0x0041e1f7 0x0041e21a 0x0041e2f4 0x0041e293,USER32.dll!GetPropA USER32.dll!CallWindowProcA USER32.dll!SetWindowLongA USER32.dll!RemovePropA KERNEL32.dll!GlobalFindAtomA KERNEL32.dll!GlobalDeleteAtom,yes,ghidra
-0x0041e730,0x0041e76c,60,program,fn_0041e730,address,,0,0x0041cc7e 0x00421229,,yes,ghidra
+0x0041e60d,0x0041e76c,351,program,fn_0041e60d,address,,1,0x00415de8 0x0041e52b 0x0041e1f7 0x0041e21a 0x0041e2f4 0x0041e293 0x0041cc7e 0x00421229,USER32.dll!GetPropA USER32.dll!CallWindowProcA USER32.dll!SetWindowLongA USER32.dll!RemovePropA KERNEL32.dll!GlobalFindAtomA KERNEL32.dll!GlobalDeleteAtom,yes,ghidra
 0x0041e76c,0x0041e7e8,124,program,fn_0041e76c,address,,0,0x00426537 0x004203c3 0x0041e60d,,yes,ghidra
 0x0041e7e8,0x0041e9de,502,program,fn_0041e7e8,address,,0,0x004264a2 0x00425c01 0x0041e570 0x0041e36a 0x0041e607,USER32.dll!CallNextHookEx USER32.dll!GetClassLongA KERNEL32.dll!GlobalGetAtomNameA KERNEL32.dll!lstrcmpiA USER32.dll!GetWindowLongA USER32.dll!SetWindowLongA USER32.dll!SetPropA KERNEL32.dll!GlobalAddAtomA USER32.dll!UnhookWindowsHookEx,yes,ghidra
 0x0041e9de,0x0041ea2a,76,program,fn_0041e9de,address,,1,0x004264a2 0x0041c554,KERNEL32.dll!GetCurrentThreadId USER32.dll!SetWindowsHookExA,yes,ghidra

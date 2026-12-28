@@ -1202,3 +1202,31 @@ address = "0x00420987"
 [[symbol]]
 name = "?_afxThreadState@@3UCThreadLocalObject@@A"
 address = "0x00430be8"
+
+[[symbol]]
+name = "?AfxGetThread@@YGPAUCWinThread@@XZ"
+address = "0x0041cc7e"
+
+[[symbol]]
+name = "?_AfxHandleActivate@@YGXPAUCWnd@@I0@Z"
+address = "0x0041e293"
+
+[[symbol]]
+name = "?_AfxHandleSetCursor@@YGHPAUCWnd@@II@Z"
+address = "0x0041e2f4"
+
+[[symbol]]
+name = "?_AfxPostInitDialog@@YGXPAUCWnd@@ABUtagRECT@@K@Z"
+address = "0x0041e21a"
+
+[[symbol]]
+name = "?_AfxPreInitDialog@@YGXPAUCWnd@@PAUtagRECT@@PAK@Z"
+address = "0x0041e1f7"
+
+[[symbol]]
+name = "?_afxOldWndProc@@3QBDB"
+address = "0x00429038"
+
+[[symbol]]
+name = "?_AfxActivationWndProc@@YGJPAUHWND__@@IIJ@Z"
+address = "0x0041e60d"

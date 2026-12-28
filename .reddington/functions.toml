@@ -4485,6 +4485,14 @@ flags = "/O1"
 symbol = "fn_0041e607"
 
 [[function]]
+name = "tl_0041e60d"
+source = "src/tl_0041e60d.cpp"
+address = "0x0041e60d"
+size = 351
+flags = "/O1 /GX"
+symbol = "?_AfxActivationWndProc@@YGJPAUHWND__@@IIJ@Z"
+
+[[function]]
 name = "tl_0041e76c"
 source = "src/tl_0041e76c.cpp"
 address = "0x0041e76c"
@@ -8999,6 +9007,14 @@ address = "0x00427736"
 size = 10
 flags = "/O1 /GX"
 symbol = "?fn_0041e4b9@@YGPAVCHandleMap@@H@Z|cleanup:1"
+
+[[function]]
+name = "tl_0041e60d_00427740"
+source = "src/tl_0041e60d.cpp"
+address = "0x00427740"
+size = 10
+flags = "/O1 /GX"
+symbol = "?_AfxActivationWndProc@@YGJPAUHWND__@@IIJ@Z|cleanup:0"
 
 [[function]]
 name = "tl_0041eb9e_0042774c"

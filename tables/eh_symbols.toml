@@ -1098,3 +1098,11 @@ address = "0x00429d24"
 [[symbol]]
 name = "??_7NoTrack@@6B@"
 address = "0x00429d24"
+
+[[symbol]]
+name = "??_C@_04DMK@?4HLP?$AA@"
+address = "0x00429f40"
+
+[[symbol]]
+name = "??_C@_04CLNG@?4INI?$AA@"
+address = "0x00429f38"

@@ -1,6 +1,5 @@
 // 0x00413960 MATCH flags=/O2 size=286
 // SYMBOL: ?fn_00413960@S@@QAEXIUPOINT@@@Z
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 struct POINT { long x, y; };
 // STAND-IN: Screen, scene at +0x1044, members before it unknown
 struct Screen { char pad0[0x1044]; int scene; char pad1[0x48]; int alternate; int Plays() { int s = scene; return s >= 0x64 && (s <= 0x65 || s == 0x67); } };

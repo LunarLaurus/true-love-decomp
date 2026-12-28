@@ -406,3 +406,15 @@ without the `SYMBOL:` line, made the kept source measure far off, so a worse can
 that way here: offering every version in the history back to the fixed `keep` recovered about twenty functions.
 Fixed in the local patch: the kept source is measured as its own header says, and `keep` refuses a candidate for
 another address.
+
+## A clean-up routine's `SYMBOL:` line was taken for the function's
+
+`keep`, `sweep` and `score` took the first `SYMBOL:` line anywhere in a source. Where the function itself needs none but
+its exception clean-up routines do, the function was built under a routine's symbol, so the search never measured it
+(0x413e10 reported "no draft compiles"). Fixed in the local patch: only the lines before the next routine's header count.
+
+## Stack slots in a different order
+
+0x401370 and 0x407300 have every instruction and register right; only some locals lie 4 bytes apart. Declaration order
+and names, tried over a hundred spellings, do not move them. No rewrite or draft step decides the slot order. A measured
+rule for how cl 12 lays out the frame would let a draft choose the spelling.

@@ -505,10 +505,10 @@ index 0000000..b032f02
 +}
 diff --git a/cmd/reddington-x86gate/keep.go b/cmd/reddington-x86gate/keep.go
 new file mode 100644
-index 0000000..acd998a
+index 0000000..dc01328
 --- /dev/null
 +++ b/cmd/reddington-x86gate/keep.go
-@@ -0,0 +1,292 @@
+@@ -0,0 +1,304 @@
 +package main
 +
 +import (
@@ -716,10 +716,22 @@ index 0000000..acd998a
 +	if _, flags, found := strings.Cut(m[3], "flags="); found {
 +		fn.Flags = strings.TrimSpace(flags)
 +	}
-+	if s := keepSymbol.FindStringSubmatch(text); s != nil {
++	if s := keepSymbol.FindStringSubmatch(ownHeader(text)); s != nil {
 +		fn.Symbol = s[1]
 +	}
 +	return fn, nil
++}
++
++// ownHeader is text up to the header of the next routine: the clean-up routines of a function have headers of their own,
++// and their symbols are not the function's.
++func ownHeader(text string) string {
++	lines := strings.Split(text, "\n")
++	for i := 1; i < len(lines); i++ {
++		if keepHeader.MatchString(lines[i]) {
++			return strings.Join(lines[:i], "\n")
++		}
++	}
++	return text
 +}
 +
 +// judgeKeep says whether the candidate replaces what is kept, and why.
@@ -803,10 +815,10 @@ index 0000000..acd998a
 +}
 diff --git a/cmd/reddington-x86gate/keep_test.go b/cmd/reddington-x86gate/keep_test.go
 new file mode 100644
-index 0000000..d1dd013
+index 0000000..9171f93
 --- /dev/null
 +++ b/cmd/reddington-x86gate/keep_test.go
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,134 @@
 +package main
 +
 +import (
@@ -932,6 +944,13 @@ index 0000000..d1dd013
 +	text, _ := os.ReadFile("src/f.cpp")
 +	if got != 1 || string(text) != old || !strings.Contains(out, "STAYS the candidate is for") {
 +		t.Fatalf("exit %d, stdout %q, stderr %q, kept %q", got, out, errText, text)
++	}
++}
++
++func TestTheSymbolOfACleanupRoutineIsNotTheFunctions(t *testing.T) {
++	fn, err := keptFunction("// 0x00401000 OPEN flags=-3 size=10\n// 0x00401010 MATCH flags=-3 size=10\n// SYMBOL: f|cleanup:0\n", "src/f.cpp")
++	if err != nil || fn.Symbol != "" {
++		t.Fatalf("symbol %q, %v", fn.Symbol, err)
 +	}
 +}
 diff --git a/cmd/reddington-x86gate/learn.go b/cmd/reddington-x86gate/learn.go

@@ -1,6 +1,6 @@
 // 0x0040b070 OPEN flags=/O2 size=2256 behind=48
 // OPEN: first difference: byte 399 (address 0x0040b1ff) differs.
-// DISTANCE order=36 size=3 slots=0 regs_local=0 regs_eval=0 bytes=1245
+// DISTANCE order=24 size=15 slots=0 regs_local=0 regs_eval=0 bytes=106
 // Tried: hand-written spellings, then reddington-x86gate unjump.
 typedef struct S1 S1;
 typedef struct S2 S2;
@@ -49,7 +49,7 @@ struct S20 { int f0; int f4; };
 struct S21 { int f0; int f4; };
 struct S22 { int unk0[52]; S24 *fd0; };
 struct S23 { int fn_0040eef0(S6 *); };
-struct S24 { int fn_004109a0(int, S3 *, S4 *, int, S5 *); int fn_00410a50(int, S12 *, S17 *, int, S7 *, int); int fn_00410b10(int, S15 *, S14 *, int, S13 *, int); int fn_00410c70(int, int, int, S18 *, S9 *, int, S16 *, int, int, int); int fn_00412a90(int, int, S11 *, S10 *, int, S8 *, int); int fn_00412d30(int, int, S21 *, S20 *, int, S19 *, int, int, int); };
+struct S24 { int fn_004109a0(int, S3 *, S4 *, int, S5 *); int fn_00410a50(int, S12 *, S17 *, int, S7 *, unsigned char); int fn_00410b10(int, S15 *, S14 *, int, S13 *, unsigned char); int fn_00410c70(int, int, int, S18 *, S9 *, int, S16 *, int, int, int); int fn_00412a90(int, int, S11 *, S10 *, int, S8 *, unsigned char); int fn_00412d30(int, int, S21 *, S20 *, int, S19 *, int, int, int); };
 extern unsigned char g_0040b940[];
 extern S22 *g_00430af4;
 
@@ -225,7 +225,7 @@ int S2::fn_0040b070(void)
         loc80.f4 = loc248.f0 & 0xffff;
         loc144.f0 = loc228.f0 & 0xffff;
         loc144.f4 = loc260.f0 & 0xffff;
-        g_00430af4->fd0->fn_00410a50(e8 & 0xff, &loc144, &loc80, v3 & 0xff, &loc200, v1 & 0xff);
+        g_00430af4->fd0->fn_00410a50(e8 & 0xff, &loc144, &loc80, v3 & 0xff, &loc200, v1);
         this->f1044 = -1;
         return 1;
     }
@@ -283,7 +283,7 @@ int S2::fn_0040b070(void)
         loc120.f4 = loc248.f0 & 0xffff;
         loc104.f0 = loc228.f0 & 0xffff;
         loc104.f4 = loc260.f0 & 0xffff;
-        g_00430af4->fd0->fn_00410b10(e8 & 0xff, &loc104, &loc120, v3 & 0xff, &loc136, v1 & 0xff);
+        g_00430af4->fd0->fn_00410b10(e8, &loc104, &loc120, v3 & 0xff, &loc136, v1);
         this->f1044 = -1;
         return 1;
     }

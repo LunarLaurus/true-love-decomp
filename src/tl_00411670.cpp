@@ -1,92 +1,63 @@
 // 0x00411670 OPEN flags=/O2 size=659
 // SYMBOL: ?fn_00411670@S@@QAEXXZ
-// OPEN: first difference: size differs: the object's function "?fn_00411670@S@@QAEXXZ" is 656 bytes, declared 659.
+// OPEN: does not match yet.
+// DISTANCE order=62 size=0 slots=18 regs_local=29 regs_eval=20 bytes=299
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
-// DISTANCE order=79 size=6 slots=8 regs_local=35 regs_eval=19 bytes=490
-struct POINT { long x, y; };
-struct SIZE { long cx, cy; };
-struct RECT { long left, top, right, bottom; };
-struct CRect : public RECT
-{
-    CRect(POINT p, SIZE s) { right = (left = p.x) + s.cx; bottom = (top = p.y) + s.cy; }
-};
-struct Head { int size; int width; };
-struct Surface { int f0; Head* head; unsigned char* bits; };
-struct Screen { char pad[0x1044]; int scene; };
-struct App { char pad[0xd4]; Screen* fd4; };
-extern App* g_00430af4;
-extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const RECT*, int);
+// GATE: byte 39 (address 0x00410f97) differs; DISTANCE order=52 size=0 slots=8 regs_local=14 regs_eval=21 bytes=233
+// Built from the draft of 0x00411190, which shares long stretches of code with this one. Names and types are guesses.
+struct tagPOINT { long x, y; };
+struct tagSIZE { long cx, cy; };
+struct tagRECT { long left, top, right, bottom; };
+struct CRect : public tagRECT { CRect(tagPOINT p, tagSIZE s) { left = p.x; top = p.y; right = p.x + s.cx; bottom = p.y + s.cy; }; };
+extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const tagRECT*, int);
 extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
 extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime();
-struct S
-{
-    char pad0[0x1c];
-    void* hwnd;
-    char pad20[0xbb8];
-    Surface* surfaces[1];
-    char padbdc[0x245c - 0xbdc];
-    int key;
-    int source;
-    int target;
-    POINT from;
-    POINT to;
-    SIZE size;
-    int f2480;
-    int step;
-    int lines;
-    int speed;
-    char pad2490[0x24f4 - 0x2490];
-    char active;
-    void fn_00411670();
-};
+struct Info { unsigned long biSize; long biWidth; long biHeight; };
+struct Surface { int f0; Info *info; unsigned char *bits; };
+struct Screen { char pad[0x1044]; int f1044; };
+struct App { char pad[0xd4]; Screen *fd4; };
+extern App *g_00430af4;
 extern int g_00430b14;
+struct S { char pad0[0x1c]; void *hwnd; char pad20[0xbb8]; Surface *surfaces[1]; char padbdc[0x245c - 0xbdc]; int key; int source; int target; tagPOINT from; tagPOINT to; tagSIZE size; int f2480; int step; int lines; int speed; char pad2490[0x24f4 - 0x2490]; char active; void fn_00411670(); };
 
-void S::fn_00411670()
+void S::fn_00411670(void)
 {
     int half = size.cy / 2;
-    int passes = half / step;
-    int count = (step + lines - 1) / lines;
-    if (g_00430b14 < count && lines)
-    {
-        int pitch = surfaces[0]->head->width;
+    int rows = half / step;
+    int frames = (step + lines - 1) / lines;
+    if (g_00430b14 < frames && lines) {
+        int pitch = surfaces[0]->info->biWidth;
         unsigned char* src = surfaces[source]->bits + from.y * pitch + from.x;
         unsigned char* dst = surfaces[target]->bits + to.y * pitch + to.x;
-        int delta = dst - src;
-        unsigned long end = timeGetTime() + (unsigned)(speed * step * 17) / step;
-        while (timeGetTime() < end)
-            ;
+        unsigned long total = speed * step * 17;
+        unsigned long start = timeGetTime();
+        unsigned long end = total / step + start;
+        while (timeGetTime() < end) {
+        }
         int first = lines * g_00430b14;
-        int last = lines + first;
-        for (int i = 0; i <= passes; i++, first += step, last += step)
-        {
-            for (int row = first; row <= last; row++)
-            {
-                if (row < half)
-                {
-                    unsigned char* a = src + (half + row) * pitch;
-                    unsigned char* b = src + (half - row - 1) * pitch;
-                    for (int x = 0; x < size.cx; x++)
-                    {
-                        unsigned char c = a[x];
-                        if (c != (unsigned char)key || key == 0xff)
-                            a[x + delta] = c;
-                        c = b[x];
-                        if (c != (unsigned char)key || key == 0xff)
-                            b[x + delta] = c;
+        int last = first + lines;
+        for (int i = 0; i <= rows; i++, first += step, last += step) {
+            for (int y = first; y <= last; y++) {
+                if (y < half) {
+                    unsigned char* p = src + (half + y) * pitch;
+                    unsigned char* r = src + (half - y - 1) * pitch;
+                    for (int x = 0; x < size.cx; x++) {
+                        if (p[x] != (unsigned char)key || key == 0xff)
+                            dst[(half + y) * pitch + x] = p[x];
+                        if (r[x] != (unsigned char)key || key == 0xff)
+                            dst[(half - y - 1) * pitch + x] = r[x];
                     }
                 }
             }
         }
     }
-    if (!target)
-    {
+    if (!target) {
         CRect rect(to, size);
         InvalidateRect(hwnd, &rect, 1);
         UpdateWindow(hwnd);
     }
-    if (++g_00430b14 >= count)
-    {
-        g_00430af4->fd4->scene = -1;
+    if (++g_00430b14 >= frames) {
+        g_00430af4->fd4->f1044 = -1;
         g_00430b14 = 0;
         active = 0;
     }

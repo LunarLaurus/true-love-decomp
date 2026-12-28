@@ -1,5 +1,6 @@
 // 0x00407300 OPEN flags=/O2 size=404
 // OPEN: first difference: byte 19 (address 0x00407313) differs
+// Tried: 1500 random renamings of the locals leave the slot order as it is.
 // DISTANCE order=24 size=0 slots=0 regs_local=0 regs_eval=0 bytes=12
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // The gate needs --symbols tables/eh_symbols.toml for this file.

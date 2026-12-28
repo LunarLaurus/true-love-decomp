@@ -3,7 +3,7 @@
 Goal: C++ that a JAST USA programmer could have written and that the original compiler turns into the bytes
 of `T_LOVE95.EXE` (Windows 95 build). The compiler: Visual C++ 6.0, the release build (12.00.8168).
 
-Read `STATUS.md` first. Read `docs/TOOLCHAIN.md` before you compile anything.
+Read `STATUS.md` and `docs/HANDOVER.md` first. Read `docs/TOOLCHAIN.md` before you compile anything.
 
 ## Start of a session
 

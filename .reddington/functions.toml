@@ -4613,6 +4613,14 @@ flags = "/O1"
 symbol = "?fn_0041efef@S@@QAEXHPAUN@@@Z"
 
 [[function]]
+name = "tl_0041f108"
+source = "src/tl_0041f108.cpp"
+address = "0x0041f108"
+size = 180
+flags = "/O1 /GX"
+symbol = "fn_0041f108"
+
+[[function]]
 name = "tl_0041f1bc"
 source = "src/tl_0041f1bc.cpp"
 address = "0x0041f1bc"

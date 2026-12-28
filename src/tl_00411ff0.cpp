@@ -1,160 +1,101 @@
 // 0x00411ff0 OPEN flags=/O2 size=658
+// SYMBOL: ?fn_00411ff0@S5@@QAEXXZ
 // OPEN: does not match yet.
-// DISTANCE order=67 size=2 slots=10 regs_local=43 regs_eval=35 bytes=469
+// DISTANCE order=60 size=25 slots=14 regs_local=30 regs_eval=34 bytes=542
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // GATE: size differs: the object's function "?fn_00411ff0@S5@@QAEXXZ; DISTANCE order=108 size=14 slots=0 regs_local=43 regs_eval=26 bytes=552
-typedef struct S1 S1;
-typedef struct S2 S2;
-typedef struct S3 S3;
-typedef struct S4 S4;
-typedef struct S5 S5;
-typedef struct S6 S6;
-typedef struct S7 S7;
-typedef struct S8 S8;
-typedef struct S9 S9;
-typedef struct S10 S10;
-typedef struct S11 S11;
-struct S1 { int unk0; int unk4; int f8; };
-struct S2 { unsigned char f0; };
-struct S3 { char f0; };
-struct S4 { char f0; };
-struct S5 { int unk0; int unk4; int unk8; int unkc; int unk10; int unk14; int unk18; int f1c; int unk20[750]; S6 *fbd8; int unkbdc[1568]; unsigned char f245c; char unk245d; short unk245e; int f2460; int f2464; int f2468; int f246c; int f2470; int f2474; int f2478; int f247c; int unk2480; int f2484; int f2488; int f248c; int unk2490[25]; char f24f4; void fn_00411ff0(void); };
-struct S6 { int unk0; S7 *f4; };
-struct S7 { int unk0; int f4; };
-struct S8 { int unk0; int unk4; int f8; };
-struct S9 { int f0; int f4; int f8; int fc; };
-struct S10 { int unk0[53]; S11 *fd4; };
-struct S11 { int unk0[1041]; int f1044; };
-extern S10 *g_00430af4;
+typedef unsigned long DWORD;
+struct RECT { long left, top, right, bottom; };
+extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const RECT*, int);
+extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
+extern "C" __declspec(dllimport) DWORD __stdcall timeGetTime(void);
+struct Info { int size; int biWidth; };
+struct Surface { int f0; Info* info; unsigned char* bits; };
+struct Owner { char pad0[0x1044]; int f1044; };
+struct App { char pad0[0xd4]; Owner* fd4; };
+extern App* g_00430af4;
 extern int g_00430b24;
-extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, S9 *, int);
-extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
-extern "C" __declspec(dllimport) int timeGetTime(void);
-
-void S5::fn_00411ff0(void)
+struct S5
 {
-    S2 *v1;
-    int v9;
-    char v8;
-    int v7;
-    int v6;
-    S3 *v4;
-    int v0;
-    int v5;
-    int v3;
-    int v22;
-    int v32;
-    int v31;
-    int v14;
-    int v59;
-    int v18;
-    int v2;
-    int v23;
-    int v24;
-    int v26;
-    int v28;
-    int v29;
-    S7 *v12;
-    unsigned char v51;
-    int v48;
-    S2 *v38;
-    int v65;
-    int v40;
-    int v44;
-    int v34;
-    S4 *v49;
-    int v27;
-    int v16;
-    unsigned char v52;
-    int v60;
-    int v42;
-    S9 loc16;
-    int v68;
-
-    v0 = v34 = this->f2478 / 2;
-    v9 = this->f2484;
-    v2 = this->f2488;
-    v5 = v34 / this->f2484;
-    if ((g_00430b24 >= ((v3 = v2 + v9 - 1) / v2)) || !v2) {
-        goto L004121e7;
-    }
-    v14 = (v12 = this->fbd8->f4)->f4;
-    v6 = this->f246c * v12->f4 + (v16 = ((S8 *)((int *)this)[this->f2460 + 758])->f8) + (v18 = this->f2468);
-    loc16.f0 = v14;
-    v7 = this->f2474 * v14 + ((S1 *)((int *)this)[this->f2464 + 758])->f8 + this->f2470;
-    v23 = (v22 = this->f248c) * v9;
-    v26 = timeGetTime();
-    if (timeGetTime() < (unsigned int)(v28 = (v27 = (unsigned int)((v24 = v23 * 16) + v23) / this->f2484) + v26)) {
-        do {
-        } while (timeGetTime() < (unsigned int)v28);
-    }
-    v31 = g_00430b24 * (v29 = this->f2488);
-    if (v5 < 0) {
-        goto L004121e7;
-    }
-    v59 = v6;
-    v60 = v31;
-    v5++;
-L00412102:
-    if (v60 > v32) {
-        goto L004121c2;
-    }
-    for (v40 = v7 - v59, (v38 = (S2 *)(v60 + v59 + v34), (v42 = v60, (v44 = v34 - v60 - 1, v59 = v59))); ; v44--) {
-        if (v60 >= v0) {
-            goto L004121a7;
-        }
-        v4 = (S3 *)(v7 + v44);
-        if (this->f247c <= 0) {
-            goto L004121a7;
-        }
-        v48 = 0;
-        v49 = (S4 *)(v44 + v6);
-        v1 = v38;
-L0041214b:
-        v8 = v1->f0;
-        if (!((v1->f0 == (v51 = this->f245c)) && (v51 != 0xff))) {
-            ((char *)v40)[(int)v1] = v8;
-        }
-        if (!((this->f245c == (v52 = v49->f0)) && (this->f245c != 0xff))) {
-            v4->f0 = v52;
-        }
-        v4 += loc16.f0;
-        if ((v48 = 1 + (char)v48) < this->f247c) {
-            v49 += loc16.f0;
-            v1 += loc16.f0;
-            goto L0041214b;
-        }
-        v42 = v31;
-        v59 = v6;
-L004121a7:
-        v60++;
-        v38++;
-        if (v60 > v32) {
-            break;
+    char pad0[0x1c];
+    void* hwnd;
+    char pad20[0xbd8 - 0x20];
+    Surface* surfaces[(0x245c - 0xbd8) / 4];
+    unsigned char key;
+    char pad245d[3];
+    int from;
+    int to;
+    int fromX;
+    int fromY;
+    int toX;
+    int toY;
+    int w;
+    int h;
+    int pad2480;
+    int step;
+    int inc;
+    int delay;
+    char pad2490[0x24f4 - 0x2490];
+    char busy;
+    void fn_00411ff0();
+};
+void S5::fn_00411ff0()
+{
+    int half = w / 2;
+    int n = half / step;
+    int frames = (inc + step - 1) / inc;
+    if (g_00430b24 < frames && inc)
+    {
+        int pitch = surfaces[0]->info->biWidth;
+        unsigned char* src = surfaces[from]->bits + (pitch * fromY) + fromX;
+        unsigned char* dst = surfaces[to]->bits + (pitch * toY) + toX;
+        DWORD ms = delay * step * 17;
+        DWORD until = timeGetTime() + ms / step;
+        while (timeGetTime() < until)
+            ;
+        int a = inc * g_00430b24;
+        int b = a + inc;
+        for (int i = 0; i <= n; i++)
+        {
+            for (int x = a; x <= b; x++)
+            {
+                if (x < half)
+                {
+                    unsigned char* rs = src + (half + x);
+                    unsigned char* ls = src + (half - x - 1);
+                    unsigned char* rd = dst + (half + x);
+                    unsigned char* ld = dst + (half - x - 1);
+                    for (int y = 0; y < h; y++)
+                    {
+                        if (*rs != key || key == 0xff)
+                            *rd = *rs;
+                        if (*ls != key || key == 0xff)
+                            *ld = *ls;
+                        rs += pitch;
+                        ls += pitch;
+                        rd += pitch;
+                        ld += pitch;
+                    }
+                }
+            }
+            a += step;
+            b += step;
         }
     }
-    v34 = v0;
-    v60 = v42;
-L004121c2:
-    v60 += this->f2484;
-    v32 += v65;
-    v31 = v60;
-    if (--v5 != v65) {
-        goto L00412102;
+    if (!to)
+    {
+        RECT r;
+        r.left = toX;
+        r.top = toY;
+        r.right = toX + w;
+        r.bottom = toY + h;
+        InvalidateRect(hwnd, &r, 1);
+        UpdateWindow(hwnd);
     }
-L004121e7:
-    if (this->f2464 == 0) {
-        loc16.f0 = v68 = this->f2470;
-        loc16.f4 = this->f2474;
-        loc16.f8 = this->f2478 + v68;
-        loc16.fc = this->f247c + this->f2474;
-        InvalidateRect(this->f1c, &loc16, 1);
-        UpdateWindow(this->f1c);
+    if (++g_00430b24 >= frames)
+    {
+        g_00430af4->fd4->f1044 = -1;
+        g_00430b24 = 0;
+        busy = 0;
     }
-    if (++g_00430b24 < ((v3 = v2 + v9 - 1) / v2)) {
-        return;
-    }
-    g_00430af4->fd4->f1044 = -1;
-    g_00430b24 = 0;
-    this->f24f4 = 0;
 }

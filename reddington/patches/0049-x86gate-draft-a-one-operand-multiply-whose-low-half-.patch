@@ -1,0 +1,55 @@
+From a8aeba7db466f91f2ec01de6cedce80ca21e75ca Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 08:09:09 +0000
+Subject: [PATCH 49/49] x86gate draft: a one-operand multiply whose low half is
+ used is a plain multiply
+
+---
+ internal/adapters/x86/draft/multiply_test.go | 16 ++++++++++++++++
+ internal/adapters/x86/draft/step.go          |  7 ++++++-
+ 2 files changed, 22 insertions(+), 1 deletion(-)
+ create mode 100644 internal/adapters/x86/draft/multiply_test.go
+
+diff --git a/internal/adapters/x86/draft/multiply_test.go b/internal/adapters/x86/draft/multiply_test.go
+new file mode 100644
+index 0000000..28c93b5
+--- /dev/null
++++ b/internal/adapters/x86/draft/multiply_test.go
+@@ -0,0 +1,16 @@
++package draft
++
++import (
++	"strings"
++	"testing"
++)
++
++// The one-operand imul of two unknown values is a plain multiplication when only its low half is read.
++func TestAOneOperandMultiplicationWhoseHighHalfIsUnused(t *testing.T) {
++	// mov eax,[esp+4]; imul dword ptr [esp+8]; ret
++	code := []byte{0x8b, 0x44, 0x24, 0x04, 0xf7, 0x6c, 0x24, 0x08, 0xc3}
++	_, body := drafted(t, program(false, map[uint32][]byte{0: code}))
++	if !strings.Contains(body, "p1 * p2") {
++		t.Errorf("%s", body)
++	}
++}
+diff --git a/internal/adapters/x86/draft/step.go b/internal/adapters/x86/draft/step.go
+index 016d3b4..dfd9700 100644
+--- a/internal/adapters/x86/draft/step.go
++++ b/internal/adapters/x86/draft/step.go
+@@ -519,7 +519,12 @@ func (l *lifter) arithmetic(x *inst) {
+ func (l *lifter) reciprocal(x *inst) {
+ 	m := l.get(eax, 4, false)
+ 	if m.kind != constant {
+-		refuse("a long multiplication")
++		// An ordinary multiplication whose low half is used. The high half has no value, so a 64-bit product is still refused.
++		v := bin("*", m, l.read1(x, 0, 4))
++		v.id = x.at
++		l.st.regs[eax], l.st.regs[edx] = cell{v: l.define(v, x)}, cell{}
++		l.st.flags = nil
++		return
+ 	}
+ 	high := bin(highProduct, l.read1(x, 0, 4), m)
+ 	l.st.regs[eax], l.st.regs[edx] = cell{}, cell{v: high} // the low half is not used
+-- 
+2.43.0
+

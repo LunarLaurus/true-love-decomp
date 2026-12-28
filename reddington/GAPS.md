@@ -500,3 +500,14 @@ Without a frame pointer the locals lie at `[esp+N]`, and the gate spelled N as p
 larger than the target's moved every such operand, so `order` counted them all as wrong. 0x413110 had a draft of exact
 size with 10 differing bytes that ranked `order=16`, behind a draft with 179 differing bytes. N now counts in `slots`,
 as `[ebp+N]` already did. The kept drafts' `DISTANCE` lines are measured again with this.
+
+## Three things `draft` did not read (patches 0047 to 0049)
+
+Reported by work on other decompilations.
+
+- A function whose only use of `ecx` is handing its object to an imported class member was not seen as a method.
+- A signed division by two written as `sar r,1; jns; adc r,0` was refused at the `adc`.
+- A one-operand `imul` of two values that are not constants was refused as a long multiplication, although only its low
+  half was used.
+
+None of the three changes how many True Love functions can be drafted.

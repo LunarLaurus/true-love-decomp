@@ -1,0 +1,110 @@
+From 9abce352f850be535853ee4bbdc4d5de6618b18f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 08:08:51 +0000
+Subject: [PATCH 48/49] x86gate draft: read sar/jns/adc as a signed division by
+ two
+
+---
+ internal/adapters/x86/draft/halves_test.go | 16 +++++++++++++++
+ internal/adapters/x86/draft/idioms.go      | 24 ++++++++++++++++++++++
+ internal/adapters/x86/draft/program.go     |  1 +
+ internal/adapters/x86/draft/step.go        |  6 ++++++
+ 4 files changed, 47 insertions(+)
+ create mode 100644 internal/adapters/x86/draft/halves_test.go
+
+diff --git a/internal/adapters/x86/draft/halves_test.go b/internal/adapters/x86/draft/halves_test.go
+new file mode 100644
+index 0000000..8fb4124
+--- /dev/null
++++ b/internal/adapters/x86/draft/halves_test.go
+@@ -0,0 +1,16 @@
++package draft
++
++import (
++	"strings"
++	"testing"
++)
++
++// sar r,1; jns; adc r,0 is a signed division by two.
++func TestASignedHalvingWrittenWithAdc(t *testing.T) {
++	// mov eax,[esp+4]; sar eax,1; jns +3; adc eax,0; ret
++	code := []byte{0x8b, 0x44, 0x24, 0x04, 0xd1, 0xf8, 0x79, 0x03, 0x83, 0xd0, 0x00, 0xc3}
++	_, body := drafted(t, program(false, map[uint32][]byte{0: code}))
++	if !strings.Contains(body, "p1 / 2") {
++		t.Errorf("%s", body)
++	}
++}
+diff --git a/internal/adapters/x86/draft/idioms.go b/internal/adapters/x86/draft/idioms.go
+index 52b6a0c..00e7a77 100644
+--- a/internal/adapters/x86/draft/idioms.go
++++ b/internal/adapters/x86/draft/idioms.go
+@@ -28,6 +28,7 @@ func (f *flow) idioms() {
+ 		at = append(at, b)
+ 	}
+ 	sort.Slice(at, func(i, j int) bool { return at[i] < at[j] })
++	f.halves(at, pred)
+ 	for _, sign := range at {
+ 		result, ok := signs(body(f.blocks[sign]))
+ 		if !ok {
+@@ -50,6 +51,29 @@ func (f *flow) idioms() {
+ 	}
+ }
+ 
++// halves reads "sar r,1; jns on; adc r,0", which Borland's and Watcom's compilers write for a signed division by two.
++func (f *flow) halves(at []uint32, pred map[uint32][]uint32) {
++	for _, b := range at {
++		code := f.blocks[b]
++		n := len(code)
++		if n < 2 || code[n-1].Op != x86asm.JNS || code[n-2].Op != x86asm.SAR || !holds(code[n-2], 1) {
++			continue
++		}
++		on, fix := code[n-1].to, code[n-1].next
++		add := body(f.blocks[fix])
++		if len(add) != 1 || add[0].Op != x86asm.ADC || add[0].Args[0] != code[n-2].Args[0] || !holds(add[0], 0) ||
++			len(pred[fix]) != 1 || len(f.next[fix]) != 1 || f.next[fix][0] != on {
++			continue
++		}
++		halved := *code[n-2] // a copy: the program keeps one instruction for each address
++		halved.half, halved.next = true, on
++		f.blocks[b] = append(code[:n-2:n-2], &halved)
++		f.next[b] = []uint32{on}
++		delete(f.blocks, fix)
++		delete(f.next, fix)
++	}
++}
++
+ // signs reads "sbb eax,eax; sbb eax,-1", which makes -1 or 1 out of the carry. The compiler may have put a pop between them,
+ // and a copy of the code that uses the result behind them.
+ func signs(code []*inst) (result int, ok bool) {
+diff --git a/internal/adapters/x86/draft/program.go b/internal/adapters/x86/draft/program.go
+index 336d5a2..013af54 100644
+--- a/internal/adapters/x86/draft/program.go
++++ b/internal/adapters/x86/draft/program.go
+@@ -77,6 +77,7 @@ type inst struct {
+ 	rep  byte   // 0xf3 for rep, 0xf2 for repne
+ 
+ 	inline *compareInLine // set when it stands for a comparison written in line
++	half   bool           // a shift that halves a signed value, rounding toward zero
+ }
+ 
+ // flow is a function's control flow graph.
+diff --git a/internal/adapters/x86/draft/step.go b/internal/adapters/x86/draft/step.go
+index e9a7d70..016d3b4 100644
+--- a/internal/adapters/x86/draft/step.go
++++ b/internal/adapters/x86/draft/step.go
+@@ -114,6 +114,12 @@ func (l *lifter) step(x *inst) {
+ 		l.write(x, v)
+ 		l.result(x, v)
+ 	case x86asm.SHL, x86asm.SHR, x86asm.SAR:
++		if x.half {
++			v := bin("/", l.read1(x, 0, sizeOf(x, 0)), number(2, 4))
++			l.write(x, v)
++			l.st.flags = nil
++			return
++		}
+ 		size := sizeOf(x, 0)
+ 		a := l.read1(x, 0, size)
+ 		var by *value
+-- 
+2.43.0
+

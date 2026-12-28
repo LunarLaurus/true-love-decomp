@@ -51,6 +51,9 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0044 | permute: gofmt the search test |
 | 0045 | `draft --learn`: calls follow the declarations of the matched sources |
 | 0046 | DISTANCE: `[esp+N]` offsets count as `slots`, not as instruction differences |
+| 0047 | `draft`: handing the object to an imported member makes a method |
+| 0048 | `draft`: `sar`/`jns`/`adc` is a signed division by two |
+| 0049 | `draft`: a one-operand multiply whose low half is used is a plain multiply |
 
 0028 onwards apply in order on upstream v0.98.0 with 0001 to 0027 merged into it, one patch per gap.
 

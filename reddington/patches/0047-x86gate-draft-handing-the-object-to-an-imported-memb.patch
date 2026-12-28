@@ -1,0 +1,94 @@
+From 39cb9654e428cc2c5b49d6759127398287792faf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 08:08:35 +0000
+Subject: [PATCH 47/49] x86gate draft: handing the object to an imported member
+ makes a method
+
+---
+ internal/adapters/x86/draft/member_test.go      | 10 ----------
+ internal/adapters/x86/draft/program.go          | 16 +++++++++++++++-
+ internal/adapters/x86/draft/this_member_test.go | 17 +++++++++++++++++
+ 3 files changed, 32 insertions(+), 11 deletions(-)
+ create mode 100644 internal/adapters/x86/draft/this_member_test.go
+
+diff --git a/internal/adapters/x86/draft/member_test.go b/internal/adapters/x86/draft/member_test.go
+index 64b4fea..4b0309f 100644
+--- a/internal/adapters/x86/draft/member_test.go
++++ b/internal/adapters/x86/draft/member_test.go
+@@ -63,16 +63,6 @@ func TestAnArgumentOfAnotherTypeIsCastToIt(t *testing.T) {
+ 	}
+ }
+ 
+-// The object must be something the function made: its own incoming ecx says nothing of the class.
+-func TestAMemberCalledOnTheIncomingECXIsRefused(t *testing.T) {
+-	// push 3; call [0x41010c]; ret
+-	code := []byte{0x6a, 0x03, 0xff, 0x15, 0x0c, 0x01, 0x41, 0x00, 0xc3}
+-	_, err := memberProgram("?Add@CThing@@QAEHH@Z", map[uint32][]byte{0: code}).Draft(0x401000)
+-	if err == nil || !strings.Contains(err.Error(), "imported class") {
+-		t.Fatalf("got %v", err)
+-	}
+-}
+-
+ // A member that takes more arguments than the function pushed is refused, not drafted with a gap.
+ func TestAMemberWithMoreArgumentsThanArePushedIsRefused(t *testing.T) {
+ 	_, err := memberProgram("?Add@CThing@@QAEHHH@Z", map[uint32][]byte{0: memberCall}).Draft(0x401000)
+diff --git a/internal/adapters/x86/draft/program.go b/internal/adapters/x86/draft/program.go
+index c817a79..336d5a2 100644
+--- a/internal/adapters/x86/draft/program.go
++++ b/internal/adapters/x86/draft/program.go
+@@ -531,6 +531,20 @@ func (p *Program) callAt(at uint32) bool {
+ 	return x != nil && x.Op == x86asm.CALL
+ }
+ 
++// memberImportCall says that x calls an imported class member, which takes its object in ecx. A function that hands its
++// own object straight on reads ecx in no other way.
++func (p *Program) memberImportCall(x *inst) bool {
++	if x.Op != x86asm.CALL || x.rel {
++		return false
++	}
++	m, ok := x.Args[0].(x86asm.Mem)
++	if !ok || m.Base != 0 || m.Index != 0 {
++		return false
++	}
++	_, ok = parseMember(p.imports[uint32(m.Disp)]) //nolint:gosec // G115: an address
++	return ok
++}
++
+ // takes reports whether the function reads register r before it writes it.
+ func (p *Program) takes(entry uint32, f *flow, r int) bool {
+ 	seen, work := map[uint32]bool{}, []uint32{entry}
+@@ -554,7 +568,7 @@ func (p *Program) takes(entry uint32, f *flow, r int) bool {
+ 				written = true
+ 				break
+ 			}
+-			if reads.has(r) {
++			if reads.has(r) || r == ecx && p.memberImportCall(x) {
+ 				return true
+ 			}
+ 			if writes.has(r) {
+diff --git a/internal/adapters/x86/draft/this_member_test.go b/internal/adapters/x86/draft/this_member_test.go
+new file mode 100644
+index 0000000..fb0f0c2
+--- /dev/null
++++ b/internal/adapters/x86/draft/this_member_test.go
+@@ -0,0 +1,17 @@
++package draft
++
++import (
++	"strings"
++	"testing"
++)
++
++// A function that only hands its own object to an imported member is a method: the member's name says what class the
++// object is, and the compiler decides whether the draft is right.
++func TestHandingTheObjectToAnImportedMemberMakesAMethod(t *testing.T) {
++	// push 3; call [0x41010c]; ret
++	code := []byte{0x6a, 0x03, 0xff, 0x15, 0x0c, 0x01, 0x41, 0x00, 0xc3}
++	got := whole(t, memberProgram("?Add@CThing@@QAEHH@Z", map[uint32][]byte{0: code}))
++	if !strings.Contains(got, "((class CThing *)this)->Add(3)") {
++		t.Errorf("%s", got)
++	}
++}
+-- 
+2.43.0
+

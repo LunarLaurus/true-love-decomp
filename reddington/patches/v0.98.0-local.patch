@@ -2153,6 +2153,70 @@ index 18a973e..290c1a4 100644
  		"a bit that was a bool": {code: []byte{0x66, 0x8b, 0x01, 0x8a, 0xc8, 0xc0, 0xe9, 0x07, 0xf6, 0xc1, 0x01, 0x74, 0x06, 0xb8, 1, 0, 0, 0, 0xc3, 0xb8, 5, 0, 0, 0, 0xc3},
  			// mov ax,[ecx]; mov cl,al; shr cl,7; test cl,1; je
  			body: "if (!(bool)((this->f0 >> 7) & 1)) { goto L00401013; } L0040100d: return 1; L00401013: return 5;"},
+diff --git a/internal/adapters/x86/draft/halves_test.go b/internal/adapters/x86/draft/halves_test.go
+new file mode 100644
+index 0000000..8fb4124
+--- /dev/null
++++ b/internal/adapters/x86/draft/halves_test.go
+@@ -0,0 +1,16 @@
++package draft
++
++import (
++	"strings"
++	"testing"
++)
++
++// sar r,1; jns; adc r,0 is a signed division by two.
++func TestASignedHalvingWrittenWithAdc(t *testing.T) {
++	// mov eax,[esp+4]; sar eax,1; jns +3; adc eax,0; ret
++	code := []byte{0x8b, 0x44, 0x24, 0x04, 0xd1, 0xf8, 0x79, 0x03, 0x83, 0xd0, 0x00, 0xc3}
++	_, body := drafted(t, program(false, map[uint32][]byte{0: code}))
++	if !strings.Contains(body, "p1 / 2") {
++		t.Errorf("%s", body)
++	}
++}
+diff --git a/internal/adapters/x86/draft/idioms.go b/internal/adapters/x86/draft/idioms.go
+index 52b6a0c..00e7a77 100644
+--- a/internal/adapters/x86/draft/idioms.go
++++ b/internal/adapters/x86/draft/idioms.go
+@@ -28,6 +28,7 @@ func (f *flow) idioms() {
+ 		at = append(at, b)
+ 	}
+ 	sort.Slice(at, func(i, j int) bool { return at[i] < at[j] })
++	f.halves(at, pred)
+ 	for _, sign := range at {
+ 		result, ok := signs(body(f.blocks[sign]))
+ 		if !ok {
+@@ -50,6 +51,29 @@ func (f *flow) idioms() {
+ 	}
+ }
+ 
++// halves reads "sar r,1; jns on; adc r,0", which Borland's and Watcom's compilers write for a signed division by two.
++func (f *flow) halves(at []uint32, pred map[uint32][]uint32) {
++	for _, b := range at {
++		code := f.blocks[b]
++		n := len(code)
++		if n < 2 || code[n-1].Op != x86asm.JNS || code[n-2].Op != x86asm.SAR || !holds(code[n-2], 1) {
++			continue
++		}
++		on, fix := code[n-1].to, code[n-1].next
++		add := body(f.blocks[fix])
++		if len(add) != 1 || add[0].Op != x86asm.ADC || add[0].Args[0] != code[n-2].Args[0] || !holds(add[0], 0) ||
++			len(pred[fix]) != 1 || len(f.next[fix]) != 1 || f.next[fix][0] != on {
++			continue
++		}
++		halved := *code[n-2] // a copy: the program keeps one instruction for each address
++		halved.half, halved.next = true, on
++		f.blocks[b] = append(code[:n-2:n-2], &halved)
++		f.next[b] = []uint32{on}
++		delete(f.blocks, fix)
++		delete(f.next, fix)
++	}
++}
++
+ // signs reads "sbb eax,eax; sbb eax,-1", which makes -1 or 1 out of the carry. The compiler may have put a pop between them,
+ // and a copy of the code that uses the result behind them.
+ func signs(code []*inst) (result int, ok bool) {
 diff --git a/internal/adapters/x86/draft/lift.go b/internal/adapters/x86/draft/lift.go
 index 438bc7c..81d0586 100644
 --- a/internal/adapters/x86/draft/lift.go
@@ -2167,8 +2231,51 @@ index 438bc7c..81d0586 100644
  	switch v.kind {
  	case constant, global, function, parameter, variable, frame, saved:
  		return v
+diff --git a/internal/adapters/x86/draft/member_test.go b/internal/adapters/x86/draft/member_test.go
+index 64b4fea..4b0309f 100644
+--- a/internal/adapters/x86/draft/member_test.go
++++ b/internal/adapters/x86/draft/member_test.go
+@@ -63,16 +63,6 @@ func TestAnArgumentOfAnotherTypeIsCastToIt(t *testing.T) {
+ 	}
+ }
+ 
+-// The object must be something the function made: its own incoming ecx says nothing of the class.
+-func TestAMemberCalledOnTheIncomingECXIsRefused(t *testing.T) {
+-	// push 3; call [0x41010c]; ret
+-	code := []byte{0x6a, 0x03, 0xff, 0x15, 0x0c, 0x01, 0x41, 0x00, 0xc3}
+-	_, err := memberProgram("?Add@CThing@@QAEHH@Z", map[uint32][]byte{0: code}).Draft(0x401000)
+-	if err == nil || !strings.Contains(err.Error(), "imported class") {
+-		t.Fatalf("got %v", err)
+-	}
+-}
+-
+ // A member that takes more arguments than the function pushed is refused, not drafted with a gap.
+ func TestAMemberWithMoreArgumentsThanArePushedIsRefused(t *testing.T) {
+ 	_, err := memberProgram("?Add@CThing@@QAEHHH@Z", map[uint32][]byte{0: memberCall}).Draft(0x401000)
+diff --git a/internal/adapters/x86/draft/multiply_test.go b/internal/adapters/x86/draft/multiply_test.go
+new file mode 100644
+index 0000000..28c93b5
+--- /dev/null
++++ b/internal/adapters/x86/draft/multiply_test.go
+@@ -0,0 +1,16 @@
++package draft
++
++import (
++	"strings"
++	"testing"
++)
++
++// The one-operand imul of two unknown values is a plain multiplication when only its low half is read.
++func TestAOneOperandMultiplicationWhoseHighHalfIsUnused(t *testing.T) {
++	// mov eax,[esp+4]; imul dword ptr [esp+8]; ret
++	code := []byte{0x8b, 0x44, 0x24, 0x04, 0xf7, 0x6c, 0x24, 0x08, 0xc3}
++	_, body := drafted(t, program(false, map[uint32][]byte{0: code}))
++	if !strings.Contains(body, "p1 * p2") {
++		t.Errorf("%s", body)
++	}
++}
 diff --git a/internal/adapters/x86/draft/program.go b/internal/adapters/x86/draft/program.go
-index 432f2fd..c817a79 100644
+index 432f2fd..013af54 100644
 --- a/internal/adapters/x86/draft/program.go
 +++ b/internal/adapters/x86/draft/program.go
 @@ -19,6 +19,34 @@ type Option func(*Program)
@@ -2206,7 +2313,15 @@ index 432f2fd..c817a79 100644
  // Image is the program the drafts are read from.
  type Image interface {
  	ReadAt(address uint32, n int) ([]byte, error)
-@@ -395,6 +423,8 @@ func touches(x *inst) (reads, writes set) {
+@@ -49,6 +77,7 @@ type inst struct {
+ 	rep  byte   // 0xf3 for rep, 0xf2 for repne
+ 
+ 	inline *compareInLine // set when it stands for a comparison written in line
++	half   bool           // a shift that halves a signed value, rounding toward zero
+ }
+ 
+ // flow is a function's control flow graph.
+@@ -395,6 +424,8 @@ func touches(x *inst) (reads, writes set) {
  			switch x.Op {
  			case x86asm.CMP, x86asm.TEST, x86asm.PUSH, x86asm.CALL, x86asm.JMP, x86asm.DIV, x86asm.IDIV, x86asm.MUL:
  				dest = false
@@ -2215,11 +2330,54 @@ index 432f2fd..c817a79 100644
  			}
  			if !dest {
  				add(&reads, a)
+@@ -501,6 +532,20 @@ func (p *Program) callAt(at uint32) bool {
+ 	return x != nil && x.Op == x86asm.CALL
+ }
+ 
++// memberImportCall says that x calls an imported class member, which takes its object in ecx. A function that hands its
++// own object straight on reads ecx in no other way.
++func (p *Program) memberImportCall(x *inst) bool {
++	if x.Op != x86asm.CALL || x.rel {
++		return false
++	}
++	m, ok := x.Args[0].(x86asm.Mem)
++	if !ok || m.Base != 0 || m.Index != 0 {
++		return false
++	}
++	_, ok = parseMember(p.imports[uint32(m.Disp)]) //nolint:gosec // G115: an address
++	return ok
++}
++
+ // takes reports whether the function reads register r before it writes it.
+ func (p *Program) takes(entry uint32, f *flow, r int) bool {
+ 	seen, work := map[uint32]bool{}, []uint32{entry}
+@@ -524,7 +569,7 @@ func (p *Program) takes(entry uint32, f *flow, r int) bool {
+ 				written = true
+ 				break
+ 			}
+-			if reads.has(r) {
++			if reads.has(r) || r == ecx && p.memberImportCall(x) {
+ 				return true
+ 			}
+ 			if writes.has(r) {
 diff --git a/internal/adapters/x86/draft/step.go b/internal/adapters/x86/draft/step.go
-index 12bb445..e9a7d70 100644
+index 12bb445..dfd9700 100644
 --- a/internal/adapters/x86/draft/step.go
 +++ b/internal/adapters/x86/draft/step.go
-@@ -126,6 +126,9 @@ func (l *lifter) step(x *inst) {
+@@ -114,6 +114,12 @@ func (l *lifter) step(x *inst) {
+ 		l.write(x, v)
+ 		l.result(x, v)
+ 	case x86asm.SHL, x86asm.SHR, x86asm.SAR:
++		if x.half {
++			v := bin("/", l.read1(x, 0, sizeOf(x, 0)), number(2, 4))
++			l.write(x, v)
++			l.st.flags = nil
++			return
++		}
+ 		size := sizeOf(x, 0)
+ 		a := l.read1(x, 0, size)
+ 		var by *value
+@@ -126,6 +132,9 @@ func (l *lifter) step(x *inst) {
  		if d := halved(a, by); d != nil && x.Op == x86asm.SAR {
  			v = d
  		}
@@ -2229,7 +2387,7 @@ index 12bb445..e9a7d70 100644
  		l.write(x, v)
  		l.result(x, v)
  	case x86asm.NEG, x86asm.NOT:
-@@ -451,7 +454,8 @@ func (l *lifter) arithmetic(x *inst) {
+@@ -451,7 +460,8 @@ func (l *lifter) arithmetic(x *inst) {
  		return
  	}
  	if x.Op == x86asm.IMUL && x.Args[1] == nil {
@@ -2239,7 +2397,7 @@ index 12bb445..e9a7d70 100644
  	}
  	if x.Op == x86asm.IMUL && x.Args[2] != nil {
  		v := bin("*", l.read1(x, 1, size), l.read1(x, 2, size))
-@@ -487,6 +491,11 @@ func (l *lifter) arithmetic(x *inst) {
+@@ -487,6 +497,11 @@ func (l *lifter) arithmetic(x *inst) {
  		return
  	}
  	a, b := l.read1(x, 0, size), l.read1(x, 1, size)
@@ -2251,7 +2409,7 @@ index 12bb445..e9a7d70 100644
  	v := bin(operators[x.Op], a, b)
  	if x.Op == x86asm.AND && size == 4 { // c ? p : 0 is a pointer when p is
  		if maskOf(a) != nil {
-@@ -499,6 +508,57 @@ func (l *lifter) arithmetic(x *inst) {
+@@ -499,6 +514,62 @@ func (l *lifter) arithmetic(x *inst) {
  	l.result(x, v)
  }
  
@@ -2260,7 +2418,12 @@ index 12bb445..e9a7d70 100644
 +func (l *lifter) reciprocal(x *inst) {
 +	m := l.get(eax, 4, false)
 +	if m.kind != constant {
-+		refuse("a long multiplication")
++		// An ordinary multiplication whose low half is used. The high half has no value, so a 64-bit product is still refused.
++		v := bin("*", m, l.read1(x, 0, 4))
++		v.id = x.at
++		l.st.regs[eax], l.st.regs[edx] = cell{v: l.define(v, x)}, cell{}
++		l.st.flags = nil
++		return
 +	}
 +	high := bin(highProduct, l.read1(x, 0, 4), m)
 +	l.st.regs[eax], l.st.regs[edx] = cell{}, cell{v: high} // the low half is not used
@@ -2322,6 +2485,29 @@ index 71b1ede..53c9e87 100644
  	default:
  		refuse("operator %s", v.op)
  	}
+diff --git a/internal/adapters/x86/draft/this_member_test.go b/internal/adapters/x86/draft/this_member_test.go
+new file mode 100644
+index 0000000..fb0f0c2
+--- /dev/null
++++ b/internal/adapters/x86/draft/this_member_test.go
+@@ -0,0 +1,17 @@
++package draft
++
++import (
++	"strings"
++	"testing"
++)
++
++// A function that only hands its own object to an imported member is a method: the member's name says what class the
++// object is, and the compiler decides whether the draft is right.
++func TestHandingTheObjectToAnImportedMemberMakesAMethod(t *testing.T) {
++	// push 3; call [0x41010c]; ret
++	code := []byte{0x6a, 0x03, 0xff, 0x15, 0x0c, 0x01, 0x41, 0x00, 0xc3}
++	got := whole(t, memberProgram("?Add@CThing@@QAEHH@Z", map[uint32][]byte{0: code}))
++	if !strings.Contains(got, "((class CThing *)this)->Add(3)") {
++		t.Errorf("%s", got)
++	}
++}
 diff --git a/internal/adapters/x86/draft/this_test.go b/internal/adapters/x86/draft/this_test.go
 index bbb5d68..007f804 100644
 --- a/internal/adapters/x86/draft/this_test.go

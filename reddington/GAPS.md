@@ -376,3 +376,9 @@ A loader that reads a byte stream in a loop was drafted with a byte pointer adva
 advances once per record. Declaring the record as a structure of byte arrays and stepping a pointer to it took
 `0x004047c0` from `order=45 size=12` to `order=28 size=0`. A lifter that sees one induction pointer with a constant
 stride and several constant offsets could write that structure itself.
+
+## A catch block listed as a function of its own
+
+The function list made `0x004153a7` a 22-byte function. It is the catch block of `0x0041532e`, behind that function's
+`ret`. No C source can match it alone, and the first function cannot match at the listed size. Joining the two rows made
+both `SAME`. A tool that reads the unwind tables could join such rows itself, or at least report them.

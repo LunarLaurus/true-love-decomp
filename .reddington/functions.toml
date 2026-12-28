@@ -3191,6 +3191,14 @@ flags = "/O1"
 symbol = "fn_00415306"
 
 [[function]]
+name = "tl_0041532e"
+source = "src/tl_0041532e.cpp"
+address = "0x0041532e"
+size = 143
+flags = "/O1 /GX"
+symbol = "?Alloc@CFixedAlloc@@QAEPAXXZ"
+
+[[function]]
 name = "tl_004153bd"
 source = "src/tl_004153bd.cpp"
 address = "0x004153bd"
@@ -9263,6 +9271,14 @@ address = "0x00427ab2"
 size = 10
 flags = "/O1 /GX"
 symbol = "??1CHandleMap@@UAE@XZ|cleanup:2"
+
+[[function]]
+name = "tl_0041532e_00427abc"
+source = "src/tl_0041532e.cpp"
+address = "0x00427abc"
+size = 10
+flags = "/O1 /GX"
+symbol = "?Alloc@CFixedAlloc@@QAEPAXXZ|cleanup:0"
 
 [[function]]
 name = "tl_0041c899_00427ac8"

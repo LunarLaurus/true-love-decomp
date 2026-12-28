@@ -1039,3 +1039,10 @@ address = "0x00420d82"
 [[symbol]]
 name = "?Open@CFile@@QAEHPBDIPAX@Z"
 address = "0x00420b67"
+
+[[symbol]]
+name = "?Create@CPlex@@SGPAU1@AAPAU1@II@Z"
+address = "0x0041c7b0"
+[[symbol]]
+name = "?Alloc@CFixedAlloc@@QAEPAXXZ"
+address = "0x0041532e"

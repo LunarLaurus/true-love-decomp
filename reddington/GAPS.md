@@ -652,3 +652,15 @@ after a loop sits in the slots the loop's locals had, which Visual C++ 6 does on
 No order or grouping of declarations reaches that. Patch 0064 adds the rewrite `scope-block`, which moves a declaration
 and the statements that use it into a block of their own, with a test on made-up source. Found by hand, the block and a
 two-word structure for each width made 0x4055d0 SAME (667 bytes).
+
+## search could not widen a local (patch 0065)
+
+The match of 0x4055d0 needed two widths each to be the first word of a two-word structure, as a size of which only one
+side is used. No rewrite made such a structure: `gather-locals` only groups locals the source already has. Patch 0065
+adds `pair-local`, with a test on made-up source.
+
+## Open: two values loaded in the other order (0x408600, 0x402190)
+
+Both drafts are 8 bytes off: a member of `this` and a value on the stack are loaded into each other's registers. Operand
+order, grouping, staged assignment, inline helpers, renamed locals, extra declarations in front and compiler switches
+all give the same object. Copying the member into a local is further off.

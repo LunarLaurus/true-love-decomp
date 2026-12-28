@@ -1,0 +1,189 @@
+From a13de0f21220ce5d44b5b5ba684969baf615119a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 16:15:20 +0000
+Subject: [PATCH] search: give one local a two-word structure with an unused
+ word (pair-local)
+
+---
+ docs/GENERATORS.md                |  1 +
+ internal/permute/gather.go        | 55 +++++++++++++++++++++++--------
+ internal/permute/gather_test.go   | 31 +++++++++++++++++
+ internal/permute/rewrites_test.go |  4 +++
+ internal/permute/table.go         |  1 +
+ 5 files changed, 78 insertions(+), 14 deletions(-)
+
+diff --git a/docs/GENERATORS.md b/docs/GENERATORS.md
+index baa844c..6ff3071 100644
+--- a/docs/GENERATORS.md
++++ b/docs/GENERATORS.md
+@@ -113,6 +113,7 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
+ | `flag-word` | the other way round |
+ | `gather-locals` | two or three plain locals become the members of one local structure, which fixes their stack slots next to each other |
+ | `scope-block` | a declaration and the statements that use it move into a block of their own, so that later locals may share their stack slots |
++| `pair-local` | one plain local becomes a member of a two-word structure whose other word is unused, so that it takes a wider place on the stack |
+ | `empty-branch` | an `if` that does nothing goes |
+ | `argument-type` | a parameter of a function that is called gets another plain type |
+ | `wide-argument` | two arguments that are the halves of one 64-bit value become one `__int64` |
+diff --git a/internal/permute/gather.go b/internal/permute/gather.go
+index d13c5dc..ed06bbf 100644
+--- a/internal/permute/gather.go
++++ b/internal/permute/gather.go
+@@ -11,6 +11,37 @@ import (
+ // neighbouring stack slots in the order they are declared, which no order of separate locals does: it decides where a plain
+ // local goes by how the function uses it. This reaches a difference that is in the stack offsets alone.
+ func gatherLocals(c *change) bool {
++	plain := plainLocals(c)
++	if len(plain) < 2 {
++		return false
++	}
++	n := 2
++	if len(plain) > 2 && c.one(3) {
++		n = 3
++	}
++	var picked []place
++	for range n {
++		i := c.r.Intn(len(plain))
++		picked = append(picked, plain[i])
++		plain = append(plain[:i], plain[i+1:]...)
++	}
++	intoStructure(c, picked, -1)
++	return true
++}
++
++// pairLocal: one scalar local becomes a member of a two-word structure whose other word nothing uses, as a size or a point
++// of which the function needs one side. It takes two neighbouring slots where the local took one.
++func pairLocal(c *change) bool {
++	plain := plainLocals(c)
++	if len(plain) == 0 {
++		return false
++	}
++	intoStructure(c, []place{plain[c.r.Intn(len(plain))]}, c.r.Intn(2))
++	return true
++}
++
++// plainLocals are the declarations of the scalar locals that a structure can take over.
++func plainLocals(c *change) []place {
+ 	declared := map[string]int{}
+ 	var found []place
+ 	for _, p := range c.places() {
+@@ -32,19 +63,12 @@ func gatherLocals(c *change) bool {
+ 			plain = append(plain, p)
+ 		}
+ 	}
+-	if len(plain) < 2 {
+-		return false
+-	}
+-	n := 2
+-	if len(plain) > 2 && c.one(3) {
+-		n = 3
+-	}
+-	var picked []place
+-	for range n {
+-		i := c.r.Intn(len(plain))
+-		picked = append(picked, plain[i])
+-		plain = append(plain[:i], plain[i+1:]...)
+-	}
++	return plain
++}
++
++// intoStructure moves the picked locals into one new local structure. filler, when it is 0 or 1, is where an unused int
++// member goes among one local's two.
++func intoStructure(c *change, picked []place, filler int) {
+ 	tag := ""
+ 	for i := 0; tag == ""; i++ {
+ 		tag = "Locals" + strconv.Itoa(i)
+@@ -63,6 +87,10 @@ func gatherLocals(c *change) bool {
+ 		item.Members = append(item.Members, csrc.Var{Type: s.Type, Name: s.Label})
+ 		member[s.Label] = true
+ 	}
++	if filler >= 0 {
++		unused := csrc.Var{Type: "int", Name: c.fresh()}
++		item.Members = append(item.Members[:filler:filler], append([]csrc.Var{unused}, item.Members[filler:]...)...)
++	}
+ 	for _, s := range c.allSlots() {
+ 		if e := *s.at; e.Op == csrc.Name && member[e.Text] {
+ 			*s.at = &csrc.Expr{Op: csrc.Dot, Text: e.Text, Kids: []*csrc.Expr{csrc.N(name)}}
+@@ -82,7 +110,6 @@ func gatherLocals(c *change) bool {
+ 	}
+ 	c.f.Items = append(c.f.Items, item)
+ 	c.f.Func.Body = append([]*csrc.Stmt{{Kind: csrc.Decl, Type: tag, Label: name}}, c.f.Func.Body...)
+-	return true
+ }
+ 
+ // scalarType says whether a local of this type is one machine value: a pointer or a built-in number.
+diff --git a/internal/permute/gather_test.go b/internal/permute/gather_test.go
+index 18f29eb..55bd653 100644
+--- a/internal/permute/gather_test.go
++++ b/internal/permute/gather_test.go
+@@ -48,3 +48,34 @@ int f(int p)
+ 		t.Fatal("no seed kept a first value as an assignment")
+ 	}
+ }
++
++func TestPairLocal(t *testing.T) {
++	const src = `int f(int p)
++{
++    int a = p;
++    return a + 1;
++}
++`
++	seen := map[string]bool{}
++	for seed := range 40 {
++		f, err := csrc.Parse(src)
++		if err != nil {
++			t.Fatal(err)
++		}
++		c := &change{f: f, r: rand.New(rand.NewSource(int64(seed)))}
++		if !pairLocal(c) {
++			t.Fatal("nothing paired")
++		}
++		out := f.String()
++		if _, err := csrc.Parse(out); err != nil {
++			t.Fatalf("does not read back: %v\n%s", err, out)
++		}
++		if strings.Count(out, "int v0;") != 1 || !strings.Contains(out, ".a = p;") {
++			t.Fatalf("not a pair:\n%s", out)
++		}
++		seen[out] = true
++	}
++	if len(seen) != 2 {
++		t.Fatalf("%d shapes, want the unused word first and last", len(seen))
++	}
++}
+diff --git a/internal/permute/rewrites_test.go b/internal/permute/rewrites_test.go
+index 2be96ab..71a3a2c 100644
+--- a/internal/permute/rewrites_test.go
++++ b/internal/permute/rewrites_test.go
+@@ -73,6 +73,7 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+ 		"flag-word":         {"p->f8_3 = 1; if (p->f8_4) { p->f8_3 = 0; } return 0;", "p->f8 |= 0x8; if (p->f8 & 0x30) { p->f8 &= ~0x8; } return 0;"},
+ 		"gather-locals":     {"int v0; int v1; v0 = a; v1 = v0 + 1; return v1;", "Locals0 v2; v2.v0 = a; v2.v1 = v2.v0 + 1; return v2.v1;"},
+ 		"scope-block":       {"int v0; v0 = a; fn_00402000(v0); return 0;", "{ int v0; v0 = a; fn_00402000(v0); } return 0;"},
++		"pair-local":        {"int v0; v0 = a; return v0;", "Locals0 v1; v1.v0 = a; return v1.v0;"},
+ 		"drop-statement":    {"p->f4 = 1; return 0;", "return 0;"},
+ 		"step-inside":       {"int v0; v0 = g_00410000; g_00410000 += 1; if (v0 > 0) { return 1; } return 0;", "if (g_00410000++ > 0) { return 1; } return 0;"},
+ 		"assign-inside":     {"int v0; v0 = fn_00402000(a); if (v0 == 0) { return 1; } return v0;", "int v0; if ((v0 = fn_00402000(a)) == 0) { return 1; } return v0;"},
+@@ -144,6 +145,9 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+ 		if w.name == "gather-locals" {
+ 			want = strings.Replace(want, "int fn_00403000(int, int, int);\n", "int fn_00403000(int, int, int);\nstruct Locals0 { int v0; int v1; };\n", 1)
+ 		}
++		if w.name == "pair-local" {
++			want = strings.Replace(want, "int fn_00403000(int, int, int);\n", "int fn_00403000(int, int, int);\nstruct Locals0 { int v0; int v1; };\n", 1)
++		}
+ 		r, got := rand.New(rand.NewSource(1)), map[string]bool{}
+ 		for i := 0; i < 400 && !got[want]; i++ {
+ 			x := &change{f: from.Clone(), r: r}
+diff --git a/internal/permute/table.go b/internal/permute/table.go
+index 797fbaf..5fdf844 100644
+--- a/internal/permute/table.go
++++ b/internal/permute/table.go
+@@ -80,6 +80,7 @@ var table = []rewrite{
+ 	{name: "flag-word", tree: flagWord, weight: 1},
+ 	{name: "gather-locals", tree: gatherLocals, weight: 2},
+ 	{name: "scope-block", tree: scopeBlock, weight: 2},
++	{name: "pair-local", tree: pairLocal, weight: 1},
+ 	{name: "empty-branch", tree: emptyBranch, weight: 2},
+ 	{name: "step-inside", tree: stepInside, weight: 3},
+ 	{name: "assign-inside", tree: assignInside, weight: 3},
+-- 
+2.43.0
+

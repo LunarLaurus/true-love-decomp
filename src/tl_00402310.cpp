@@ -1,13 +1,33 @@
 // 0x00402310 OPEN flags=/O2 size=216
 // OPEN: the loop set-up differs; Fill is a guess at an inline helper.
-// DISTANCE order=5 size=2 slots=0 regs_local=10 regs_eval=0 bytes=81
+// DISTANCE order=5 size=2 slots=0 regs_local=6 regs_eval=0 bytes=79
 // Tried: hand-written spellings and search; the do-while loop shape came from reading decompiler output.
 // The gate needs --symbols tables/eh_symbols.toml for this file.
-// Tried: hand-written spellings and search; inline helper and member forms.
+// Tried: helper and member forms of the fill, 112 spellings in all.
 class Image
 {
 public:
     ~Image();
+    void Fill(int height, int width)
+    {
+        unsigned char* bits = f8;
+        if (height > 0)
+        {
+            int y = height;
+            do
+            {
+            int x;
+            int half = width / 2;
+            for (x = 0; x < half; x++, bits++)
+                if (*bits == 0xf)
+                    *bits = 0xff;
+            for (; x < width; x++, bits++)
+                if (*bits)
+                    *bits = 0xff;
+            } while (--y);
+        }
+    }
+    
     int f0;
     struct Head
     {
@@ -57,20 +77,6 @@ struct S
     int fn_00402310(int name);
 };
 
-inline void Fill(int height, int width, unsigned char* bits)
-{
-    while (height-- > 0)
-    {
-        int x;
-        int half = width / 2;
-        for (x = 0; x < half; x++, bits++)
-            if (*bits == 0xf)
-                *bits = 0xff;
-        for (; x < width; x++, bits++)
-            if (*bits)
-                *bits = 0xff;
-    }
-}
 int S::fn_00402310(int name)
 {
     Size size;
@@ -84,6 +90,6 @@ int S::fn_00402310(int name)
         delete f38;
         f38 = image;
     }
-    Fill(-image->f4->height, image->f4->width, image->f8);
+    image->Fill(-image->f4->height, image->f4->width);
     return 1;
 }

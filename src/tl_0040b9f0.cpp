@@ -1,6 +1,6 @@
 // 0x0040b9f0 OPEN flags=/O2 /GX size=688
 // OPEN: does not match yet.
-// DISTANCE order=166 size=0 slots=0 regs_local=2 regs_eval=44 bytes=538
+// DISTANCE order=163 size=4 slots=0 regs_local=2 regs_eval=43 bytes=550
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 typedef struct S1 S1;
@@ -22,7 +22,7 @@ struct S6 { int f0; int f4; int f8; int fc; };
 struct S7 { int f0; int f4; int f8; int fc; };
 struct S8 { int unk0[52]; S10 *fd0; };
 struct S9 { int fn_0040eef0(S3 *); };
-struct S10 { int fn_00410620(S4 *, int, int); int fn_00410660(S5 *, int, int); int fn_004106a0(S6 *, int, int); int fn_004130c0(S7 *); };
+struct S10 { int fn_00410620(S4 *, int, int); int fn_00410660(S5 *, char, int); int fn_004106a0(S6 *, int, int); int fn_004130c0(S7 *); };
 extern S8 *g_00430af4;
 
 int S2::fn_0040b9f0(void)

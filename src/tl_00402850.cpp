@@ -1,6 +1,6 @@
 // 0x00402850 OPEN flags=/O2 size=261
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=21 size=7 slots=0 regs_local=0 regs_eval=5 bytes=152
+// DISTANCE order=19 size=1 slots=0 regs_local=0 regs_eval=7 bytes=151
 // Tried: Reddington search with --keep-meaning from a hand-written draft.
 // GATE: size differs: the object's function "?fn_00402850@S2@@QAEFXZ; DISTANCE order=23 size=5 slots=0 regs_local=0 regs_eval=5 bytes=154
 typedef struct S1 S1;
@@ -10,7 +10,7 @@ typedef struct S4 S4;
 struct S1 { unsigned char f0; char f1; char f2; char f3; int unk4; short unk8; short fa; short fc; short fe; short f10; };
 struct S2 { int unk0[740]; int fb90; int fb94; short fn_00402850(void); };
 struct S3 { int unk0[52]; S4 *fd0; };
-struct S4 { int fn_004108b0(int, int, int, short, short, short, short); };
+struct S4 { int fn_004108b0(int, bool, int, short, short, short, short); };
 extern S3 *g_00430af4;
 int fn_00415483(void);
 

@@ -1,12 +1,12 @@
 // 0x00409c00 OPEN flags=/O2 size=305
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=12 size=9 slots=0 regs_local=0 regs_eval=23 bytes=198
+// DISTANCE order=10 size=9 slots=0 regs_local=0 regs_eval=20 bytes=198
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 // the decode loop uses other registers. Names and types are guesses.
 // GATE: size differs: the object's function "?fn_00409c00@S@@QAEHPBD; DISTANCE order=20 size=1 slots=0 regs_local=0 regs_eval=23 bytes=206
 inline unsigned short Swap(unsigned short v) { return (v >> 8) | (v << 8); }
 extern "C" char *strncpy(char*, const char*, unsigned int);
-inline int Swap2(unsigned short v) { return ((v >> 8) & 0xff) + ((v & 0xff) << 8); }
+inline int Swap2(int v) { return ((v >> 8) & 0xff) + ((v & 0xff) << 8); }
 inline void Decode(unsigned char* d, const unsigned char* s, unsigned short key, unsigned char x)
 {
     int n = 0xfff9;

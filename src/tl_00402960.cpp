@@ -1,7 +1,7 @@
 // 0x00402960 OPEN flags=/O2 size=460
 // OPEN: first difference: size differs: the object's function "?fn_00402960@S@@QAEHPBD@Z" is 464 bytes, declared 460
+// DISTANCE order=58 size=7 slots=0 regs_local=0 regs_eval=15 bytes=286
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=61 size=2 slots=0 regs_local=32 regs_eval=10 bytes=234
 void __cdecl operator delete(void*);
 struct Size { int cx; int cy; };
 class Image
@@ -16,7 +16,7 @@ struct Bank
 {
     Image* fn_00413fd0(const char* name, Size* size, int a, int b);
     int fn_00404d70(const char* name);
-    int fn_004051e0();
+    bool fn_004051e0();
     void fn_00405240(int at);
     void fn_004051c0(void* into, int count);
     void fn_00405130();

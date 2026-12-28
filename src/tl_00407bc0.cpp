@@ -1,6 +1,6 @@
 // 0x00407bc0 OPEN flags=/O2 /GX size=2084
 // OPEN: does not match yet.
-// DISTANCE order=521 size=76 slots=0 regs_local=29 regs_eval=122 bytes=1726
+// DISTANCE order=517 size=76 slots=0 regs_local=29 regs_eval=122 bytes=1691
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: Reddington search with --keep-meaning from a hand-written draft.
 #include <string.h>
@@ -27,7 +27,7 @@ struct S8 { int f0; short unk4; char unk6; };
 struct S9 { unsigned char f0; };
 struct S10 { int unk0; int unk4; int unk8; S11 *fc; S12 *f10; S11 *f14; int unk18[1035]; int f1044; };
 struct S11 { char fn_004052e0(char); };
-struct S12 { char fn_0040eee0(char); };
+struct S12 { int fn_0040eee0(char); };
 extern S3 *g_00430af4;
 int __stdcall fn_004086b0(char);
 int __stdcall fn_00408a40(char);

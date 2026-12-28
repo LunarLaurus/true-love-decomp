@@ -1,6 +1,6 @@
 // 0x00407bc0 OPEN flags=/O2 /GX size=2084
 // OPEN: does not match yet.
-// DISTANCE order=465 size=72 slots=59 regs_local=36 regs_eval=132 bytes=1707
+// DISTANCE order=395 size=44 slots=59 regs_local=39 regs_eval=137 bytes=1699
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: Reddington search with --keep-meaning from a hand-written draft.
 #include <string.h>
@@ -126,7 +126,7 @@ L00407bf6:
     v7 = v5->f0;
     v8 = (S1 *)((int)v5 + 1);
     this->f74 = v8;
-    if (v7 > 0xff) {
+    if (v7 > 255) {
         goto L00408047;
     }
     if (v7 == 0xff) {
@@ -149,7 +149,7 @@ L00408060:
             return UpdateWindow(v71->f1c);
         }
         v9 = v47->fbd8;
-        if (this->fc8 != v45) {
+        if (v45 != this->fc8) {
             if (this->f2c != v45) {
                 goto L0040809c;
             }
@@ -159,92 +159,88 @@ L0040809c:
         v49 = this->f74;
         v50 = v49->f0;
         if (!v50) {
-            if (this->f94 != 0) {
-                this->f74 = this->f7c;
-                this->f78 = this->f80;
-                this->f94 = 0;
+            if (this->f94 == 0) {
+                this->f74 = (S1 *)((int)this->f74 + 1);
+                this->f78 -= 1;
                 this->fa0 = 0;
                 v45 = 0;
                 goto L00407bea;
             }
-            this->f74 = (S1 *)((int)this->f74 + 1);
-            this->f78 -= 1;
+            this->f74 = this->f7c;
+            this->f78 = this->f80;
+            this->f94 = 0;
             this->fa0 = 0;
             v45 = 0;
             goto L00407bea;
         }
-        if (v50 != 0x20) {
-            v57 = 0;
-            do {
-                v53 = this->f74;
-                v54 = v53->f0;
-                if (!v54) {
-                    goto L00408117;
-                }
-                ((char *)&loc256)[v57] = v54;
-                v57 = v57 + 1;
-                v56 = (S1 *)((int)v53 + 1);
-                this->f74 = v56;
-                if (v57 == 0xff) {
-                    goto L00408117;
-                }
-                if (((char *)&loc257)[v57] == 0x2d) {
-                    goto L00408117;
-                }
-            } while (v56->f0 != 0x20);
-L00408117:
-            ((char *)&loc256)[v57] = 0;
-            v58 = this->fn_004025d0(&loc264, &loc256, v57);
-            v60 = v58->f0;
-            v61 = v58->f4;
+        if (v50 == 0x20) {
+            this->f74 = (S1 *)((int)v49 + 1);
+            v51 = this->fc;
+            this->f78 -= 1;
             if (this->fc8) {
-                if ((this->fac + v60) < this->fbc) {
-                    goto L0040816b;
-                }
-                if (this->fn_00408a00() != 0) {
-                    UpdateWindow(g_00430af4->fd0->f1c);
-                    v62 = this->f74;
-                    v63 = (S1 *)((int)v62 - v57);
-                    this->f74 = v63;
-                    return v63;
-                }
-            }
-L0040816b:
-            this->f78 -= v57;
-            if (!this->fc8) {
-                v68 = this->fa8;
-                v69 = this->fa4;
-                v70 = v68 + 2;
-                this->fn_00402590(v9, v69, v70, &loc256, v57);
-                loc280.f0 = v69;
-                loc280.f4 = v70;
-                loc280.f8 = v69 + v60;
-                loc280.fc = v70 + v61;
-                InvalidateRect(g_00430af4->fd0->f1c, &loc280, 0);
-                this->fa4 += v60;
+                this->fac += v51 / 2;
                 goto L0040809c;
             }
-            v64 = this->fb0;
-            v65 = this->fac;
-            v66 = v64 + 2;
-            v67 = v65 + 1;
-            this->fn_00402590(v9, v67, v66, &loc256, v57);
-            loc296.f0 = v67;
-            loc296.f4 = v66;
-            loc296.f8 = v67 + v60;
-            loc296.fc = v61 + v66;
-            InvalidateRect(g_00430af4->fd0->f1c, &loc296, 0);
-            this->fac += v60;
-            goto L0040809c;
-        }
-        this->f74 = (S1 *)((int)v49 + 1);
-        v51 = this->fc;
-        this->f78 -= 1;
-        if (!this->fc8) {
             this->fa4 += v51 / 2;
             goto L0040809c;
         }
-        this->fac += v51 / 2;
+        v57 = 0;
+        do {
+            v53 = this->f74;
+            v54 = v53->f0;
+            if (!v54) {
+                goto L00408117;
+            }
+            ((char *)&loc256)[v57] = v54;
+            v57 += 1;
+            v56 = (S1 *)((int)v53 + 1);
+            this->f74 = v56;
+            if ((v57 == 0xff) || (((char *)&loc257)[v57] == 0x2d)) {
+                goto L00408117;
+            }
+        } while (v56->f0 != 0x20);
+L00408117:
+        ((char *)&loc256)[v57] = 0;
+        v58 = this->fn_004025d0(&loc264, &loc256, v57);
+        v60 = v58->f0;
+        v61 = v58->f4;
+        if (this->fc8) {
+            if ((this->fac + v60) < this->fbc) {
+                goto L0040816b;
+            } else if (this->fn_00408a00() != 0) {
+                UpdateWindow(g_00430af4->fd0->f1c);
+                v62 = this->f74;
+                v63 = (S1 *)((int)v62 - v57);
+                this->f74 = v63;
+                return v63;
+            }
+        }
+L0040816b:
+        this->f78 -= v57;
+        if (!this->fc8) {
+            v68 = this->fa8;
+            v69 = this->fa4;
+            v70 = v68 + 2;
+            this->fn_00402590(v9, v69, v70, &loc256, v57);
+            loc280.f0 = v69;
+            loc280.f4 = v70;
+            loc280.f8 = v69 + v60;
+            loc280.fc = v70 + v61;
+            InvalidateRect(g_00430af4->fd0->f1c, &loc280, 0);
+            this->fa4 += v60;
+            goto L0040809c;
+        }
+        v64 = this->fb0;
+        v65 = this->fac;
+        v66 = v64 + 2;
+        v67 = v65 + 1;
+        this->fn_00402590(v9, v67, v66, &loc256, v57);
+        loc296.f0 = v67;
+        loc296.f4 = v66;
+        loc296.f8 = v67 + v60;
+        loc296.fc = v61 + v66;
+        InvalidateRect(g_00430af4->fd0->f1c, &loc296, 0);
+        this->fac += v60;
         goto L0040809c;
     }
     switch (v7) {
@@ -332,10 +328,10 @@ L00407d0a:
         v39->f74 = this->f74;
         v39->f98 = v45;
         v39->fa0 = v45;
-        if (v39->f9c == v45) {
+        if (v39->f9c != v45) {
+            v39->fn_00407bc0();
             return UpdateWindow(g_00430af4->fd0->f1c);
         }
-        v39->fn_00407bc0();
         return UpdateWindow(g_00430af4->fd0->f1c);
     case 0xc:
         v35 = (S1 *)((int)v8 + 1);
@@ -357,100 +353,100 @@ L00407d0a:
         goto L00408047;
     case 0xe:
         v9 = g_00430af4->fd0->fbd8;
-        if (this->fc8 == v45) {
-            v10 = this->fa4;
-            v11 = this->fa8;
+        if (v45 != this->fc8) {
+            v10 = this->fac;
+            v11 = this->fb0;
+            goto L00407e05;
+        }
+        v10 = this->fa4;
+        v11 = this->fa8;
 L00407e05:
-            if (!v8->f0) {
-                goto L00407fa8;
-            }
+        if (!v8->f0) {
+            goto L00407fa8;
+        }
 L00407e17:
-            v14 = this->f74;
-            v15 = v14->f0;
-            if (v15 == 0xa) {
-                v19 = (S1 *)((int)v14 + 1);
-                this->f74 = v19;
-                this->f74 = (S1 *)((int)v19 + 1);
-                v20 = this->f74;
-                v21 = v20->f0;
-                v22 = (S1 *)((int)v20 + 1);
-                this->f74 = v22;
-                loc332.fc = v21;
-                v23 = *(int *)((char *)&loc332 + 12);
-                loc332.f10 = v22->f0;
-                this->f74 = (S1 *)((int)v22 + 1);
-                v24 = v23 & 0xff;
-                this->fn_00408a80(g_00430af4->fd4->f10->fn_0040eee0(v19->f0) & 0xffff, v24, *(int *)((char *)&loc332 + 16) & 0xff, &loc332);
-                if (!v21) {
-                    goto L00407f9c;
-                }
-                v45 += v24;
-                v25 = this->fc8;
-                v26 = &loc332;
+        v14 = this->f74;
+        v15 = v14->f0;
+        if (v15 == 0xa) {
+            v19 = (S1 *)((int)v14 + 1);
+            this->f74 = v19;
+            this->f74 = (S1 *)((int)v19 + 1);
+            v20 = this->f74;
+            v21 = v20->f0;
+            v22 = (S1 *)((int)v20 + 1);
+            this->f74 = v22;
+            loc332.fc = v21;
+            v23 = *(int *)((char *)&loc332 + 12);
+            loc332.f10 = v22->f0;
+            this->f74 = (S1 *)((int)v22 + 1);
+            v24 = v23 & 0xff;
+            this->fn_00408a80(g_00430af4->fd4->f10->fn_0040eee0(v19->f0) & 0xffff, v24, *(int *)((char *)&loc332 + 16) & 0xff, &loc332);
+            if (!v21) {
+                goto L00407f9c;
+            }
+            v45 += v24;
+            v25 = this->fc8;
+            v26 = &loc332;
 L00407f32:
-                if (!v25) {
-                    v28 = this->fa8;
-                    v29 = this->fa4;
-L00407f50:
-                    this->fn_00402590(v9, v29, v28 + 2, v26, 1);
-                    v25 = this->fc8;
-                    v31 = this->fc;
-                    if (!v25) {
-                        this->fa4 += v31 / 2;
-L00407f99:
-                        v24 = v24 - 1;
-                        if (v24 != 0) {
-                            v26 = (S1 *)((int)v26 + 1);
-                            goto L00407f32;
-                        }
-L00407f9c:
-                        if (this->f74->f0 != 0) {
-                            goto L00407e17;
-                        }
-L00407fa8:
-                        v33 = this->fc;
-                        loc312.f4 = v11 + 2;
-                        loc312.f0 = v10;
-                        loc312.fc = v33 + v11 + 2;
-                        loc312.f8 = v33 / 2 * v45 + v10 + 1;
-                        InvalidateRect(g_00430af4->fd0->f1c, &loc312, 0);
-                        UpdateWindow(g_00430af4->fd0->f1c);
-                        this->f74 = (S1 *)((int)this->f74 + 1);
-                        this->f78 -= 1;
-                        goto L00408047;
-                    }
-                    this->fac += v31 / 2;
-                    goto L00407f99;
-                }
+            if (v25) {
                 v28 = this->fb0;
                 v29 = this->fac;
                 goto L00407f50;
             }
-            loc332.f0 = v15;
-            this->f74 = (S1 *)((int)v14 + 1);
-            loc332.f1 = 0;
-            this->f78 -= 1;
-            if (!this->fc8) {
-                v16 = this->fa8;
-                v17 = this->fa4;
-L00407e5d:
-                this->fn_00402590(v9, v17, v16 + 2, &loc332, 1);
-                v18 = this->fc;
-                v45 = v45 + 1;
-                if (!this->fc8) {
-                    this->fa4 += v18 / 2;
-                    goto L00407f9c;
-                }
-                this->fac += v18 / 2;
-                goto L00407f9c;
+            v28 = this->fa8;
+            v29 = this->fa4;
+L00407f50:
+            this->fn_00402590(v9, v29, v28 + 2, v26, 1);
+            v25 = this->fc8;
+            v31 = this->fc;
+            if (v25) {
+                this->fac += v31 / 2;
+                goto L00407f99;
             }
+            this->fa4 += v31 / 2;
+L00407f99:
+            v24 -= 1;
+            if (v24 != 0) {
+                v26 = (S1 *)((int)v26 + 1);
+                goto L00407f32;
+            }
+L00407f9c:
+            if (this->f74->f0 != 0) {
+                goto L00407e17;
+            }
+L00407fa8:
+            v33 = this->fc;
+            loc312.f4 = v11 + 2;
+            loc312.f0 = v10;
+            loc312.fc = v33 + v11 + 2;
+            loc312.f8 = v33 / 2 * v45 + v10 + 1;
+            InvalidateRect(g_00430af4->fd0->f1c, &loc312, 0);
+            UpdateWindow(g_00430af4->fd0->f1c);
+            this->f74 = (S1 *)((int)this->f74 + 1);
+            this->f78 -= 1;
+            goto L00408047;
+        }
+        loc332.f0 = v15;
+        this->f74 = (S1 *)((int)v14 + 1);
+        loc332.f1 = 0;
+        this->f78 -= 1;
+        if (this->fc8) {
             v16 = this->fb0;
             v17 = this->fac;
             goto L00407e5d;
         }
-        v10 = this->fac;
-        v11 = this->fb0;
-        goto L00407e05;
+        v16 = this->fa8;
+        v17 = this->fa4;
+L00407e5d:
+        this->fn_00402590(v9, v17, v16 + 2, &loc332, 1);
+        v18 = this->fc;
+        v45 += 1;
+        if (this->fc8) {
+            this->fac += v18 / 2;
+            goto L00407f9c;
+        }
+        this->fa4 += v18 / 2;
+        goto L00407f9c;
     case 0xf:
         if (!g_00430af4->fd4->f14->fn_004052e0(4)) {
             goto L00408047;

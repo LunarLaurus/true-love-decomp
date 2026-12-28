@@ -1,6 +1,6 @@
 // 0x00410f70 OPEN flags=/O2 size=536
-// OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=52 size=0 slots=8 regs_local=14 regs_eval=21 bytes=233
+// OPEN: does not match yet.
+// DISTANCE order=51 size=1 slots=8 regs_local=14 regs_eval=21 bytes=265
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // GATE: byte 39 (address 0x00410f97) differs; DISTANCE order=52 size=0 slots=8 regs_local=14 regs_eval=21 bytes=233
 typedef struct S1 S1;
@@ -78,10 +78,10 @@ L0041106d:
         goto L004110d8;
     }
     for (; 1; v30 = (S3 *)((int)(S3 *)(loc16.f0 * v26 + v12) + loc16.f0)) {
-        if (!((v3 >= v4) || (this->f2478 <= 0))) {
+        if (!((v4 <= v3) || (this->f2478 < 1))) {
             for (v31 = (S3 *)(loc16.f0 * v26 + v12), v32 = 0; ; v31++) {
                 if (!((v31->f0 == this->f245c) && (*(int *)(9308 + (char *)this) != 0xff))) {
-                    ((char *)(v13 - 0))[(short)v31] = v31->f0;
+                    ((char *)v13)[(short)v31] = v31->f0;
                 }
                 if (++v32 >= this->f2478) {
                     break;

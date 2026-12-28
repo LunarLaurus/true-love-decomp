@@ -1230,3 +1230,19 @@ address = "0x00429038"
 [[symbol]]
 name = "?_AfxActivationWndProc@@YGJPAUHWND__@@IIJ@Z"
 address = "0x0041e60d"
+
+[[symbol]]
+name = "??_C@_03HEJE@ime?$AA@"
+address = "0x004291f8"
+
+[[symbol]]
+name = "?AfxCallWndProc@@YGJPAUCWnd@@PAUHWND__@@IIJ@Z"
+address = "0x0041e36a"
+
+[[symbol]]
+name = "?AfxGetAfxWndProc@@YGP6GJPAUHWND__@@IIJ@ZXZ"
+address = "0x0041e607"
+
+[[symbol]]
+name = "?Attach@CWnd@@QAEHPAUHWND__@@@Z"
+address = "0x0041e570"

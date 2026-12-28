@@ -4501,6 +4501,14 @@ flags = "/O1"
 symbol = "fn_0041e76c"
 
 [[function]]
+name = "tl_0041e7e8"
+source = "src/tl_0041e7e8.cpp"
+address = "0x0041e7e8"
+size = 502
+flags = "/O1 /GX"
+symbol = "?_AfxCbtFilterHook@@YGJHIJ@Z"
+
+[[function]]
 name = "tl_0041e9de"
 source = "src/tl_0041e9de.cpp"
 address = "0x0041e9de"

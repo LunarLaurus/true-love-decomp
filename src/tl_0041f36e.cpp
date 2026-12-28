@@ -1,7 +1,7 @@
 // 0x0041f36e OPEN flags=/O1 /GX size=1394
 // SYMBOL: ?OnWndMsg@CWnd@@MAEHIIJPAJ@Z
 // OPEN: does not match yet.
-// DISTANCE order=16 size=3 slots=2 regs_local=2 regs_eval=0 bytes=860
+// DISTANCE order=7 size=2 slots=0 regs_local=2 regs_eval=0 bytes=90
 // Left to do: which copy of a shared case tail the compiler keeps, and the
 // register holding the signature number. Case exits (goto or break) were tried
 // one by one.
@@ -147,7 +147,7 @@ int CWnd::OnWndMsg(UINT message, UINT wParam, LONG lParam, LONG *pResult)
     const AFX_MSGMAP *pMessageMap;
     pMessageMap = GetMessageMap();
     UINT iHash;
-    iHash = (((DWORD)pMessageMap & 0x1ff) ^ (message & 0x1ff));
+    iHash = (((unsigned short)(DWORD)pMessageMap & 511) ^ (message & 511));
     AfxLockGlobals(7);
     AFX_MSG_CACHE *pMsgCache;
     pMsgCache = &_afxMsgCache[iHash];

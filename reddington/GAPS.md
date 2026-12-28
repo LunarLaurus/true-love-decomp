@@ -369,3 +369,10 @@ Seen with small test functions and Visual C++ 6.0 build 8168:
 Visual C++ 6 reuses a dead parameter's slot for a local, and which slot it picks depends on the declared width of the
 parameters. `0x00402e80` differed only in slot offsets until its last parameter was 16 bits wide. Patch 0021 lets
 `search` try this. A caller declares the same type and has to be changed by hand: `search` works on one file.
+
+## Loops over fixed-size records
+
+A loader that reads a byte stream in a loop was drafted with a byte pointer advanced after each field. The original
+advances once per record. Declaring the record as a structure of byte arrays and stepping a pointer to it took
+`0x004047c0` from `order=45 size=12` to `order=28 size=0`. A lifter that sees one induction pointer with a constant
+stride and several constant offsets could write that structure itself.

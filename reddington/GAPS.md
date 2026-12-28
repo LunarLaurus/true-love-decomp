@@ -644,3 +644,11 @@ not move them: Visual C++ places a plain local by how the function uses it. The 
 neighbouring slots in the order they are declared. Patch 0063 adds the rewrite `gather-locals`, which puts two or three
 scalar locals into one local structure, with a test on made-up source. Done by hand on 0x4055d0, the same idea took
 `slots` from 26 to 20.
+
+## search could not end a local's life (patch 0064)
+
+A draft of 0x4055d0 had every instruction right and 16 bytes of stack offsets wrong. In the original, a rectangle built
+after a loop sits in the slots the loop's locals had, which Visual C++ 6 does only for blocks whose lives do not overlap.
+No order or grouping of declarations reaches that. Patch 0064 adds the rewrite `scope-block`, which moves a declaration
+and the statements that use it into a block of their own, with a test on made-up source. Found by hand, the block and a
+two-word structure for each width made 0x4055d0 SAME (667 bytes).

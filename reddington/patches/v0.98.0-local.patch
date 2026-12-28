@@ -2275,7 +2275,7 @@ index 0000000..0ee0879
 +	return raw[:a] + written[b:], true
 +}
 diff --git a/docs/GENERATORS.md b/docs/GENERATORS.md
-index 2018085..ab59fc0 100644
+index 2018085..baa844c 100644
 --- a/docs/GENERATORS.md
 +++ b/docs/GENERATORS.md
 @@ -87,11 +87,14 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
@@ -2293,11 +2293,12 @@ index 2018085..ab59fc0 100644
  | `return-directly` | `v = 1; goto out;` -> `return 1;` |
  | `return-shared` | the other way round |
  | `return-truth` | `return x;` -> `return x != 0;` |
-@@ -108,10 +111,16 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
+@@ -108,10 +111,17 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
  | `drop-statement` | a statement goes |
  | `bit-fields` | masks and shifts of a flag word -> bit-fields |
  | `flag-word` | the other way round |
 +| `gather-locals` | two or three plain locals become the members of one local structure, which fixes their stack slots next to each other |
++| `scope-block` | a declaration and the statements that use it move into a block of their own, so that later locals may share their stack slots |
  | `empty-branch` | an `if` that does nothing goes |
  | `argument-type` | a parameter of a function that is called gets another plain type |
  | `wide-argument` | two arguments that are the halves of one 64-bit value become one `__int64` |
@@ -2310,7 +2311,7 @@ index 2018085..ab59fc0 100644
  | `return-value` | a function that returns nothing returns 0 or 1, or the other way round |
  | `choose-value` | `((a != 3) - 1 & -4) + 6` as `a != 3 ? 6 : 2` |
  | `test-copy` | `while (p) { q = p; ... }` as `while ((q = p) != 0) { ... }` |
-@@ -126,6 +135,11 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
+@@ -126,6 +136,11 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
  | `step-inside` | `v = x; x += 1; f(v);` -> `f(x++);` |
  | `assign-inside` | `v = e; if (v == 0)` <-> `if ((v = e) == 0)` |
  | `fold-tail` | a tail that an arm repeats goes |
@@ -7991,7 +7992,7 @@ index 5c80788..9959e52 100644
  		return true
  	}
 diff --git a/internal/permute/rewrites_test.go b/internal/permute/rewrites_test.go
-index c103aed..d0e33bf 100644
+index c103aed..2be96ab 100644
 --- a/internal/permute/rewrites_test.go
 +++ b/internal/permute/rewrites_test.go
 @@ -41,17 +41,20 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
@@ -8015,15 +8016,16 @@ index c103aed..d0e33bf 100644
  		"join-store":        {"if (p) { p->f4 = 1; g_00420000 = p; } else { g_00420000 = 0; } return 0;", "if (p) { p->f4 = 1; } else { p = 0; } g_00420000 = p; return 0;"},
  		"value-condition":   {"while (p && p->f4) { p = p->f0; } return 0;", "while ((p && p->f4) ? 1 : 0) { p = p->f0; } return 0;"},
  		"loop-step":         {"for (; p; p = p->f0) { p->f4 = 1; a++; } return 0;", "for (; p; a++, p = p->f0) { p->f4 = 1; } return 0;"},
-@@ -68,6 +71,7 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+@@ -68,6 +71,8 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
  		"use-constant":      {"int v0; v0 = a; if (v0) { return 1; } return v0;", "int v0; v0 = a; if (v0) { return 1; } return 0;"},
  		"bit-fields":        {"p->f8 |= 8; if (p->f8 & 0x30) { p->f8 &= -9; } return 0;", "p->f8_3 = 1; if (p->f8_4) { p->f8_3 = 0; } return 0;"},
  		"flag-word":         {"p->f8_3 = 1; if (p->f8_4) { p->f8_3 = 0; } return 0;", "p->f8 |= 0x8; if (p->f8 & 0x30) { p->f8 &= ~0x8; } return 0;"},
 +		"gather-locals":     {"int v0; int v1; v0 = a; v1 = v0 + 1; return v1;", "Locals0 v2; v2.v0 = a; v2.v1 = v2.v0 + 1; return v2.v1;"},
++		"scope-block":       {"int v0; v0 = a; fn_00402000(v0); return 0;", "{ int v0; v0 = a; fn_00402000(v0); } return 0;"},
  		"drop-statement":    {"p->f4 = 1; return 0;", "return 0;"},
  		"step-inside":       {"int v0; v0 = g_00410000; g_00410000 += 1; if (v0 > 0) { return 1; } return 0;", "if (g_00410000++ > 0) { return 1; } return 0;"},
  		"assign-inside":     {"int v0; v0 = fn_00402000(a); if (v0 == 0) { return 1; } return v0;", "int v0; if ((v0 = fn_00402000(a)) == 0) { return 1; } return v0;"},
-@@ -87,6 +91,15 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+@@ -87,6 +92,15 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
  		"move-case":         {"switch (a) { case 1: return 5; case 2: case 4: p->f4 = 1; break; default: return 7; } return 0;", "switch (a) { case 2: case 4: p->f4 = 1; break; default: return 7; case 1: return 5; } return 0;"},
  		"fill-loop":         {"if (a) { memset((void *)p, 0, a * 4); } return 0;", "int v1; int *v0; v0 = (int *)p; for (v1 = 0; v1 < a; v1++) { v0[v1] = 0; } return 0;"},
  		"empty-branch":      {"if (a) { } else { p->f4 = 1; } return 0;", "if (!a) { p->f4 = 1; } return 0;"},
@@ -8039,7 +8041,7 @@ index c103aed..d0e33bf 100644
  	}
  	for _, w := range table {
  		if w.tree == nil {
-@@ -106,7 +119,13 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+@@ -106,7 +120,13 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
  				h = strings.Replace(h, "unsigned char f8;", "unsigned char f8_0 : 3; unsigned char f8_3 : 1; unsigned char f8_4 : 2; unsigned char f8_6 : 2;", 1)
  			}
  			ret := "int"
@@ -8054,7 +8056,7 @@ index c103aed..d0e33bf 100644
  				" // struct": {"g_00410004;\n", "g_00410004;\nstruct G410000 { int f0; int f4; };\n"}} {
  				if strings.HasSuffix(b, mark) {
  					b = strings.TrimSuffix(b, mark)
-@@ -118,6 +137,12 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+@@ -118,6 +138,12 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
  			return h + ret + " fn_00401000(int a, S1 *p) { " + b + " }"
  		}
  		from, want := parsed(t, wrap(c[0])), parsed(t, wrap(c[1])).String()
@@ -8067,6 +8069,137 @@ index c103aed..d0e33bf 100644
  		r, got := rand.New(rand.NewSource(1)), map[string]bool{}
  		for i := 0; i < 400 && !got[want]; i++ {
  			x := &change{f: from.Clone(), r: r}
+diff --git a/internal/permute/scope.go b/internal/permute/scope.go
+new file mode 100644
+index 0000000..ae55623
+--- /dev/null
++++ b/internal/permute/scope.go
+@@ -0,0 +1,70 @@
++package permute
++
++import "reddington/internal/csrc"
++
++// scopeBlock: a declaration and the statements that use it go into a block of their own. Visual C++ 6 lets the locals of
++// blocks whose lives do not overlap share stack slots, so where a block ends decides stack offsets that no order of
++// declarations does: a rectangle built after a loop lands in the slots the loop's locals had.
++func scopeBlock(c *change) bool {
++	p, ok := c.pick(c.places(), func(p place) bool {
++		s := p.stmt()
++		return s.Kind == csrc.Decl && scopeEnd(*p.list, p.at) >= 0
++	})
++	if !ok {
++		return false
++	}
++	list := *p.list
++	least := scopeEnd(list, p.at)
++	most := least
++	for most+1 < len(list) && list[most+1].Kind != csrc.Case {
++		most++
++	}
++	end := least + c.r.Intn(most-least+1)
++	if p.list == &c.f.Func.Body && p.at == 0 && end == len(list)-1 {
++		return false
++	}
++	block := &csrc.Stmt{Kind: csrc.Block, Body: append([]*csrc.Stmt(nil), list[p.at:end+1]...)}
++	rest := append(list[:p.at:p.at], block)
++	*p.list = append(rest, list[end+1:]...)
++	return true
++}
++
++// scopeEnd is the last statement of list that has to be in a block which starts at the declaration at from: the last to use
++// what it, or any declaration up to there, declares. It is -1 when the block would cut through the cases of a switch.
++func scopeEnd(list []*csrc.Stmt, from int) int {
++	end := from
++	for i := from; i <= end; i++ {
++		switch list[i].Kind {
++		case csrc.Case:
++			return -1
++		case csrc.Decl:
++			for j := len(list) - 1; j > end; j-- {
++				if mentions(list[j], list[i].Label) {
++					end = j
++					break
++				}
++			}
++		}
++	}
++	return end
++}
++
++// mentions says whether a statement, or one inside it, names name.
++func mentions(s *csrc.Stmt, name string) bool {
++	for _, e := range []*csrc.Expr{s.E, s.Init, s.Step} {
++		if e != nil && uses(e, name) {
++			return true
++		}
++	}
++	if s.Asm != "" {
++		return true
++	}
++	for _, l := range [][]*csrc.Stmt{s.Body, s.Else} {
++		for _, k := range l {
++			if mentions(k, name) {
++				return true
++			}
++		}
++	}
++	return false
++}
+diff --git a/internal/permute/scope_test.go b/internal/permute/scope_test.go
+new file mode 100644
+index 0000000..0514a95
+--- /dev/null
++++ b/internal/permute/scope_test.go
+@@ -0,0 +1,49 @@
++package permute
++
++import (
++	"math/rand"
++	"strings"
++	"testing"
++
++	"reddington/internal/csrc"
++)
++
++func TestScopeBlock(t *testing.T) {
++	const src = `void use(int *p);
++void f(int n)
++{
++    int a;
++    a = n;
++    use(&a);
++    int b;
++    use(&b);
++    use(0);
++}
++`
++	seen := map[string]bool{}
++	for seed := range 60 {
++		f, err := csrc.Parse(src)
++		if err != nil {
++			t.Fatal(err)
++		}
++		c := &change{f: f, r: rand.New(rand.NewSource(int64(seed)))}
++		if !scopeBlock(c) {
++			continue
++		}
++		out := f.String()
++		if _, err := csrc.Parse(out); err != nil {
++			t.Fatalf("does not read back: %v\n%s", err, out)
++		}
++		// A block opens before a declaration and holds every use of it.
++		for _, name := range []string{"a", "b"} {
++			from := strings.Index(out, "int "+name+";")
++			if strings.LastIndex(out, "use(&"+name+")") < from {
++				t.Fatalf("a use left its block:\n%s", out)
++			}
++		}
++		seen[out] = true
++	}
++	if len(seen) < 3 {
++		t.Fatalf("only %d shapes", len(seen))
++	}
++}
 diff --git a/internal/permute/search.go b/internal/permute/search.go
 index 8497f62..706a8c9 100644
 --- a/internal/permute/search.go
@@ -8214,7 +8347,7 @@ index 0000000..3eb011c
 +	}
 +}
 diff --git a/internal/permute/table.go b/internal/permute/table.go
-index 8841c6f..6900238 100644
+index 8841c6f..797fbaf 100644
 --- a/internal/permute/table.go
 +++ b/internal/permute/table.go
 @@ -54,15 +54,18 @@ var table = []rewrite{
@@ -8236,15 +8369,16 @@ index 8841c6f..6900238 100644
  	{name: "loop-step", tree: loopStep, weight: 3},
  	{name: "regroup", tree: regroup, weight: 1},
  	{name: "shift-form", tree: shiftForm, weight: 1},
-@@ -75,6 +78,7 @@ var table = []rewrite{
+@@ -75,6 +78,8 @@ var table = []rewrite{
  	{name: "drop-statement", tree: dropStatement, weight: 1},
  	{name: "bit-fields", tree: bitFields, weight: 3},
  	{name: "flag-word", tree: flagWord, weight: 1},
 +	{name: "gather-locals", tree: gatherLocals, weight: 2},
++	{name: "scope-block", tree: scopeBlock, weight: 2},
  	{name: "empty-branch", tree: emptyBranch, weight: 2},
  	{name: "step-inside", tree: stepInside, weight: 3},
  	{name: "assign-inside", tree: assignInside, weight: 3},
-@@ -92,7 +96,16 @@ var table = []rewrite{
+@@ -92,7 +97,16 @@ var table = []rewrite{
  	{name: "walk-list", tree: walkList, weight: 1},
  	{name: "step-walk", tree: stepWalk, weight: 1},
  	{name: "move-case", tree: moveCase, weight: 2},

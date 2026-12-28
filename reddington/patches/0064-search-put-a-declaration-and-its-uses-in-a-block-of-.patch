@@ -1,0 +1,186 @@
+From a257f14f0908c691c20f1b8640b08aabbd735164 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 16:02:00 +0000
+Subject: [PATCH] search: put a declaration and its uses in a block of their
+ own (scope-block)
+
+---
+ docs/GENERATORS.md                |  1 +
+ internal/permute/rewrites_test.go |  1 +
+ internal/permute/scope.go         | 70 +++++++++++++++++++++++++++++++
+ internal/permute/scope_test.go    | 49 ++++++++++++++++++++++
+ internal/permute/table.go         |  1 +
+ 5 files changed, 122 insertions(+)
+ create mode 100644 internal/permute/scope.go
+ create mode 100644 internal/permute/scope_test.go
+
+diff --git a/docs/GENERATORS.md b/docs/GENERATORS.md
+index ab59fc0..baa844c 100644
+--- a/docs/GENERATORS.md
++++ b/docs/GENERATORS.md
+@@ -112,6 +112,7 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
+ | `bit-fields` | masks and shifts of a flag word -> bit-fields |
+ | `flag-word` | the other way round |
+ | `gather-locals` | two or three plain locals become the members of one local structure, which fixes their stack slots next to each other |
++| `scope-block` | a declaration and the statements that use it move into a block of their own, so that later locals may share their stack slots |
+ | `empty-branch` | an `if` that does nothing goes |
+ | `argument-type` | a parameter of a function that is called gets another plain type |
+ | `wide-argument` | two arguments that are the halves of one 64-bit value become one `__int64` |
+diff --git a/internal/permute/rewrites_test.go b/internal/permute/rewrites_test.go
+index d0e33bf..2be96ab 100644
+--- a/internal/permute/rewrites_test.go
++++ b/internal/permute/rewrites_test.go
+@@ -72,6 +72,7 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+ 		"bit-fields":        {"p->f8 |= 8; if (p->f8 & 0x30) { p->f8 &= -9; } return 0;", "p->f8_3 = 1; if (p->f8_4) { p->f8_3 = 0; } return 0;"},
+ 		"flag-word":         {"p->f8_3 = 1; if (p->f8_4) { p->f8_3 = 0; } return 0;", "p->f8 |= 0x8; if (p->f8 & 0x30) { p->f8 &= ~0x8; } return 0;"},
+ 		"gather-locals":     {"int v0; int v1; v0 = a; v1 = v0 + 1; return v1;", "Locals0 v2; v2.v0 = a; v2.v1 = v2.v0 + 1; return v2.v1;"},
++		"scope-block":       {"int v0; v0 = a; fn_00402000(v0); return 0;", "{ int v0; v0 = a; fn_00402000(v0); } return 0;"},
+ 		"drop-statement":    {"p->f4 = 1; return 0;", "return 0;"},
+ 		"step-inside":       {"int v0; v0 = g_00410000; g_00410000 += 1; if (v0 > 0) { return 1; } return 0;", "if (g_00410000++ > 0) { return 1; } return 0;"},
+ 		"assign-inside":     {"int v0; v0 = fn_00402000(a); if (v0 == 0) { return 1; } return v0;", "int v0; if ((v0 = fn_00402000(a)) == 0) { return 1; } return v0;"},
+diff --git a/internal/permute/scope.go b/internal/permute/scope.go
+new file mode 100644
+index 0000000..ae55623
+--- /dev/null
++++ b/internal/permute/scope.go
+@@ -0,0 +1,70 @@
++package permute
++
++import "reddington/internal/csrc"
++
++// scopeBlock: a declaration and the statements that use it go into a block of their own. Visual C++ 6 lets the locals of
++// blocks whose lives do not overlap share stack slots, so where a block ends decides stack offsets that no order of
++// declarations does: a rectangle built after a loop lands in the slots the loop's locals had.
++func scopeBlock(c *change) bool {
++	p, ok := c.pick(c.places(), func(p place) bool {
++		s := p.stmt()
++		return s.Kind == csrc.Decl && scopeEnd(*p.list, p.at) >= 0
++	})
++	if !ok {
++		return false
++	}
++	list := *p.list
++	least := scopeEnd(list, p.at)
++	most := least
++	for most+1 < len(list) && list[most+1].Kind != csrc.Case {
++		most++
++	}
++	end := least + c.r.Intn(most-least+1)
++	if p.list == &c.f.Func.Body && p.at == 0 && end == len(list)-1 {
++		return false
++	}
++	block := &csrc.Stmt{Kind: csrc.Block, Body: append([]*csrc.Stmt(nil), list[p.at:end+1]...)}
++	rest := append(list[:p.at:p.at], block)
++	*p.list = append(rest, list[end+1:]...)
++	return true
++}
++
++// scopeEnd is the last statement of list that has to be in a block which starts at the declaration at from: the last to use
++// what it, or any declaration up to there, declares. It is -1 when the block would cut through the cases of a switch.
++func scopeEnd(list []*csrc.Stmt, from int) int {
++	end := from
++	for i := from; i <= end; i++ {
++		switch list[i].Kind {
++		case csrc.Case:
++			return -1
++		case csrc.Decl:
++			for j := len(list) - 1; j > end; j-- {
++				if mentions(list[j], list[i].Label) {
++					end = j
++					break
++				}
++			}
++		}
++	}
++	return end
++}
++
++// mentions says whether a statement, or one inside it, names name.
++func mentions(s *csrc.Stmt, name string) bool {
++	for _, e := range []*csrc.Expr{s.E, s.Init, s.Step} {
++		if e != nil && uses(e, name) {
++			return true
++		}
++	}
++	if s.Asm != "" {
++		return true
++	}
++	for _, l := range [][]*csrc.Stmt{s.Body, s.Else} {
++		for _, k := range l {
++			if mentions(k, name) {
++				return true
++			}
++		}
++	}
++	return false
++}
+diff --git a/internal/permute/scope_test.go b/internal/permute/scope_test.go
+new file mode 100644
+index 0000000..0514a95
+--- /dev/null
++++ b/internal/permute/scope_test.go
+@@ -0,0 +1,49 @@
++package permute
++
++import (
++	"math/rand"
++	"strings"
++	"testing"
++
++	"reddington/internal/csrc"
++)
++
++func TestScopeBlock(t *testing.T) {
++	const src = `void use(int *p);
++void f(int n)
++{
++    int a;
++    a = n;
++    use(&a);
++    int b;
++    use(&b);
++    use(0);
++}
++`
++	seen := map[string]bool{}
++	for seed := range 60 {
++		f, err := csrc.Parse(src)
++		if err != nil {
++			t.Fatal(err)
++		}
++		c := &change{f: f, r: rand.New(rand.NewSource(int64(seed)))}
++		if !scopeBlock(c) {
++			continue
++		}
++		out := f.String()
++		if _, err := csrc.Parse(out); err != nil {
++			t.Fatalf("does not read back: %v\n%s", err, out)
++		}
++		// A block opens before a declaration and holds every use of it.
++		for _, name := range []string{"a", "b"} {
++			from := strings.Index(out, "int "+name+";")
++			if strings.LastIndex(out, "use(&"+name+")") < from {
++				t.Fatalf("a use left its block:\n%s", out)
++			}
++		}
++		seen[out] = true
++	}
++	if len(seen) < 3 {
++		t.Fatalf("only %d shapes", len(seen))
++	}
++}
+diff --git a/internal/permute/table.go b/internal/permute/table.go
+index 6900238..797fbaf 100644
+--- a/internal/permute/table.go
++++ b/internal/permute/table.go
+@@ -79,6 +79,7 @@ var table = []rewrite{
+ 	{name: "bit-fields", tree: bitFields, weight: 3},
+ 	{name: "flag-word", tree: flagWord, weight: 1},
+ 	{name: "gather-locals", tree: gatherLocals, weight: 2},
++	{name: "scope-block", tree: scopeBlock, weight: 2},
+ 	{name: "empty-branch", tree: emptyBranch, weight: 2},
+ 	{name: "step-inside", tree: stepInside, weight: 3},
+ 	{name: "assign-inside", tree: assignInside, weight: 3},
+-- 
+2.43.0
+

@@ -1868,7 +1868,7 @@ index 0000000..0ee0879
 +	return raw[:a] + written[b:], true
 +}
 diff --git a/docs/GENERATORS.md b/docs/GENERATORS.md
-index 2018085..d01e6c2 100644
+index 2018085..ae7eb0f 100644
 --- a/docs/GENERATORS.md
 +++ b/docs/GENERATORS.md
 @@ -87,11 +87,14 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
@@ -1898,12 +1898,13 @@ index 2018085..d01e6c2 100644
  | `return-value` | a function that returns nothing returns 0 or 1, or the other way round |
  | `choose-value` | `((a != 3) - 1 & -4) + 6` as `a != 3 ? 6 : 2` |
  | `test-copy` | `while (p) { q = p; ... }` as `while ((q = p) != 0) { ... }` |
-@@ -126,6 +134,8 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
+@@ -126,6 +134,9 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
  | `step-inside` | `v = x; x += 1; f(v);` -> `f(x++);` |
  | `assign-inside` | `v = e; if (v == 0)` <-> `if ((v = e) == 0)` |
  | `fold-tail` | a tail that an arm repeats goes |
 +| `sink-case-tail` | the statement behind a `switch` is said at the end of every case (keeps the meaning) |
 +| `lift-case-tail` | the statement that every case ends with is said once behind the `switch` (keeps the meaning) |
++| `struct-tail` | the unused last field of a local structure is taken off, so that the frame has the room it really has (keeps the meaning) |
  
  `merge-copies` is left out of the list: it makes many changes at once, so its choices have no end. `search` has it.
  
@@ -6284,7 +6285,7 @@ index 0000000..5a7eb38
 +}
 diff --git a/internal/permute/keep.go b/internal/permute/keep.go
 new file mode 100644
-index 0000000..d350979
+index 0000000..aa8aa98
 --- /dev/null
 +++ b/internal/permute/keep.go
 @@ -0,0 +1,45 @@
@@ -6298,7 +6299,7 @@ index 0000000..d350979
 +var keeping = map[string]bool{"count-down": true, "sink-case-tail": true, "lift-case-tail": true,
 +	"mirror-cmp": true, "compound": true, "join-conditions": true, "split-condition": true, "flip-if": true,
 +	"flip-conditional": true, "unwrap-else": true, "shift-form": true, "regroup": true, "conditional-value": true,
-+	"value-condition": true,
++	"value-condition": true, "struct-tail": true,
 +}
 +
 +// Simplify takes out what a search leaves behind and no programmer writes: "x + 0", "0 + x", "x - 0", "x * 1" and "0 * 0".
@@ -6628,7 +6629,7 @@ index 5c80788..9959e52 100644
  		return true
  	}
 diff --git a/internal/permute/rewrites_test.go b/internal/permute/rewrites_test.go
-index c103aed..a3e6b79 100644
+index c103aed..54308d9 100644
 --- a/internal/permute/rewrites_test.go
 +++ b/internal/permute/rewrites_test.go
 @@ -41,17 +41,20 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
@@ -6652,7 +6653,7 @@ index c103aed..a3e6b79 100644
  		"join-store":        {"if (p) { p->f4 = 1; g_00420000 = p; } else { g_00420000 = 0; } return 0;", "if (p) { p->f4 = 1; } else { p = 0; } g_00420000 = p; return 0;"},
  		"value-condition":   {"while (p && p->f4) { p = p->f0; } return 0;", "while ((p && p->f4) ? 1 : 0) { p = p->f0; } return 0;"},
  		"loop-step":         {"for (; p; p = p->f0) { p->f4 = 1; a++; } return 0;", "for (; p; a++, p = p->f0) { p->f4 = 1; } return 0;"},
-@@ -87,6 +90,12 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+@@ -87,6 +90,13 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
  		"move-case":         {"switch (a) { case 1: return 5; case 2: case 4: p->f4 = 1; break; default: return 7; } return 0;", "switch (a) { case 2: case 4: p->f4 = 1; break; default: return 7; case 1: return 5; } return 0;"},
  		"fill-loop":         {"if (a) { memset((void *)p, 0, a * 4); } return 0;", "int v1; int *v0; v0 = (int *)p; for (v1 = 0; v1 < a; v1++) { v0[v1] = 0; } return 0;"},
  		"empty-branch":      {"if (a) { } else { p->f4 = 1; } return 0;", "if (!a) { p->f4 = 1; } return 0;"},
@@ -6661,20 +6662,27 @@ index c103aed..a3e6b79 100644
 +		"move-declaration":  {"int v0 = g_00410000; p->f4 = 1; return v0;", "p->f4 = 1; int v0 = g_00410000; return v0;"},
 +		"sink-case-tail":    {"switch (a) { case 1: p->f4 = 1; break; default: p->f4 = 2; break; } g_00410000 = a; return 0;", "switch (a) { case 1: p->f4 = 1; g_00410000 = a; break; default: p->f4 = 2; g_00410000 = a; break; } return 0;"},
 +		"lift-case-tail":    {"switch (a) { case 1: p->f4 = 1; g_00410000 = a; break; default: p->f4 = 2; g_00410000 = a; break; } return 0;", "switch (a) { case 1: p->f4 = 1; break; default: p->f4 = 2; break; } g_00410000 = a; return 0;"},
++		"struct-tail":       {"S2 v0; v0.f0 = a; return v0.f0; // tail", "S2 v0; v0.f0 = a; return v0.f0; // trimmed"},
 +		"declared-type":     {"return fn_00402000(a);", "return fn_00402000(a); // ret"},
  	}
  	for _, w := range table {
  		if w.tree == nil {
-@@ -106,7 +115,7 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+@@ -106,7 +116,13 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
  				h = strings.Replace(h, "unsigned char f8;", "unsigned char f8_0 : 3; unsigned char f8_3 : 1; unsigned char f8_4 : 2; unsigned char f8_6 : 2;", 1)
  			}
  			ret := "int"
 -			for mark, with := range map[string][2]string{" // char": {"2000(int)", "2000(unsigned char)"}, " // wide": {"3000(int, int, int)", "3000(int, __int64)"}, " // void": {}, " // words": {"unsigned char f8", "int f8"},
++			for mark, fields := range map[string]string{" // tail": "int f0; int unk4;", " // trimmed": "int f0;"} {
++				if strings.HasSuffix(b, mark) {
++					b = strings.TrimSuffix(b, mark)
++					h = "struct S2 { " + fields + " };\n" + h
++				}
++			}
 +			for mark, with := range map[string][2]string{" // ret": {"int fn_00402000(int)", "bool fn_00402000(int)"}, " // char": {"2000(int)", "2000(unsigned char)"}, " // wide": {"3000(int, int, int)", "3000(int, __int64)"}, " // void": {}, " // words": {"unsigned char f8", "int f8"},
  				" // struct": {"g_00410004;\n", "g_00410004;\nstruct G410000 { int f0; int f4; };\n"}} {
  				if strings.HasSuffix(b, mark) {
  					b = strings.TrimSuffix(b, mark)
-@@ -118,6 +127,9 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+@@ -118,6 +134,9 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
  			return h + ret + " fn_00401000(int a, S1 *p) { " + b + " }"
  		}
  		from, want := parsed(t, wrap(c[0])), parsed(t, wrap(c[1])).String()
@@ -6739,8 +6747,99 @@ index dab692c..bb5921b 100644
  		}
  		return out, nil
  	}
+diff --git a/internal/permute/structtail.go b/internal/permute/structtail.go
+new file mode 100644
+index 0000000..62bdaf9
+--- /dev/null
++++ b/internal/permute/structtail.go
+@@ -0,0 +1,38 @@
++package permute
++
++import (
++	"regexp"
++	"strings"
++
++	"reddington/internal/csrc"
++)
++
++// structTail takes the last field off a structure that stands as a local, when nothing reads or writes it. A reader of
++// machine code sizes such a structure from the room in the frame and can put one field too many, which moves every slot.
++func structTail(c *change) bool {
++	text := c.f.String()
++	var can []*csrc.Item
++	for _, it := range c.f.Items {
++		if it.Kind != csrc.Struct || len(it.Members) < 2 {
++			continue
++		}
++		words := strings.Fields(it.Head)
++		if len(words) != 2 {
++			continue // a base class or anything else: the size is not the members' alone
++		}
++		last := it.Members[len(it.Members)-1].Name
++		if !strings.HasPrefix(last, "unk") || regexp.MustCompile(`(\.|->)\s*`+regexp.QuoteMeta(last)+`\b`).MatchString(text) {
++			continue
++		}
++		// declared by value somewhere in a body: "S2 name;" at the start of a line
++		if regexp.MustCompile(`(?m)^\s+` + regexp.QuoteMeta(words[1]) + `\s+\w+\s*;`).MatchString(text) {
++			can = append(can, it)
++		}
++	}
++	if len(can) == 0 {
++		return false
++	}
++	it := can[c.r.Intn(len(can))]
++	it.Members = it.Members[:len(it.Members)-1]
++	return true
++}
+diff --git a/internal/permute/structtail_test.go b/internal/permute/structtail_test.go
+new file mode 100644
+index 0000000..3eb011c
+--- /dev/null
++++ b/internal/permute/structtail_test.go
+@@ -0,0 +1,41 @@
++package permute
++
++import (
++	"strings"
++	"testing"
++
++	"reddington/internal/csrc"
++)
++
++func structFile(t *testing.T, head, body string) *change {
++	t.Helper()
++	f, err := csrc.Parse(head + "\nint f(int a)\n{\n" + body + "\n}\n")
++	if err != nil {
++		t.Fatal(err)
++	}
++	return &change{f: f, r: &every{}}
++}
++
++func TestAnUnusedLastFieldOfALocalStructureIsTakenOff(t *testing.T) {
++	c := structFile(t, "struct S { int f0; int unk4; };\nvoid g(S *);", "S s; s.f0 = a; g(&s); return s.f0;")
++	if !structTail(c) {
++		t.Fatal("no change")
++	}
++	if out := c.f.String(); strings.Contains(out, "unk4") || !strings.Contains(out, "f0") {
++		t.Errorf("got:\n%s", out)
++	}
++}
++
++func TestAFieldThatCountsStaysOnItsStructure(t *testing.T) {
++	for name, w := range map[string][2]string{
++		"used":        {"struct S { int f0; int unk4; };", "S s; s.unk4 = a; return s.unk4;"},
++		"named":       {"struct S { int f0; int size; };", "S s; s.f0 = a; return s.f0;"},
++		"only one":    {"struct S { int unk0; };", "S s; return a;"},
++		"not a local": {"struct S { int f0; int unk4; };\nextern S g;", "return g.f0;"},
++	} {
++		c := structFile(t, w[0], w[1])
++		if structTail(c) {
++			t.Errorf("%s changed:\n%s", name, c.f.String())
++		}
++	}
++}
 diff --git a/internal/permute/table.go b/internal/permute/table.go
-index 8841c6f..126c1fb 100644
+index 8841c6f..15f92c2 100644
 --- a/internal/permute/table.go
 +++ b/internal/permute/table.go
 @@ -54,15 +54,18 @@ var table = []rewrite{
@@ -6762,9 +6861,11 @@ index 8841c6f..126c1fb 100644
  	{name: "loop-step", tree: loopStep, weight: 3},
  	{name: "regroup", tree: regroup, weight: 1},
  	{name: "shift-form", tree: shiftForm, weight: 1},
-@@ -93,6 +96,12 @@ var table = []rewrite{
+@@ -92,7 +95,14 @@ var table = []rewrite{
+ 	{name: "walk-list", tree: walkList, weight: 1},
  	{name: "step-walk", tree: stepWalk, weight: 1},
  	{name: "move-case", tree: moveCase, weight: 2},
++	{name: "struct-tail", tree: structTail, weight: 2},
  	{name: "fill-loop", tree: fillLoop, weight: 1},
 +	{name: "declared-type", tree: declaredType, weight: 2},
 +	{name: "copy-parameter", tree: copyParameter, weight: 1},

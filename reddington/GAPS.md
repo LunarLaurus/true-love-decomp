@@ -553,3 +553,12 @@ Those four shapes are the next `adopt` gaps.
 | 0x41e43e | a block of another function; the tools read it as that function's code |
 | 0x426ee0 to 0x427868 (13 entries of 13 bytes or less) | unwind pieces that the compiler writes; the gate proves them with their parent function |
 
+
+## A structure one field too long hid a match (patch 0052)
+
+A draft sizes a local structure from the room in the frame and can put one field too many. Every slot then moves, and
+`search` had no rewrite for it. `0x41ec38`, `0x41ea6c` and `0x41f108` each matched once the field was taken off by hand.
+`reddington/patches/0052` adds the `struct-tail` rewrite (unused last field named `unk...` only).
+
+Still wanted, seen the same day: `map` could read the catch tables, so that a catch block is not listed as a function of
+its own (`0x41f0f8`, `0x426582`), and `draft` could write the `try`/`catch` around it.

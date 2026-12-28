@@ -465,8 +465,8 @@ written free when the original was a member. The sign: the original keeps `ecx` 
 untouched to the next call, and allocates the next register instead (`edx` where the draft uses `ecx`). One function
 went from 30 wrong bytes to a match by becoming a member. Wanted: a rewrite, or a hint beside DISTANCE.
 
-## `sweep` throws away the nearest spelling
+## `sweep --any-meaning` drops near misses, even safe ones
 
-`search` writes the nearest spelling of each unsolved function to `<out>/nearest`, but `sweep` reports that the
-search distance fell and keeps only accepted sources. Running `search` on the sweep's `open1.toml` recovered a
-spelling that the gate ranked nearer. Wanted: `sweep` keeps a draft whose DISTANCE improved.
+With `--any-meaning`, `sweep` keeps only accepted sources, because a near miss may no longer do what the function does.
+Running `search` on the sweep's `open1.toml` and reading `<out>/nearest` by hand recovered a spelling that was safe and
+that the gate ranked nearer. Wanted: `sweep` lists such drafts for a person to check.

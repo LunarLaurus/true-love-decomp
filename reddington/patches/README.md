@@ -33,4 +33,8 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0026 | `count-down` rewrite: a counting loop counts its bound down (pattern read from decompiler output) |
 | 0027 | `sweep`: search and keep over every open source; `keep` carries the source's notes over |
 
+`v0.98.0-local.patch` is the whole local change set on top of upstream v0.98.0 as one diff: everything in the numbered
+patches, the type learning of `adopt` (`--learn`), and the `keep` and search fixes. The numbered patches apply to the
+older base they were written on.
+
 The patches change Reddington code, which is under the Apache License 2.0.

@@ -398,3 +398,11 @@ of them today.
 - registers only (order 0, size 0): 2: 0x00413960 (2 of 286 bytes), 0x00402680 (8 of 186 bytes)
 - right size, some order differences (order 1 to 10): 6: 0x00408600 (8 of 172 bytes), 0x0040c9c0 (6 of 616 bytes), 0x0041caf0 (30 of 119 bytes), 0x00410e00 (31 of 356 bytes), 0x00402190 (26 of 276 bytes), 0x004105d0 (30 of 76 bytes)
 - further: 50
+
+## `keep` measured the kept source with the candidate's switches
+
+`keep` built one function row from the candidate and gated both sources with it. A candidate under other switches, or
+without the `SYMBOL:` line, made the kept source measure far off, so a worse candidate replaced it. Attempts were lost
+that way here: offering every version in the history back to the fixed `keep` recovered about twenty functions.
+Fixed in the local patch: the kept source is measured as its own header says, and `keep` refuses a candidate for
+another address.

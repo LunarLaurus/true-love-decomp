@@ -1,6 +1,6 @@
 // 0x0040b070 OPEN flags=/O2 size=2256 behind=48
 // OPEN: first difference: byte 399 (address 0x0040b1ff) differs.
-// DISTANCE order=24 size=15 slots=0 regs_local=0 regs_eval=0 bytes=106
+// DISTANCE order=20 size=15 slots=0 regs_local=0 regs_eval=8 bytes=152
 // Tried: hand-written spellings, then reddington-x86gate unjump.
 typedef struct S1 S1;
 typedef struct S2 S2;
@@ -54,6 +54,13 @@ extern unsigned char g_0040b940[];
 extern S22 *g_00430af4;
 
 inline int Word(const unsigned char *p)
+{
+    int w;
+    ((unsigned char *)&w)[1] = p[0];
+    ((unsigned char *)&w)[0] = p[1];
+    return w;
+}
+inline int WordA(unsigned char *p)
 {
     int w;
     ((unsigned char *)&w)[1] = p[0];
@@ -301,10 +308,18 @@ int S2::fn_0040b070(void)
     case 0x20: {
         loc224.f0 = Word(&this->f1054->f0);
         this->f1054 = (S1 *)((int)this->f1054 + 2);
-        loc212.f0 = Word(&this->f1054->f0);
-        this->f1054 = (S1 *)((int)this->f1054 + 2);
-        loc240.f0 = Word(&this->f1054->f0);
-        this->f1054 = (S1 *)((int)this->f1054 + 2);
+        {
+            int w;
+            ((unsigned char *)&w)[1] = this->f1054->f0;
+            this->f1054 = (S1 *)((int)this->f1054 + 2);
+            ((unsigned char *)&w)[0] = ((unsigned char *)this->f1054)[-1];
+            loc212.f0 = w;
+        }
+        {
+            unsigned char *p = &this->f1054->f0;
+            this->f1054 = (S1 *)((int)this->f1054 + 2);
+            loc240.f0 = Word(p);
+        }
         this->f10->fn_0040eef0(&loc224);
         this->f10->fn_0040eef0(&loc212);
         this->f10->fn_0040eef0(&loc240);
@@ -320,10 +335,18 @@ int S2::fn_0040b070(void)
     case 0x1d: {
         loc216.f0 = Word(&this->f1054->f0);
         this->f1054 = (S1 *)((int)this->f1054 + 2);
-        loc220.f0 = Word(&this->f1054->f0);
-        this->f1054 = (S1 *)((int)this->f1054 + 2);
-        loc240.f0 = Word(&this->f1054->f0);
-        this->f1054 = (S1 *)((int)this->f1054 + 2);
+        {
+            int w;
+            ((unsigned char *)&w)[1] = this->f1054->f0;
+            this->f1054 = (S1 *)((int)this->f1054 + 2);
+            ((unsigned char *)&w)[0] = ((unsigned char *)this->f1054)[-1];
+            loc220.f0 = w;
+        }
+        {
+            unsigned char *p = &this->f1054->f0;
+            this->f1054 = (S1 *)((int)this->f1054 + 2);
+            loc240.f0 = Word(p);
+        }
         this->f10->fn_0040eef0(&loc216);
         this->f10->fn_0040eef0(&loc220);
         this->f10->fn_0040eef0(&loc240);

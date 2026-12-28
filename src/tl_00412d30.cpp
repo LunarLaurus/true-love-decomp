@@ -1,7 +1,7 @@
 // 0x00412d30 OPEN flags=/O2 size=904
 // SYMBOL: ?fn_00412d30@S4@@QAEXEHPAUtagPOINT@@PAUtagSIZE@@H0HHH@Z
 // OPEN: does not match yet.
-// DISTANCE order=102 size=111 slots=73 regs_local=72 regs_eval=25 bytes=715
+// DISTANCE order=96 size=109 slots=77 regs_local=66 regs_eval=24 bytes=721
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // Tile dissolve: copies a picture in square tiles picked at random, leaving out the key colour. Names are guesses.
 struct tagPOINT { long x, y; };
@@ -37,8 +37,10 @@ void S4::fn_00412d30(unsigned char key, int from, tagPOINT* fromPos, tagSIZE* si
     int per = 1;
     if (level > 3)
         level = 3;
-    while (level > 0)
+    while (1)
     {
+        if (level <= 0)
+            break;
         per *= 2;
         level--;
     }
@@ -52,10 +54,7 @@ void S4::fn_00412d30(unsigned char key, int from, tagPOINT* fromPos, tagSIZE* si
             for (int i = 0; i < count; i++)
                 tiles[i] = 1;
             int delay;
-            if (!speed)
-                delay = count * 17;
-            else
-                delay = speed * 17;
+            delay = speed ? speed * 17 : count * 17;
             unsigned long start = timeGetTime();
             int pitch = surfaces[0]->head->width;
             int row = pitch * tile;

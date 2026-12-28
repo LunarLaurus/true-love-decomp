@@ -1,6 +1,6 @@
 // 0x004127b0 OPEN flags=/O2 size=724
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=128 size=10 slots=0 regs_local=33 regs_eval=21 bytes=535
+// DISTANCE order=128 size=10 slots=0 regs_local=31 regs_eval=23 bytes=535
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // GATE: size differs: the object's function "?fn_004127b0@S4@@QAEXXZ; DISTANCE order=134 size=4 slots=0 regs_local=33 regs_eval=21 bytes=541
@@ -130,8 +130,8 @@ L00412988:
                 loc16.fc = 0 + this->f247c;
                 UpdateWindow(this->f1c);
             }
-            v5 += v27;
             v29 += 1;
+            v5 += v27;
         } while (v29 < v4);
     }
     if (this->f2464 == 0) {

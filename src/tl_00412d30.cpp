@@ -1,8 +1,8 @@
 // 0x00412d30 OPEN flags=/O2 size=904
 // SYMBOL: ?fn_00412d30@S@@QAEXDHPAUPOINT@@PAUSIZE@@H0HHH@Z
 // OPEN: first difference: size differs: the object's function "?fn_00412d30@S@@QAEXDHPAUPOINT@@PAUSIZE@@H0HHH@Z" is 864 bytes, declared 904.
+// DISTANCE order=224 size=38 slots=1 regs_local=47 regs_eval=13 bytes=783
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
-// DISTANCE order=224 size=42 slots=1 regs_local=47 regs_eval=13 bytes=759
 struct POINT { long x, y; };
 struct SIZE { long cx, cy; };
 struct RECT { long left, top, right, bottom; };
@@ -78,9 +78,9 @@ void S::fn_00412d30(char key, int source, POINT* from, SIZE* size, int level, PO
             ;
         for (int j = 0; j < cell; j++)
         {
-            int pick = fn_00415483() % (count - j - i) + 1;
-            int n = 0;
             int k;
+            int n = 0;
+            int pick = fn_00415483() % (count - j - i) + 1;
             for (k = 0; k < count; k++)
                 if (pending[k] && ++n == pick)
                     break;

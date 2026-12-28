@@ -1,8 +1,7 @@
 // 0x00413110 OPEN flags=/O2 size=323
-// OPEN: first difference: byte 2 (address 0x00413112) differs
-// DISTANCE order=16 size=8 slots=0 regs_local=13 regs_eval=4 bytes=174
-// An earlier attempt in git history has the exact size and 25 wrong bytes but a worse order (22); the gate ranks order first.
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// OPEN: the stack frame is four bytes larger and two register clears are swapped.
+// DISTANCE order=16 size=0 slots=0 regs_local=0 regs_eval=4 bytes=10
+// Tried: hand-written loop, declaration and address spellings.
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
 struct tagRECT { long left, top, right, bottom; };
@@ -42,22 +41,24 @@ struct S
 void S::fn_00413110()
 {
     int pick = rand() % (64 - g_00430b2c) + 1;
+    int i = 0;
     int found = 0;
-    int i;
-    for (i = 0; i < 64; i++) {
+    do {
         if (left[i])
             found++;
         if (found == pick)
             break;
-    }
+    } while (++i < 64);
     left[i] = 0;
     int column = i % 8;
     int line = i / 8;
     int pitch = fbd8->head->width;
     unsigned char* to = fbd8->bits + (at.y + line) * pitch + at.x + column;
-    for (int y = line; y < size.cy; y += 8) {
-        for (int x = column; x < size.cx; x += 8)
-            to[x - column] = 0;
+    int x, y;
+    for (y = line; y < size.cy; y += 8) {
+        unsigned char* p = to;
+        for (x = column; x < size.cx; x += 8, p += 8)
+            *p = 0;
         to += pitch * 8;
     }
     CRect area(at, size);

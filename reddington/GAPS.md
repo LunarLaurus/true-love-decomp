@@ -430,3 +430,11 @@ two things were changed together:
 Search rewrites the function under test only, so the first change is out of its reach. A rewrite that names a repeated field
 read inside the inline functions of the same file, or `search` running its rewrites over those bodies too, would cover it.
 Scoring hand-made variants with `score` is cheap (a few hundred in under a minute) and is what found it.
+
+## A wrong data name reads as distance zero
+
+A draft that indexes a table from the wrong base compiles to the right
+instructions, and only the reference differs. `score` printed all-zero
+distance with no reason. The local patch now prints the gate's fault and the
+name that would resolve. 0x4105d0 matched this way. Still open: apply the
+suggested name automatically in `sweep`.

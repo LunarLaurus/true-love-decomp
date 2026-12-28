@@ -1193,10 +1193,10 @@ index 0000000..cf662ad
 +}
 diff --git a/cmd/reddington-x86gate/score.go b/cmd/reddington-x86gate/score.go
 new file mode 100644
-index 0000000..104ffad
+index 0000000..06fdf31
 --- /dev/null
 +++ b/cmd/reddington-x86gate/score.go
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,115 @@
 +package main
 +
 +import (
@@ -1206,7 +1206,9 @@ index 0000000..104ffad
 +	"io"
 +	"os"
 +	"path/filepath"
++	"regexp"
 +	"sort"
++	"strconv"
 +	"strings"
 +
 +	"reddington/internal/adapters/x86/gate"
@@ -1266,6 +1268,10 @@ index 0000000..104ffad
 +			r.rank, r.line = 0, r.line+"SAME"
 +		case v.Distance != nil:
 +			r.rank, r.at, r.line = 1, *v.Distance, r.line+"DIFFERENT; DISTANCE "+v.Distance.String()
++			// Nothing left to measure means the instructions agree and a reference does not, so say which.
++			if *v.Distance == (gate.Distance{}) {
++				r.line += " (" + oneLine(v.Reason) + retargetHint(v.Reason) + ")"
++			}
 +		default:
 +			r.line += "DIFFERENT " + oneLine(v.Reason)
 +		}
@@ -1285,12 +1291,33 @@ index 0000000..104ffad
 +	_, _ = fmt.Fprintf(stdout, "%d open: %d now SAME, %d measured, %d not measured\n", len(rows), count[0], count[1], count[2])
 +	return 0
 +}
++
++// wrongData reads the gate's fault for a data reference whose name carries the address it was guessed to sit at.
++var wrongData = regexp.MustCompile(`to "_?(g_|DAT_)([0-9a-fA-F]{8})": expected address 0x([0-9a-f]{8}), the target \w+ address 0x([0-9a-f]{8})`)
++
++// retargetHint gives the name that would make such a reference right. A table indexed from the wrong base, as in
++// table[i - 7] for a table that starts seven elements later, compiles to the same instructions and misses only here.
++func retargetHint(reason string) string {
++	m := wrongData.FindStringSubmatch(reason)
++	if m == nil {
++		return ""
++	}
++	var n [3]uint64
++	for i := range n {
++		v, err := strconv.ParseUint(m[2+i], 16, 32)
++		if err != nil {
++			return ""
++		}
++		n[i] = v
++	}
++	return fmt.Sprintf("; try %s%08x", m[1], uint32(n[0]+n[2]-n[1]))
++}
 diff --git a/cmd/reddington-x86gate/score_test.go b/cmd/reddington-x86gate/score_test.go
 new file mode 100644
-index 0000000..590170d
+index 0000000..8b244f8
 --- /dev/null
 +++ b/cmd/reddington-x86gate/score_test.go
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,33 @@
 +package main
 +
 +import (
@@ -1312,6 +1339,16 @@ index 0000000..590170d
 +	if got != 0 || len(lines) != 2 || !strings.HasPrefix(lines[0], "src/f.cpp 0x00401000 10 DIFFERENT; DISTANCE order=") ||
 +		lines[1] != "1 open: 0 now SAME, 1 measured, 0 not measured" {
 +		t.Fatalf("exit %d, stdout %q, stderr %q", got, out.String(), errb.String())
++	}
++}
++
++func TestRetargetHintMovesTheNameByTheGap(t *testing.T) {
++	got := retargetHint(`fixup at 0x00401003 to "_g_00500000": expected address 0x004ffff0, the target calls address 0x00500000`)
++	if got != "; try g_00500010" {
++		t.Fatalf("hint %q", got)
++	}
++	if retargetHint("byte 3 differs") != "" {
++		t.Fatal("a byte difference must give no hint")
 +	}
 +}
 diff --git a/cmd/reddington-x86gate/search.go b/cmd/reddington-x86gate/search.go

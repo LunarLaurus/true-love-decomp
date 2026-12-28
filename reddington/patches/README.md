@@ -30,5 +30,7 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0023 | `share-tail` also gives each arm of an `if`/`else` its own copy of a guarded statement that follows |
 | 0024 | `keep` leaves a source in place when the candidate would drop another match the source claims |
 | 0025 | `decompile`: candidates for unmatched functions from Ghidra's console decompiler, built from its source |
+| 0026 | `count-down` rewrite: a counting loop counts its bound down (pattern read from decompiler output) |
+| 0027 | `sweep`: search and keep over every open source; `keep` carries the source's notes over |
 
 The patches change Reddington code, which is under the Apache License 2.0.

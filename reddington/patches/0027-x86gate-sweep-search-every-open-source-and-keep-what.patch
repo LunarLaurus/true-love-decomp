@@ -1,0 +1,254 @@
+From 793f9caefd04e99f8dfbe909bc2fc1543dbb5f8d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:27:01 +0000
+Subject: [PATCH 27/27] x86gate sweep: search every open source and keep what
+ improves; keep carries the notes over
+
+---
+ cmd/reddington-x86gate/keep.go                |  28 +++-
+ cmd/reddington-x86gate/keep_test.go           |   7 +
+ cmd/reddington-x86gate/main.go                |   2 +
+ cmd/reddington-x86gate/sweep.go               | 124 ++++++++++++++++++
+ docs/X86-GATE.md                              |   8 ++
+ .../common/.claude/skills/reddington/SKILL.md |   1 +
+ 6 files changed, 169 insertions(+), 1 deletion(-)
+ create mode 100644 cmd/reddington-x86gate/sweep.go
+
+diff --git a/cmd/reddington-x86gate/keep.go b/cmd/reddington-x86gate/keep.go
+index cb263cc..ff0e36c 100644
+--- a/cmd/reddington-x86gate/keep.go
++++ b/cmd/reddington-x86gate/keep.go
+@@ -111,7 +111,7 @@ func runKeep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 	if !keep {
+ 		return 1
+ 	}
+-	if err := os.WriteFile(*into, []byte(keptText(string(fresh), after, *note)), 0o644); err != nil { //nolint:gosec // G306: a source
++	if err := os.WriteFile(*into, []byte(keptText(withNotes(string(fresh), string(old)), after, *note)), 0o644); err != nil { //nolint:gosec // G306: a source
+ 		return fail(err)
+ 	}
+ 	written = true
+@@ -146,6 +146,32 @@ func lostClaims(old, fresh string, own uint32) []string {
+ 	return lost
+ }
+ 
++// withNotes adds to the candidate the comment lines at the head of the kept source that it lacks: what was tried and what
++// was guessed. A search writes its result without them.
++func withNotes(fresh, old string) string {
++	var notes []string
++	for i, l := range strings.Split(old, "\n") {
++		if !strings.HasPrefix(l, "//") {
++			break
++		}
++		if i == 0 || keepHeader.MatchString(l) || strings.HasPrefix(l, "// SYMBOL:") || strings.HasPrefix(l, "// OPEN:") ||
++			strings.HasPrefix(l, "// DISTANCE ") || strings.Contains(fresh, l+"\n") {
++			continue
++		}
++		notes = append(notes, l)
++	}
++	if len(notes) == 0 {
++		return fresh
++	}
++	lines := strings.Split(fresh, "\n")
++	at := 1
++	for at < len(lines) && (strings.HasPrefix(lines[at], "// SYMBOL:") || strings.HasPrefix(lines[at], "// OPEN:") ||
++		strings.HasPrefix(lines[at], "// DISTANCE ")) {
++		at++
++	}
++	return strings.Join(slices.Insert(lines, at, notes...), "\n")
++}
++
+ // keptFunction reads the function a candidate describes from its own header.
+ func keptFunction(text, into string) (gate.Function, error) {
+ 	first, _, _ := strings.Cut(text, "\n")
+diff --git a/cmd/reddington-x86gate/keep_test.go b/cmd/reddington-x86gate/keep_test.go
+index 5817058..2bd8f45 100644
+--- a/cmd/reddington-x86gate/keep_test.go
++++ b/cmd/reddington-x86gate/keep_test.go
+@@ -84,3 +84,10 @@ func TestKeepDoesNotDropAnotherMatch(t *testing.T) {
+ 		t.Fatalf("exit %d, stdout %q, stderr %q, kept %q", got, out, errText, text)
+ 	}
+ }
++
++func TestKeepCarriesTheNotesOfTheSourceItReplaces(t *testing.T) {
++	got := withNotes(keptHead+"int f() { return 0; }\n", keptHead+"// OPEN: old\n// Tried: casts\nint f() { return 1; }\n")
++	if want := keptHead + "// Tried: casts\nint f() { return 0; }\n"; got != want {
++		t.Fatalf("got %q", got)
++	}
++}
+diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
+index 2b4f8ba..0b71ddc 100644
+--- a/cmd/reddington-x86gate/main.go
++++ b/cmd/reddington-x86gate/main.go
+@@ -59,6 +59,8 @@ func run(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 			return runAsm(args[1:], stdout, stderr)
+ 		case "decompile":
+ 			return runDecompile(args[1:], stdout, stderr)
++		case "sweep":
++			return runSweep(args[1:], stdout, stderr, runner)
+ 		case "draft":
+ 			return runDraft(args[1:], stdout, stderr)
+ 		case "port":
+diff --git a/cmd/reddington-x86gate/sweep.go b/cmd/reddington-x86gate/sweep.go
+new file mode 100644
+index 0000000..a980cd9
+--- /dev/null
++++ b/cmd/reddington-x86gate/sweep.go
+@@ -0,0 +1,124 @@
++package main
++
++import (
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"strconv"
++	"strings"
++
++	"reddington/internal/adapters/x86/gate"
++)
++
++// runSweep runs search over every open source of a folder and keeps what came of it: the list is made from the sources'
++// own headers, only rewrites that keep the meaning are used, and each result goes through keep. A new rewrite reaches a
++// whole project in one command. Every argument but --sources, --out and --passes is handed to search and keep.
++func runSweep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
++	fail := func(err error) int { return usageError(stderr, "sweep: "+err.Error()) }
++	own := map[string]string{"--sources": "", "--out": "", "--passes": "1"}
++	var shared, searching []string
++	for i := 0; i < len(args); i++ {
++		if _, mine := own[args[i]]; mine && i+1 < len(args) {
++			own[args[i]] = args[i+1]
++			i++
++			continue
++		}
++		// These say how to search; keep does not take them.
++		if (args[i] == "--tries" || args[i] == "--seed" || args[i] == "--furthest" || args[i] == "--table") && i+1 < len(args) {
++			searching = append(searching, args[i], args[i+1])
++			i++
++			continue
++		}
++		shared = append(shared, args[i])
++	}
++	dir, out := own["--sources"], own["--out"]
++	passes, err := strconv.Atoi(own["--passes"])
++	if dir == "" || out == "" || err != nil || passes < 1 {
++		return fail(fmt.Errorf("needs --sources, --out and a --passes of 1 or more"))
++	}
++	if err := os.Mkdir(out, 0o750); err != nil {
++		return fail(err)
++	}
++	matched, nearerCount := 0, 0
++	for pass := 1; pass <= passes; pass++ {
++		list, open, err := openList(dir)
++		if err != nil {
++			return fail(err)
++		}
++		if open == 0 {
++			break
++		}
++		file := filepath.Join(out, fmt.Sprintf("open%d.toml", pass))
++		if err := os.WriteFile(file, []byte(list), 0o600); err != nil {
++			return fail(err)
++		}
++		found := filepath.Join(out, fmt.Sprintf("pass%d", pass))
++		search := append([]string{"--functions", file, "--out", found, "--keep-meaning"}, shared...)
++		search = append(search, searching...)
++		if code := runSearch(append(search, "--seed", strconv.Itoa(pass)), stdout, stderr, runner); code > 1 {
++			return code
++		}
++		kept := 0
++		for _, sub := range []string{"accepted", "nearest"} {
++			files, err := filepath.Glob(filepath.Join(found, sub, "*.c*"))
++			if err != nil {
++				return fail(err)
++			}
++			for _, f := range files {
++				var said strings.Builder
++				into := filepath.Join(dir, filepath.Base(f))
++				if _, err := os.Stat(into); err != nil {
++					continue
++				}
++				if runKeep(append([]string{"--candidate", f, "--into", into}, shared...), &said, stderr, runner) != 0 {
++					continue
++				}
++				kept++
++				if strings.HasPrefix(said.String(), "KEPT match") {
++					matched++
++				} else {
++					nearerCount++
++				}
++				_, _ = fmt.Fprintf(stdout, "%s %s", filepath.ToSlash(into), said.String())
++			}
++		}
++		if kept == 0 {
++			break
++		}
++	}
++	_, _ = fmt.Fprintf(stdout, "sweep: %d newly match, %d came nearer\n", matched, nearerCount)
++	return 0
++}
++
++// openList is the function list of the sources of dir whose header says OPEN, and how many it holds.
++func openList(dir string) (string, int, error) {
++	paths, err := filepath.Glob(filepath.Join(dir, "*.c*"))
++	if err != nil {
++		return "", 0, err
++	}
++	var b strings.Builder
++	open := 0
++	for _, path := range paths {
++		raw, err := os.ReadFile(path) //nolint:gosec // G304: a source of the folder the caller names
++		if err != nil {
++			return "", 0, err
++		}
++		first, _, _ := strings.Cut(string(raw), "\n")
++		if m := keepHeader.FindStringSubmatch(first); m == nil || m[2] != "OPEN" {
++			continue
++		}
++		fn, err := keptFunction(string(raw), path)
++		if err != nil {
++			return "", 0, fmt.Errorf("%s: %w", path, err)
++		}
++		symbol := fn.Symbol
++		if symbol == "" {
++			symbol = fmt.Sprintf("fn_%08x", fn.Address)
++		}
++		open++
++		fmt.Fprintf(&b, "[[function]]\nname = %q\nsymbol = %q\nsource = %q\naddress = \"0x%08x\"\nsize = %d\nflags = %q\n\n",
++			fn.Name, symbol, fn.Source, fn.Address, fn.Size, fn.Flags)
++	}
++	return b.String(), open, nil
++}
+diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
+index 372239e..84631ea 100644
+--- a/docs/X86-GATE.md
++++ b/docs/X86-GATE.md
+@@ -569,6 +569,14 @@ candidate's header, so no function list is needed.
+ that now say `SAME` before all others. No function list is needed. Run it after a new release of Reddington or a change
+ to a shared header.
+ 
++## `sweep`: try everything on every open function
++
++`sweep --sources src --out <new folder> [--passes N]` with the switches of `search` builds the list from the headers of the
++open sources, runs `search --keep-meaning` over all of them and puts each result through `keep`, which carries the notes
++at the head of the old source over. It goes on for up to `--passes` passes while something comes nearer. Run it after
++adding a rewrite: the pattern then reaches the whole project at once. Read what it kept before committing; a rewrite that
++keeps the meaning by its own rules can still spell it in a way no person would.
++
+ ## `diff`: the two sides as instructions
+ 
+ `diff --candidate src/f.cpp` compiles the source as the gate does and prints the target's instructions (`-`) beside the
+diff --git a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+index 07e0cee..65577a5 100644
+--- a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
++++ b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+@@ -31,6 +31,7 @@ section the first time you use a command in a session.
+ | find the matched source to learn from | `similar` |
+ | get a first source for any other function | `draft` |
+ | get candidates from Ghidra's decompiler where `draft` falls short | `decompile` |
++| try the search on every open source and keep what improves | `sweep` |
+ | find handwritten functions and write their assembler sources | `asm` |
+ | turn a draft that is close into a match (the permuter) | `search` |
+ | write a draft again with fewer gotos, doing the same | `unjump` |
+-- 
+2.43.0
+

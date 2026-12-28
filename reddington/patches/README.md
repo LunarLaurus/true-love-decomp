@@ -49,6 +49,7 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0042 | x86gate: adopt names calls through import slots and declares names it cannot place |
 | 0043 | docs: what adopt does with Ghidra's text |
 | 0044 | permute: gofmt the search test |
+| 0045 | `draft --learn`: calls follow the declarations of the matched sources |
 
 0028 onwards apply in order on upstream v0.98.0 with 0001 to 0027 merged into it, one patch per gap.
 

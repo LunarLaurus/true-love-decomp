@@ -397,6 +397,60 @@ index 0000000..d9bd1fb
 +	}
 +	return 1
 +}
+diff --git a/cmd/reddington-x86gate/draft.go b/cmd/reddington-x86gate/draft.go
+index 55fd6d0..66adf14 100644
+--- a/cmd/reddington-x86gate/draft.go
++++ b/cmd/reddington-x86gate/draft.go
+@@ -16,6 +16,7 @@ import (
+ 	"reddington/internal/adapters/x86/lift"
+ 	"reddington/internal/adapters/x86/pe"
+ 	"reddington/internal/csrc"
++	"reddington/internal/foreign"
+ 	"reddington/internal/permute"
+ 	"reddington/internal/settings"
+ )
+@@ -33,6 +34,8 @@ func runDraft(args []string, stdout, stderr io.Writer) int {
+ 	prefix := set.String(settings.ScaffoldPrefix)
+ 	switches := set.List(settings.X86SwitchSets)
+ 	compiler := set.String(settings.X86Compiler)
++	var learn string
++	fs.StringVar(&learn, "learn", "", "a folder of the project's sources; calls follow the declarations of those that match")
+ 	fail := func(err error) int { return usageError(stderr, "draft: "+err.Error()) }
+ 	if err := set.Parse(args); err != nil {
+ 		return fail(err)
+@@ -96,6 +99,11 @@ func runDraft(args []string, stdout, stderr io.Writer) int {
+ 	if dialect.StackThis {
+ 		options = append(options, draft.StackThis())
+ 	}
++	known, err := declaredCalls(learn)
++	if err != nil {
++		return fail(err)
++	}
++	options = append(options, draft.Declared(known))
+ 	prog := draft.NewProgram(img, starts, slots, fast, options...)
+ 	if err := os.MkdirAll(filepath.Join(*out, "src"), 0o750); err != nil {
+ 		return fail(err)
+@@ -302,3 +310,20 @@ func withStructure(files []*csrc.File) []string {
+ 	}
+ 	return out
+ }
++
++// declaredCalls is how the matched sources under dir say their functions are called.
++func declaredCalls(dir string) (map[uint32]draft.Known, error) {
++	learned, err := learnFrom(dir)
++	if err != nil {
++		return nil, err
++	}
++	out := map[uint32]draft.Known{}
++	for _, s := range foreign.NewHeader(learned).Signatures() {
++		if s.Convention == "__fastcall" {
++			continue // which arguments take registers depends on their types
++		}
++		out[s.Address] = draft.Known{Object: s.Convention == "__thiscall", Stack: len(s.Params),
++			Pops: s.Convention != "__cdecl"}
++	}
++	return out, nil
++}
 diff --git a/cmd/reddington-x86gate/ghidra.go b/cmd/reddington-x86gate/ghidra.go
 new file mode 100644
 index 0000000..d6f869d
@@ -1842,7 +1896,7 @@ index 2018085..6e27760 100644
  | `choose-value` | `((a != 3) - 1 & -4) + 6` as `a != 3 ? 6 : 2` |
  | `test-copy` | `while (p) { q = p; ... }` as `while ((q = p) != 0) { ... }` |
 diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
-index e203c81..70cef75 100644
+index e203c81..a012a6e 100644
 --- a/docs/X86-GATE.md
 +++ b/docs/X86-GATE.md
 @@ -159,6 +159,9 @@ it checks (a Borland exception table points to its type descriptors):
@@ -1855,7 +1909,17 @@ index e203c81..70cef75 100644
  ## Include directories, whole-file modules and code behind a function
  
  - `--include-dir DIR` (repeatable) adds a header directory to the compile, before the compiler's own. It must be a relative path
-@@ -486,6 +489,22 @@ how the program's functions are called: arguments on the stack, an object in `ec
+@@ -448,6 +451,9 @@ that does not equal the original), `0`.
+ 
+ ## `draft`: write a first source from the machine code
+ 
++`--learn DIR` makes calls follow the declarations of the matched sources under `DIR`: a method is called on its object even
++where its code never reads `ecx`, and takes as many arguments as it is declared with.
++
+ `draft` reads every function of the table that the function list does not hold and writes it as plain C, so that `search`
+ has something to start from. Both together match functions without a person or a model:
+ 
+@@ -486,6 +492,22 @@ how the program's functions are called: arguments on the stack, an object in `ec
  - Drafts come from the program's code. Whether they may be published is for the project to decide, as for any decompiler's output;
    what `search` accepts is a source that a person can read and change.
  
@@ -1878,7 +1942,7 @@ index e203c81..70cef75 100644
  ## `search`: find the spelling that matches
  
  What an optimising compiler writes depends on how the source says it: the order of two statements, a value kept in a variable
-@@ -585,6 +604,9 @@ reddington-x86gate search ... --functions near/functions.toml --shake 6000 --out
+@@ -585,6 +607,9 @@ reddington-x86gate search ... --functions near/functions.toml --shake 6000 --out
  Somebody may have published a decompilation of the same program that does not build: a decompiler's output with names and types
  put in. `adopt` makes sources of it that `port` and `search` take:
  
@@ -1888,7 +1952,7 @@ index e203c81..70cef75 100644
  ```sh
  reddington-x86gate adopt --target <exe> --functions .reddington/functions.toml --table tables/functions.csv \
    --from ../other/src --types ../other/types.h --flags "/O2" --out adopted
-@@ -641,6 +663,55 @@ batches. The two are not made one here, since that would change what a run witho
+@@ -641,6 +666,55 @@ batches. The two are not made one here, since that would change what a run witho
  as a name for `int` that its headers define and has it as a type from 5.0. `msc-5.1`, `msc-6.0` and `quickc` are filed under the
  `msvc` family but are Microsoft C compilers, and name the `msc` dialect.
  
@@ -2104,10 +2168,45 @@ index 438bc7c..81d0586 100644
  	case constant, global, function, parameter, variable, frame, saved:
  		return v
 diff --git a/internal/adapters/x86/draft/program.go b/internal/adapters/x86/draft/program.go
-index 432f2fd..f9ea696 100644
+index 432f2fd..c817a79 100644
 --- a/internal/adapters/x86/draft/program.go
 +++ b/internal/adapters/x86/draft/program.go
-@@ -395,6 +395,8 @@ func touches(x *inst) (reads, writes set) {
+@@ -19,6 +19,34 @@ type Option func(*Program)
+ // in ecx.
+ func StackThis() Option { return func(p *Program) { p.stackThis = true } }
+ 
++// Known says how a function is called, as the project's own declaration of it has it.
++type Known struct {
++	Object bool // it is a method: its object arrives in ecx
++	Stack  int  // arguments on the stack
++	Pops   bool // it takes them off the stack itself
++}
++
++// Declared tells the drafts how functions are called where the project already says. The code of a function does not
++// show everything: a method that only hands ecx on reads it nowhere.
++func Declared(known map[uint32]Known) Option {
++	return func(p *Program) {
++		for a, k := range known {
++			s := p.calls[a]
++			if s == nil {
++				continue
++			}
++			s.ecx = s.ecx || k.Object && !p.stackThis
++			s.stack = max(s.stack, k.Stack)
++			if s.pops < 0 {
++				s.pops = 0
++				if k.Pops {
++					s.pops = 4 * k.Stack
++				}
++			}
++		}
++	}
++}
++
+ // Image is the program the drafts are read from.
+ type Image interface {
+ 	ReadAt(address uint32, n int) ([]byte, error)
+@@ -395,6 +423,8 @@ func touches(x *inst) (reads, writes set) {
  			switch x.Op {
  			case x86asm.CMP, x86asm.TEST, x86asm.PUSH, x86asm.CALL, x86asm.JMP, x86asm.DIV, x86asm.IDIV, x86asm.MUL:
  				dest = false
@@ -2223,6 +2322,25 @@ index 71b1ede..53c9e87 100644
  	default:
  		refuse("operator %s", v.op)
  	}
+diff --git a/internal/adapters/x86/draft/this_test.go b/internal/adapters/x86/draft/this_test.go
+index bbb5d68..007f804 100644
+--- a/internal/adapters/x86/draft/this_test.go
++++ b/internal/adapters/x86/draft/this_test.go
+@@ -58,3 +58,14 @@ func TestAMethodCalledOnTheAddressOfAParameterIsCastToTheClass(t *testing.T) {
+ 		t.Errorf("%s", body)
+ 	}
+ }
++
++// A method that only hands ecx on reads it nowhere; its declaration says it is one, so the caller passes its object.
++func TestADeclaredMethodIsCalledOnTheObjectItsCodeDoesNotShow(t *testing.T) {
++	// call f; mov eax,[ecx]; ret  calls f, which is only a ret
++	code := join2(call(0x401000, 0x401040), []byte{0xc3})
++	declared := Declared(map[uint32]Known{0x401040: {Object: true}})
++	head, body := drafted(t, program(false, map[uint32][]byte{0: code, 0x40: {0xc3}}, declared))
++	if !strings.Contains(body, "->fn_00401040(") && !strings.Contains(body, "fn_00401040(this)") {
++		t.Errorf("%s\n%s", head, body)
++	}
++}
 diff --git a/internal/adapters/x86/draft/value.go b/internal/adapters/x86/draft/value.go
 index 2efcd33..217e6ad 100644
 --- a/internal/adapters/x86/draft/value.go

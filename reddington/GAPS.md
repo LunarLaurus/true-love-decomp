@@ -489,3 +489,7 @@ would close part of that distance, none of which `decompile` or `adopt` does tod
   compiler never writes that sequence, so a lifter could recognise it and write the block.
 - Repeated address arithmetic over a surface is an inline helper in the original.
 - A function that keeps `ecx` for a callee is a member function although it reads no field.
+
+## `draft` did not read what the project declares
+
+Closed by local patch 0045 (`draft --learn`). A callee's convention and argument count came from its code alone.

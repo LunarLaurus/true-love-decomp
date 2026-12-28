@@ -1,10 +1,8 @@
 // 0x00401ca0 OPEN flags=/O2 size=1231
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=157 size=62 slots=21 regs_local=2 regs_eval=90 bytes=1016
+// DISTANCE order=153 size=58 slots=17 regs_local=2 regs_eval=91 bytes=1014
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: Reddington search with --keep-meaning from a hand-written draft.
-// GATE: size differs: the object's function "?fn_00401ca0@S5@@QAEPAU; DISTANCE order=190 size=47 slots=2 regs_local=1 regs_eval=83 bytes=1029
-// GATE: size differs: the object's function "?fn_00401ca0@S5@@QAEPAU; DISTANCE order=192 size=47 slots=2 regs_local=1 regs_eval=83 bytes=1031
 struct Short { short i; };
 typedef struct S1 S1;
 typedef struct S2 S2;
@@ -87,6 +85,7 @@ L00401cfb:
     if ((v12 = GlobalLock(this->f30)) == 0) {
         return 0;
     }
+    this->f2c = 1;
     v5 = -p1->f4->f8;
     v4 = p1->f4->f4;
     v8 = (int)p1->f8;

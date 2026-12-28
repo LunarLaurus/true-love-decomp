@@ -1,122 +1,92 @@
 // 0x00412a90 OPEN flags=/O2 size=564
-// OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=108 size=42 slots=21 regs_local=47 regs_eval=7 bytes=423
+// SYMBOL: ?fn_00412a90@S4@@QAEXEHPAUtagPOINT@@PAUtagSIZE@@H0E@Z
+// OPEN: does not match yet.
+// DISTANCE order=76 size=31 slots=30 regs_local=13 regs_eval=22 bytes=401
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // GATE: size differs: the object's function "?fn_00412a90@S4@@QAEXDH; DISTANCE order=128 size=36 slots=8 regs_local=45 regs_eval=5 bytes=429
+// Dissolve: copies a rectangle between two surfaces one cell of an 8 by 8 pattern at a time, in random order,
+// leaving out the key colour. Names are guesses.
 #include <string.h>
-typedef struct S1 S1;
-typedef struct S2 S2;
-typedef struct S3 S3;
-typedef struct S4 S4;
-typedef struct S5 S5;
-typedef struct S6 S6;
-typedef struct S7 S7;
-typedef struct S8 S8;
-typedef struct S9 S9;
-typedef struct S10 S10;
-struct S1 { int f0; int f4; };
-struct S2 { unsigned char f0; };
-struct S3 { int unk0; int unk4; int f8; };
-struct S4 { int unk0; int unk4; int unk8; int unkc; int unk10; int unk14; int unk18; int f1c; int unk20[750]; S7 *fbd8; void fn_00412a90(char, int, S5 *, S1 *, int, S6 *, int); };
-struct S5 { int f0; int f4; };
-struct S6 { int f0; int f4; };
-struct S7 { int unk0; S8 *f4; };
-struct S8 { int unk0; int f4; };
-struct S9 { int unk0; int unk4; int f8; };
-struct S10 { int f0; int f4; int f8; int fc; };
-unsigned char fn_00415483(void);
-extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, S10 *, int);
-extern "C" __declspec(dllimport) char __stdcall UpdateWindow(int);
-extern "C" __declspec(dllimport) int timeGetTime(void);
-
-void S4::fn_00412a90(char p1, int p2, S5 *p3, S1 *p4, int p5, S6 *p6, int p7)
+struct tagPOINT { long x, y; };
+struct tagSIZE { long cx, cy; };
+struct tagRECT { long left, top, right, bottom; };
+struct CRect : public tagRECT
 {
-    int v10;
-    int v9;
-    int v7;
-    int v3;
-    int v51;
-    S1 *v5;
-    int v15;
-    int v2;
-    S10 loc16;
-    int v6;
-    int v54;
-    S2 *v46;
-    int v4;
-    int v23;
-    unsigned int v0;
-    int v26;
-    S1 *v19;
-    int v42;
-    int v8;
-    int v50;
-    int v56;
-    S2 *v38;
-    int v1;
-    int v33;
+    CRect(tagPOINT p, tagSIZE s) { right = (left = p.x) + s.cx; bottom = (top = p.y) + s.cy; }
+};
+int fn_00415483(void);
+extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const tagRECT*, int);
+extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
+extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
+struct Head { int size; int width; };
+struct Surface { int f0; Head* head; unsigned char* bits; };
+struct S4
+{
+    char pad0[0x1c];
+    void* hwnd;
+    char pad20[0xbb8];
+    Surface* surfaces[1];
+    char padbdc[0x2490 - 0xbdc];
+    unsigned char left[64];
+    void fn_00412a90(unsigned char key, int from, tagPOINT* fromPos, tagSIZE* size, int to, tagPOINT* toPos,
+        unsigned char speed);
+};
 
-    if (!(!*((int *)this + p2 + 758) || !*((int *)this + p5 + 758))) {
-        memset((void *)((int)this + 0x2490), 1, 0x40);
-        if ((char)p7 == 0) {
-            v1 = 0x440;
-            goto L00412af7;
-L00412b27:
-            ;
-        } else {
-            v1 = (p7 & 0xff) * 16 + (p7 & 0xff);
-L00412af7:
-            v8 = this->fbd8->f4->f4;
-        }
-        while (timeGetTime() < (((unsigned int)p7 >> 6) + timeGetTime())) {
-        }
-        v2 = fn_00415483();
-        v15 = 0;
-        v9 = 0;
-        do {
-            if (((char *)v9)[(int)this + 9360]) {
-                v15 = v15 + 1;
-            }
-        } while (((0 % 0x40 + 1) != 0) && (++v9 < 0x40));
-        ((char *)v9 + (int)this)[9360] = 0;
-        if ((int)(v19 = (S1 *)(v9 & -0x7ffffff9)) < 0) {
-            v19 = (S1 *)((-8 | ((int)v19 - 1)) + 1);
-        }
-        v5 = p4;
-        p4 = v19;
-        v0 = v9 / 8;
-        v10 = (v23 = v8 * (v9 / 8)) + (short)v19;
-        v38 = (S2 *)((v26 = p3->f4) * v8 + ((S9 *)((int *)this)[p2 + 758])->f8 + p3->f0 + v10);
-        if ((v9 / 8) < v5->f4) {
-            for (v33 = -(v8 << 3), (v4 = p6->f4 * v8 + ((S3 *)((int *)this)[p5 + 758])->f8 + p6->f0 + v10, v50 = (int)p4 - (int)v38); 1; v38 += v51, v4 += v51) {
-                if ((int)p4 < v5->f0) {
-                    v42 = v4 - (int)v38;
-                    v46 = v38;
-                    do {
-                        ((char *)v46)[v42] = ((char *)v46)[v42];
-                    } while ((v50 + (int)(v46 += 8)) < v5->f0);
-                }
-                v50 += v33;
-                v0 += 8;
-                v51 = v8 << 3;
-                if (v0 >= v5->f4) {
+void S4::fn_00412a90(unsigned char key, int from, tagPOINT* fromPos, tagSIZE* size, int to, tagPOINT* toPos,
+    unsigned char speed)
+{
+    if (surfaces[from] && surfaces[to])
+    {
+        memset(left, 1, 64);
+        int delta;
+        if (!speed)
+            delta = 0x440;
+        else
+            delta = speed * 17;
+        unsigned long start = timeGetTime();
+        unsigned long elapsed = 0;
+        int pitch = surfaces[0]->head->width;
+        for (int n = 64; n > 0; n--)
+        {
+            unsigned long until = start + (elapsed >> 6);
+            while (timeGetTime() < until)
+                ;
+            int pick = fn_00415483() % n + 1;
+            int i;
+            int found = 0;
+            for (i = 0; i < 64; i++)
+            {
+                if (left[i])
+                    found++;
+                if (found == pick)
                     break;
-                }
             }
-        }
-        if (p5 == 0) {
-            v54 = v5->f0;
-            v7 = p6->f0;
-            v56 = v5->f4;
-            v3 = p6->f4;
-            UpdateWindow(this->f1c);
-            loc16.f8 = 0 + v7;
-            loc16.fc = v3 + v56;
-            InvalidateRect(this->f1c, &loc16, 1);
-        }
-        p7 += v1;
-        if (--v6 > 0) {
-            goto L00412b27;
+            left[i] = 0;
+            int column = i % 8;
+            int line = i / 8;
+            int offset = pitch * line + column;
+            unsigned char* s = surfaces[from]->bits + fromPos->y * pitch + fromPos->x + offset;
+            unsigned char* d = surfaces[to]->bits + toPos->y * pitch + toPos->x + offset;
+            for (int y = line; y < size->cy; y += 8)
+            {
+                unsigned char* p = s;
+                unsigned char* q = d;
+                for (int x = column; x < size->cx; x += 8)
+                {
+                    *q = *p != key ? *p : *q;
+                    p += 8;
+                    q += 8;
+                }
+                s += pitch * 8;
+                d += pitch * 8;
+            }
+            if (to == 0)
+            {
+                CRect area(*toPos, *size);
+                InvalidateRect(hwnd, &area, 1);
+                UpdateWindow(hwnd);
+            }
+            elapsed += delta;
         }
     }
 }

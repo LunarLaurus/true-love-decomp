@@ -67,6 +67,7 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0060 | `search` reads functions that keep a `HAND-ASSEMBLY` block, and keeps that line in what it writes |
 | 0061 | switch tables are measured as data, and near misses with `behind=N` against the whole extent |
 | 0062 | search reads the pointer-to-member operators `->*` and `.*` |
+| 0063 | search gathers plain locals into a local structure (`gather-locals`), for differences in stack offsets alone |
 
 0028 onwards apply in order on upstream v0.98.0 with 0001 to 0027 merged into it, one patch per gap.
 

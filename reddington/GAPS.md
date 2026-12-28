@@ -636,3 +636,11 @@ by hand on the header line.
 A function that calls through a pointer to member, such as `(this->*handler)(x)`, was refused with `"->*" where ")"
 belongs`, so search, and every rewrite behind it, never ran on it. The tokenizer knew `->*` but the expression parser
 did not. Patch 0062 reads and writes `->*` and `.*`, with a test on made-up source.
+
+## search could not choose which locals sit next to each other (patch 0063)
+
+Several drafts have every instruction and register right and differ only in stack offsets. Reordering declarations does
+not move them: Visual C++ places a plain local by how the function uses it. The members of a local structure get
+neighbouring slots in the order they are declared. Patch 0063 adds the rewrite `gather-locals`, which puts two or three
+scalar locals into one local structure, with a test on made-up source. Done by hand on 0x4055d0, the same idea took
+`slots` from 26 to 20.

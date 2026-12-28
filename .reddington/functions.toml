@@ -3789,6 +3789,14 @@ flags = "/O1 /GX"
 symbol = "??1CCmdTarget@@UAE@XZ"
 
 [[function]]
+name = "tl_0041d278"
+source = "src/tl_0041d278.cpp"
+address = "0x0041d278"
+size = 263
+flags = "/O1 /GX"
+symbol = "?_AfxDispatchCmdMsg@@YGHPAVCCmdTarget@@IHP81@AEXXZPAXIPAUAFX_CMDHANDLERINFO@@@Z"
+
+[[function]]
 name = "tl_0041d37f"
 source = "src/tl_0041d37f.cpp"
 address = "0x0041d37f"

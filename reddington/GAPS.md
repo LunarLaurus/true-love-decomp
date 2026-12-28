@@ -464,3 +464,9 @@ A `__stdcall` function and a member function with the same stack arguments retur
 written free when the original was a member. The sign: the original keeps `ecx` for no visible use, often passing it
 untouched to the next call, and allocates the next register instead (`edx` where the draft uses `ecx`). One function
 went from 30 wrong bytes to a match by becoming a member. Wanted: a rewrite, or a hint beside DISTANCE.
+
+## `sweep` throws away the nearest spelling
+
+`search` writes the nearest spelling of each unsolved function to `<out>/nearest`, but `sweep` reports that the
+search distance fell and keeps only accepted sources. Running `search` on the sweep's `open1.toml` recovered a
+spelling that the gate ranked nearer. Wanted: `sweep` keeps a draft whose DISTANCE improved.

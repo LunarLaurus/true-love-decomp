@@ -1,7 +1,8 @@
 // 0x00413110 OPEN flags=/O2 size=323
-// OPEN: the stack frame is four bytes larger and two register clears are swapped.
-// DISTANCE order=16 size=0 slots=0 regs_local=0 regs_eval=4 bytes=10
-// Tried: hand-written loop, declaration and address spellings.
+// OPEN: the loop instructions are nearer, but the draft is seven bytes off the original size.
+// DISTANCE order=8 size=7 slots=0 regs_local=8 regs_eval=1 bytes=179
+// The previous commit of this file has the exact size and 10 wrong bytes (order=16): start from it for the frame.
+// Tried: hand-written loop, declaration and address spellings; Reddington search.
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
 struct tagRECT { long left, top, right, bottom; };
@@ -50,16 +51,16 @@ void S::fn_00413110()
             break;
     } while (++i < 64);
     left[i] = 0;
-    int column = i % 8;
+    char column = i % 8;
     int line = i / 8;
     int pitch = fbd8->head->width;
     unsigned char* to = fbd8->bits + (at.y + line) * pitch + at.x + column;
-    int x, y;
-    for (y = line; y < size.cy; y += 8) {
+    int x;
+    int y;
+    for (y = line; y < size.cy; to += pitch * 8, y += 8) {
         unsigned char* p = to;
         for (x = column; x < size.cx; x += 8, p += 8)
             *p = 0;
-        to += pitch * 8;
     }
     CRect area(at, size);
     InvalidateRect(m_hWnd, &area, 1);

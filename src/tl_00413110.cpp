@@ -1,7 +1,8 @@
 // 0x00413110 OPEN flags=/O2 size=323
 // OPEN: the stack frame is one slot larger than the target's.
 // DISTANCE order=6 size=0 slots=10 regs_local=0 regs_eval=0 bytes=10
-// Tried: loop, declaration and address spellings; Reddington search.
+// Tried: loop, declaration and address spellings; Reddington search; scoped blocks and inline helpers.
+// The target keeps the spilled pitch and area.left in one slot; no shape tried here overlaps them.
 // Exact size and registers. The one known difference is a frame 4 bytes larger than the target's.
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };

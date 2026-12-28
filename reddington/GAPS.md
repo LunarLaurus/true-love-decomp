@@ -605,3 +605,10 @@ The draft of `0x00411910`, put onto its twin `0x00411b20`, took the first distan
 `0x00411190` took `0x00410f70` from 51 to 37. `reddington/patches/0059` adds `similar --runs N --graft DIR`, which writes
 such candidates for every open function; `keep` judges them. A nearer graft can still be wrong in meaning: one turned a
 bottom-up loop into a top-down one and was taken as nearer until the direction was put back by hand.
+
+## Open observations (no patch yet)
+
+- `0x00413110`: the target keeps a spilled local and a later `CRect` in one stack slot. No source shape tried (scoped blocks, inline helpers, parameter passing) makes the compiler overlap them, and `search` has no rewrite that changes slot sharing.
+- `0x0040d710`: order and size match apart from which register reloads a global after a call, which costs one byte. A `bool` parameter fixes the size and breaks the instruction order.
+- `0x0040f130`, `0x00413e10`, `0x00401170`: the target jumps to one shared epilogue where every return shape tried makes the compiler duplicate it.
+

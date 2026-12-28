@@ -1,7 +1,7 @@
 // 0x0040b070 OPEN flags=/O2 size=2256
 // OPEN: first difference: byte 2 (address 0x0040b072) differs.
+// DISTANCE order=216 size=24 slots=191 regs_local=1 regs_eval=113 bytes=1934
 // Tried: hand-written spellings, then reddington-x86gate unjump.
-// DISTANCE order=260 size=12 slots=130 regs_local=1 regs_eval=128 bytes=1942
 typedef struct S1 S1;
 typedef struct S2 S2;
 typedef struct S3 S3;
@@ -53,6 +53,13 @@ struct S24 { int fn_004109a0(int, S3 *, S4 *, int, S5 *); int fn_00410a50(int, S
 extern unsigned char g_0040b940[];
 extern S22 *g_00430af4;
 
+inline int Word(const unsigned char *p)
+{
+    int w;
+    ((unsigned char *)&w)[1] = p[0];
+    ((unsigned char *)&w)[0] = p[1];
+    return w;
+}
 int S2::fn_0040b070(void)
 {
     S1 *v0;
@@ -150,47 +157,31 @@ int S2::fn_0040b070(void)
     S5 loc16;
     S21 loc8;
 
-    v0 = this->f1054;
-    this->f1054 = (S1 *)((int)v0 + 1);
-    *(char *)&loc208 = v0->f0;
-    v1 = ((S1 *)((int)v0 + 1))->f0;
-    this->f1054 = (S1 *)((int)v0 + 2);
+    *(unsigned char *)&loc208 = this->f1054->f0;
+    this->f1054 = (S1 *)((int)this->f1054 + 1);
+    v1 = this->f1054->f0;
+    this->f1054 = (S1 *)((int)this->f1054 + 1);
     loc240.f4 = v1;
-    this->f1054 = (S1 *)((int)v0 + 3);
-    loc248.f4 = ((S1 *)((int)v0 + 2))->f0;
-    *(char *)((char *)&loc240 + 1) = ((S1 *)((int)v0 + 3))->f0;
-    *(char *)&loc240 = *(char *)((char *)v0 + 4);
-    loc228.f0 = *(int *)&loc240;
-    this->f1054 = (S1 *)((int)v0 + 5);
+    loc248.f4 = this->f1054->f0;
+    this->f1054 = (S1 *)((int)this->f1054 + 1);
+    loc228.f0 = Word(&this->f1054->f0);
+    this->f1054 = (S1 *)((int)this->f1054 + 2);
     this->f10->fn_0040eef0(&loc228);
-    v2 = this->f1054->f0;
-    v3 = this->f1054->f1;
-    loc260.f0 = v3;
+    loc260.f0 = Word(&this->f1054->f0);
     this->f1054 = (S1 *)((int)this->f1054 + 2);
     this->f10->fn_0040eef0(&loc260);
-    v2 = this->f1054->f0;
-    v3 = this->f1054->f1;
-    loc256.f0 = v3;
+    loc256.f0 = Word(&this->f1054->f0);
     this->f1054 = (S1 *)((int)this->f1054 + 2);
     this->f10->fn_0040eef0(&loc256);
-    v2 = this->f1054->f0;
-    v3 = this->f1054->f1;
-    loc248.f0 = v3;
+    loc248.f0 = Word(&this->f1054->f0);
     this->f1054 = (S1 *)((int)this->f1054 + 2);
     this->f10->fn_0040eef0(&loc248);
-    v4 = this->f1054;
-    v3 = v4->f0;
-    this->f1054 = (S1 *)((int)v4 + 1);
-    v5 = ((S1 *)((int)v4 + 1))->f1;
-    *(char *)((char *)&loc268 + 1) = ((S1 *)((int)v4 + 1))->f0;
-    *(char *)&loc268 = v5;
-    loc232.f0 = *(int *)&loc268;
-    this->f1054 = (S1 *)((int)v4 + 3);
+    v3 = this->f1054->f0;
+    this->f1054 = (S1 *)((int)this->f1054 + 1);
+    loc232.f0 = Word(&this->f1054->f0);
+    this->f1054 = (S1 *)((int)this->f1054 + 2);
     this->f10->fn_0040eef0(&loc232);
-    v6 = this->f1054->f1;
-    *(char *)((char *)&loc268 + 1) = this->f1054->f0;
-    *(char *)&loc268 = v6;
-    loc252.f0 = *(int *)&loc268;
+    loc252.f0 = Word(&this->f1054->f0);
     this->f1054 = (S1 *)((int)this->f1054 + 2);
     this->f10->fn_0040eef0(&loc252);
     v7 = *(int *)&loc208;

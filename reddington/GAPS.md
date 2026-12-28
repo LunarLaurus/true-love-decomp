@@ -664,3 +664,9 @@ adds `pair-local`, with a test on made-up source.
 Both drafts are 8 bytes off: a member of `this` and a value on the stack are loaded into each other's registers. Operand
 order, grouping, staged assignment, inline helpers, renamed locals, extra declarations in front and compiler switches
 all give the same object. Copying the member into a local is further off.
+
+## `--keep-meaning` left the stack-layout rewrites out (patch 0066)
+
+A rewrite is used under `--keep-meaning` only when it is named in a list, and the three layout rewrites were not.
+0x4108b0 was SAME with its two pitches in one structure, a change `gather-locals` makes, but the project's sweeps run
+with `--keep-meaning` and never tried it. Patch 0066 adds the three to the list.

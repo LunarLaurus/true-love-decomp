@@ -7707,10 +7707,10 @@ index 0000000..5a7eb38
 +}
 diff --git a/internal/permute/keep.go b/internal/permute/keep.go
 new file mode 100644
-index 0000000..cbe56bc
+index 0000000..3498255
 --- /dev/null
 +++ b/internal/permute/keep.go
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,46 @@
 +package permute
 +
 +import "reddington/internal/csrc"
@@ -7722,6 +7722,7 @@ index 0000000..cbe56bc
 +	"mirror-cmp": true, "compound": true, "join-conditions": true, "split-condition": true, "flip-if": true,
 +	"flip-conditional": true, "unwrap-else": true, "shift-form": true, "regroup": true, "conditional-value": true,
 +	"value-condition": true, "struct-tail": true, "case-exit": true, "guard-loop": true,
++	"gather-locals": true, "scope-block": true, "pair-local": true,
 +}
 +
 +// Simplify takes out what a search leaves behind and no programmer writes: "x + 0", "0 + x", "x - 0", "x * 1" and "0 * 0".

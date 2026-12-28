@@ -1,0 +1,25 @@
+From 436822bcab7d5ebb5dd2db9be4f1b73ab8b52cf2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 16:25:57 +0000
+Subject: [PATCH] search: the stack-layout rewrites keep the meaning, so
+ --keep-meaning may use them
+
+---
+ internal/permute/keep.go | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/internal/permute/keep.go b/internal/permute/keep.go
+index cbe56bc..3498255 100644
+--- a/internal/permute/keep.go
++++ b/internal/permute/keep.go
+@@ -9,6 +9,7 @@ var keeping = map[string]bool{"count-down": true, "sink-case-tail": true, "lift-
+ 	"mirror-cmp": true, "compound": true, "join-conditions": true, "split-condition": true, "flip-if": true,
+ 	"flip-conditional": true, "unwrap-else": true, "shift-form": true, "regroup": true, "conditional-value": true,
+ 	"value-condition": true, "struct-tail": true, "case-exit": true, "guard-loop": true,
++	"gather-locals": true, "scope-block": true, "pair-local": true,
+ }
+ 
+ // Simplify takes out what a search leaves behind and no programmer writes: "x + 0", "0 + x", "x - 0", "x * 1" and "0 * 0".
+-- 
+2.43.0
+

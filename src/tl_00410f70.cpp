@@ -1,7 +1,7 @@
 // 0x00410f70 OPEN flags=/O2 size=536
 // SYMBOL: ?fn_00410f70@S@@QAEXXZ
 // OPEN: does not match yet.
-// DISTANCE order=37 size=14 slots=17 regs_local=31 regs_eval=18 bytes=423
+// DISTANCE order=37 size=13 slots=17 regs_local=31 regs_eval=18 bytes=426
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // GATE: byte 39 (address 0x00410f97) differs; DISTANCE order=52 size=0 slots=8 regs_local=14 regs_eval=21 bytes=233
 // Built from the draft of 0x00411190, which shares long stretches of code with this one. Names and types are guesses.
@@ -24,7 +24,7 @@ void S::fn_00410f70(void)
 {
     int v0;
     int bottom = from.y + size.cy;
-    short rows = size.cy / step;
+    int rows = size.cy / step;
     int frames = (step + lines - 1) / lines;
 
     if ((g_00430b0c < frames) && (lines != 0)) {

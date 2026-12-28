@@ -1,15 +1,11 @@
 // 0x00409430 OPEN flags=/O2 size=1760 behind=240
 // OPEN: does not match yet.
-// DISTANCE order=12 size=16 slots=0 regs_local=1 regs_eval=3 bytes=769
+// DISTANCE order=8 size=8 slots=0 regs_local=1 regs_eval=3 bytes=492
 // Tried: hand-written spellings, then reddington-x86gate unjump.
 typedef struct S1 S1;
 typedef struct S2 S2;
 struct S1 { unsigned char f0; };
-struct S2 { int unk0[1041]; int f1044; int f1048; int unk104c; int unk1050; unsigned char *f1054; int fn_00409430(void); int fn_0040a020(void); int fn_0040a050(void); int fn_0040a130(void); int fn_0040a160(void); int fn_0040a1b0(void); int fn_0040a340(void); int fn_0040a3c0(void); int fn_0040a430(void); int fn_0040a4e0(void); int fn_0040a580(void); int fn_0040a600(void); int fn_0040a6a0(void); int fn_0040a6a0_b(void); int fn_0040a6a0_c(void); int fn_0040a6b0(void); int fn_0040a980(void); int fn_0040ac90(void); int fn_0040acd0(void); int fn_0040ad30(void); int fn_0040adf0(void); int fn_0040ae40(void); int fn_0040ae70(void); int fn_0040af40(void); int fn_0040aff0(void); int fn_0040b070(void); int fn_0040b970(void); int fn_0040b9c0(void); int fn_0040b9f0(void); int fn_0040bca0(void); int fn_0040bd10(void); int fn_0040bef0(void); int fn_0040bf70(void); int fn_0040bff0(void); int fn_0040c0a0(void); int fn_0040c170(void); int fn_0040c250(void); int fn_0040c2d0(void); int fn_0040c310(void); int fn_0040c370(void); int fn_0040c420(void); int fn_0040c4a0(void); int fn_0040c530(void); int fn_0040c590(void); int fn_0040c610(void); int fn_0040c670(void); int fn_0040c6d0(void); int fn_0040c780(void); int fn_0040c830(void); int fn_0040c930(void); int fn_0040c990(void); int fn_0040c9c0(void); int fn_0040cc30(void); int fn_0040ccf0(void); int fn_0040cdf0(void); int fn_0040cf10(int); int fn_0040cf70(char); int fn_0040d060(void); int fn_0040d0a0(void); int fn_0040d110(void); int fn_0040d1b0(int); int fn_0040d1f0(void); int fn_0040d240(void); int fn_0040d290(void); int fn_0040d380(void); int fn_0040d3c0(void); int fn_0040d410(void); int fn_0040d490(void); int fn_0040d540(void); int fn_0040d590(void); int fn_0040d5e0(void); int fn_0040d630(void); int fn_0040d820(void); int fn_0040d850(void); int fn_0040d8e0(void); int fn_0040d960(void); int fn_0040dac0(void); int fn_0040db00(void); int fn_0040dc60(void); int fn_0040de30(void); int fn_0040ded0(void); int fn_0040df80(void); int fn_0040e010(void); int fn_0040e040(void); int fn_0040e110(void); int fn_0040e190(void); int fn_0040e1e0(void); int fn_0040e2d0(void); int fn_0040e330(void); int fn_0040e460(void); int fn_0040e4f0(void); int fn_0040e5b0(void); int fn_0040e6c0(void); int fn_0040e770(void); int fn_0040e7b0(void); int fn_0040e8b0(void); };
-int fn_0040aee0(void);
-int fn_0040b040(void);
-int fn_0040c810(void);
-int fn_0040d620(void);
+struct S2 { int unk0[1041]; int f1044; int f1048; int unk104c; int unk1050; unsigned char *f1054; int fn_00409430(void); int fn_0040a020(void); int fn_0040d620(void); int fn_0040c810(void); int fn_0040b040(void); int fn_0040aee0(void); int fn_0040a050(void); int fn_0040a130(void); int fn_0040a160(void); int fn_0040a1b0(void); int fn_0040a340(void); int fn_0040a3c0(void); int fn_0040a430(void); int fn_0040a4e0(void); int fn_0040a580(void); int fn_0040a600(void); int fn_0040a6a0(void); int fn_0040a6a0_b(void); int fn_0040a6a0_c(void); int fn_0040a6b0(void); int fn_0040a980(void); int fn_0040ac90(void); int fn_0040acd0(void); int fn_0040ad30(void); int fn_0040adf0(void); int fn_0040ae40(void); int fn_0040ae70(void); int fn_0040af40(void); int fn_0040aff0(void); int fn_0040b070(void); int fn_0040b970(void); int fn_0040b9c0(void); int fn_0040b9f0(void); int fn_0040bca0(void); int fn_0040bd10(void); int fn_0040bef0(void); int fn_0040bf70(void); int fn_0040bff0(void); int fn_0040c0a0(void); int fn_0040c170(void); int fn_0040c250(void); int fn_0040c2d0(void); int fn_0040c310(void); int fn_0040c370(void); int fn_0040c420(void); int fn_0040c4a0(void); int fn_0040c530(void); int fn_0040c590(void); int fn_0040c610(void); int fn_0040c670(void); int fn_0040c6d0(void); int fn_0040c780(void); int fn_0040c830(void); int fn_0040c930(void); int fn_0040c990(void); int fn_0040c9c0(void); int fn_0040cc30(void); int fn_0040ccf0(void); int fn_0040cdf0(void); int fn_0040cf10(int); int fn_0040cf70(char); int fn_0040d060(void); int fn_0040d0a0(void); int fn_0040d110(void); int fn_0040d1b0(int); int fn_0040d1f0(void); int fn_0040d240(void); int fn_0040d290(void); int fn_0040d380(void); int fn_0040d3c0(void); int fn_0040d410(void); int fn_0040d490(void); int fn_0040d540(void); int fn_0040d590(void); int fn_0040d5e0(void); int fn_0040d630(void); int fn_0040d820(void); int fn_0040d850(void); int fn_0040d8e0(void); int fn_0040d960(void); int fn_0040dac0(void); int fn_0040db00(void); int fn_0040dc60(void); int fn_0040de30(void); int fn_0040ded0(void); int fn_0040df80(void); int fn_0040e010(void); int fn_0040e040(void); int fn_0040e110(void); int fn_0040e190(void); int fn_0040e1e0(void); int fn_0040e2d0(void); int fn_0040e330(void); int fn_0040e460(void); int fn_0040e4f0(void); int fn_0040e5b0(void); int fn_0040e6c0(void); int fn_0040e770(void); int fn_0040e7b0(void); int fn_0040e8b0(void); };
 
 int S2::fn_00409430(void)
 {
@@ -97,7 +93,7 @@ int S2::fn_00409430(void)
         result = this->fn_0040ae70();
         break;
     case 0x32:
-        result = fn_0040aee0();
+        result = this->fn_0040aee0();
         break;
     case 0x33:
         result = this->fn_0040af40();
@@ -106,7 +102,7 @@ int S2::fn_00409430(void)
         result = this->fn_0040aff0();
         break;
     case 0x35:
-        result = fn_0040b040();
+        result = this->fn_0040b040();
         break;
     case 0x36:
         result = this->fn_0040b070();
@@ -178,7 +174,7 @@ int S2::fn_00409430(void)
         result = this->fn_0040c780();
         break;
     case 0x60:
-        result = fn_0040c810();
+        result = this->fn_0040c810();
         break;
     case 0x61:
         result = this->fn_0040c830();
@@ -250,7 +246,7 @@ int S2::fn_00409430(void)
         result = this->fn_0040d5e0();
         break;
     case 0x8a:
-        result = fn_0040d620();
+        result = this->fn_0040d620();
         break;
     case 0x90:
         result = this->fn_0040d630();

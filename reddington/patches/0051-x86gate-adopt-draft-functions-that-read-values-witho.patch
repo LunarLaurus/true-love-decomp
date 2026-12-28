@@ -1,0 +1,183 @@
+From 0b28d6b167381cd71592c9bb4093780db21cb612 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 10:07:00 +0000
+Subject: [PATCH] x86gate adopt: draft functions that read values without a
+ source, when asked
+
+---
+ cmd/reddington-x86gate/adopt.go  |  3 +++
+ docs/X86-GATE.md                 |  5 ++++
+ internal/foreign/convert.go      |  8 ++++--
+ internal/foreign/header.go       |  2 ++
+ internal/foreign/unknown.go      | 42 ++++++++++++++++++++++++++++++++
+ internal/foreign/unknown_test.go | 33 +++++++++++++++++++++++++
+ 6 files changed, 91 insertions(+), 2 deletions(-)
+ create mode 100644 internal/foreign/unknown.go
+ create mode 100644 internal/foreign/unknown_test.go
+
+diff --git a/cmd/reddington-x86gate/adopt.go b/cmd/reddington-x86gate/adopt.go
+index 02bbc7e..868be62 100644
+--- a/cmd/reddington-x86gate/adopt.go
++++ b/cmd/reddington-x86gate/adopt.go
+@@ -43,6 +43,8 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 	prefix := set.String(settings.ScaffoldPrefix)
+ 	var learn string
+ 	flags.StringVar(&learn, "learn", "", "a folder of the project's sources; the types of those that match go in front of --types")
++	var unknown bool
++	flags.BoolVar(&unknown, "draft-unknown", false, "also write functions that read values the decompiler has no source for")
+ 	switches := set.List(settings.X86SwitchSets)
+ 	compiler := set.String(settings.X86Compiler)
+ 	fail := func(err error) int { return usageError(stderr, "adopt: "+err.Error()) }
+@@ -101,6 +103,7 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 	}
+ 	// What --types says comes last, so that it wins.
+ 	header := foreign.NewHeader(learned + string(declared))
++	header.Unknown = unknown
+ 	var refused strings.Builder
+ 	refused.WriteString("file,reason\n")
+ 	why := map[string]int{}
+diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
+index a012a6e..1345769 100644
+--- a/docs/X86-GATE.md
++++ b/docs/X86-GATE.md
+@@ -449,6 +449,11 @@ may not be the same file as `--target` (exit 3, nothing is compiled): the origin
+ positions and counts and never prints target bytes. Exit codes, highest first: `3`, `2`, `1` (a different function or an image
+ that does not equal the original), `0`.
+ 
++`--draft-unknown` also writes the functions that would be refused because the decompiler names a value it has no source
++for (`unaff_EBP`, `extraout_ECX`, `in_EAX`): each becomes a variable that nothing sets, and the marks around a locked
++instruction go. Such a source is a start for work by hand. It does not mean what the function means until someone has
++said where those values come from.
++
+ ## `draft`: write a first source from the machine code
+ 
+ `--learn DIR` makes calls follow the declarations of the matched sources under `DIR`: a method is called on its object even
+diff --git a/internal/foreign/convert.go b/internal/foreign/convert.go
+index 8d1a7c6..40238de 100644
+--- a/internal/foreign/convert.go
++++ b/internal/foreign/convert.go
+@@ -88,7 +88,11 @@ func (h *Header) Source(f *File, names Names) (*csrc.File, error) {
+ 	}
+ 	args := list(h.plain(f.args))
+ 	locals := variables(args, f.body)
+-	body, err := h.rewrite(f.body, locals)
++	source := f.body
++	if h.Unknown {
++		source = declareUnknown(source, locals)
++	}
++	body, err := h.rewrite(source, locals)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -233,7 +237,7 @@ func (h *Header) rewrite(l []token, locals map[string]bool) ([]token, error) {
+ 				h.globals[t.text] = lex("extern " + kind + " " + t.text)
+ 			}
+ 		}
+-		if leftover.MatchString(t.text) {
++		if leftover.MatchString(t.text) && !(h.Unknown && locals[t.text]) {
+ 			return nil, fmt.Errorf("the decompiler's %s has no C", strings.TrimRight(t.text, "0123456789abcdef"))
+ 		}
+ 		if m := placed.FindStringSubmatch(t.text); m != nil {
+diff --git a/internal/foreign/header.go b/internal/foreign/header.go
+index fd50beb..431d6fb 100644
+--- a/internal/foreign/header.go
++++ b/internal/foreign/header.go
+@@ -20,6 +20,8 @@ type proto struct {
+ 
+ // Header is what the project's header declares.
+ type Header struct {
++	// Unknown takes a function that has values without a source, for a first draft.
++	Unknown    bool
+ 	alias      map[string][]token
+ 	aggregates map[string]*aggregate
+ 	opaque     map[string]string // declared, never defined: "struct" or "union"
+diff --git a/internal/foreign/unknown.go b/internal/foreign/unknown.go
+new file mode 100644
+index 0000000..683462e
+--- /dev/null
++++ b/internal/foreign/unknown.go
+@@ -0,0 +1,42 @@
++package foreign
++
++import (
++	"regexp"
++	"sort"
++)
++
++// unknownValue matches what a decompiler writes for a value it cannot say where it came from: a register that the
++// function reads without having set it, or one that a call leaves behind.
++var unknownValue = regexp.MustCompile(`^(unaff_\w+|in_\w+|extraout\w*)$`)
++
++// lockMarks are what a decompiler writes around an instruction that locks the bus.
++var lockMarks = map[string]bool{"LOCK": true, "UNLOCK": true}
++
++// declareUnknown makes a first draft of a body that would be refused: each value without a source becomes a variable
++// that nothing sets, and the marks around a locked instruction go. Such a draft cannot mean what the target means; it
++// is a start for work by hand, never a match to be claimed without the gate.
++func declareUnknown(body []token, locals map[string]bool) []token {
++	var names []string
++	var out []token
++	for i := 0; i < len(body); i++ {
++		t := body[i]
++		if t.kind == 'a' && lockMarks[t.text] && i+3 < len(body) && body[i+1].text == "(" && body[i+2].text == ")" && body[i+3].text == ";" {
++			i += 3
++			continue
++		}
++		if t.kind == 'a' && unknownValue.MatchString(t.text) && !member(body, i) && !locals[t.text] {
++			locals[t.text] = true
++			names = append(names, t.text)
++		}
++		out = append(out, t)
++	}
++	if len(names) == 0 || len(out) == 0 {
++		return out
++	}
++	sort.Strings(names)
++	var declared []token
++	for _, n := range names {
++		declared = append(declared, lex("int "+n+";")...)
++	}
++	return append(append(append([]token(nil), out[0]), declared...), out[1:]...)
++}
+diff --git a/internal/foreign/unknown_test.go b/internal/foreign/unknown_test.go
+new file mode 100644
+index 0000000..8f56101
+--- /dev/null
++++ b/internal/foreign/unknown_test.go
+@@ -0,0 +1,33 @@
++package foreign
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestAValueWithoutASourceIsRefusedUnlessItIsAskedFor(t *testing.T) {
++	src := "void f(void)\n{\n  LOCK();\n  g(unaff_EBP, extraout_ECX);\n  UNLOCK();\n  return;\n}\n"
++	names := Names{Function: func(string) uint32 { return 0x1000 }, Global: func(string) uint32 { return 0x2000 }}
++	file, err := NewFile(src)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := NewHeader("").Source(file, names); err == nil {
++		t.Error("a value without a source was taken")
++	}
++	h := NewHeader("")
++	h.Unknown = true
++	got, err := h.Source(file, names)
++	if err != nil {
++		t.Fatal(err)
++	}
++	text := got.String()
++	for _, want := range []string{"int unaff_EBP;", "int extraout_ECX;"} {
++		if !strings.Contains(text, want) {
++			t.Errorf("no %q in:\n%s", want, text)
++		}
++	}
++	if strings.Contains(text, "LOCK") {
++		t.Errorf("a lock mark stayed:\n%s", text)
++	}
++}
+-- 
+2.43.0
+

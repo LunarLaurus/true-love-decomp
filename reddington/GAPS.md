@@ -532,3 +532,24 @@ their own, that case may take them in either order. On the old draft, `search --
 Still by hand: the length read as `(unsigned char)(len >> 8) + ((unsigned char)len << 8)`, which took it to
 `order=2 size=0 slots=0 regs_local=0 regs_eval=0 bytes=9`. A rewrite for byte order spellings is the next candidate.
 
+## `adopt` refused functions that read values without a source (patch 0051)
+
+14 functions had no draft from any tool. Ghidra writes `unaff_EBP`, `extraout_ECX` or `LOCK()` for them, and `adopt`
+refused each one. `adopt --draft-unknown` declares the values as variables that nothing sets and drops the lock marks.
+All 14 then give a source. Seven of those did not compile as written, and six were fixed by hand:
+
+- a reference cast of an address, `(const Rect &)(int)(void *)x`
+- a member function called without an object
+- a callee declared with one argument count and called with another
+- a call through a global typed `char *`, and arithmetic on a typed pointer
+
+Those four shapes are the next `adopt` gaps.
+
+## Functions with no draft, and why
+
+| Address | Reason |
+|---|---|
+| 0x417dd8, 0x417e2e | only a jump to another function, so there is no body to write |
+| 0x41e43e | a block of another function; the tools read it as that function's code |
+| 0x426ee0 to 0x427868 (13 entries of 13 bytes or less) | unwind pieces that the compiler writes; the gate proves them with their parent function |
+

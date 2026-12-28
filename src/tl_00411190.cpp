@@ -1,9 +1,11 @@
 // 0x00411190 OPEN flags=/O2 size=555
 // SYMBOL: ?fn_00411190@S@@QAEXXZ
-// OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=36 size=2 slots=6 regs_local=23 regs_eval=16 bytes=457
+// OPEN: does not match yet.
+// DISTANCE order=36 size=0 slots=7 regs_local=23 regs_eval=16 bytes=287
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 // GATE: size differs: the object's function "?fn_00411190@S@@QAEXXZ"; DISTANCE order=47 size=5 slots=0 regs_local=22 regs_eval=13 bytes=457
+// Grafted from the source of 0x00410f70, which shares code with this function. Logic not yet checked by hand.
+// Names and types are guesses.
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
 struct tagRECT { long left, top, right, bottom; };
@@ -38,7 +40,7 @@ void S::fn_00411190(void)
         int last = 0 + lines;
         for (int i = 0; i <= rows; i++, first += step, last += step) {
             unsigned char *p = src + (bottom - first - 1) * v0;
-            for (int y = (unsigned char)first; y <= last; y++, p -= v0) {
+            for (int y = first; y <= last; y++, p -= v0) {
                 if (y < bottom) {
                     for (int x = 0; x < size.cx; x++) {
                         if ((p[x] != (unsigned char)key) || (key == 0xff)) {

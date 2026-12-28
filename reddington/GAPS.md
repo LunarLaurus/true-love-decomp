@@ -493,3 +493,10 @@ would close part of that distance, none of which `decompile` or `adopt` does tod
 ## `draft` did not read what the project declares
 
 Closed by local patch 0045 (`draft --learn`). A callee's convention and argument count came from its code alone.
+
+## One stack slot can rank an almost equal draft behind a much worse one
+
+0x412290: a draft with the target's size and instruction count and 90 differing bytes scores `order=60`, because one
+local has a slot of its own and most `[esp+N]` operands move. A draft with 288 differing bytes scores `order=44` and is
+kept. `order` would serve better here if stack displacements were compared apart from the instructions, as `slots` is
+meant to do.

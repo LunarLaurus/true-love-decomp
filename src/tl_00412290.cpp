@@ -2,6 +2,8 @@
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
 // DISTANCE order=44 size=1 slots=0 regs_local=7 regs_eval=40 bytes=288
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
+// Also: a clean rewrite with a surface helper and row pointers has the exact size and instruction count and only
+// bytes=90, but order=60, so it ranks farther than this draft. Its one known difference is one more stack slot.
 // GATE: size differs: the object's function "?fn_00412290@S5@@QAEPAU; DISTANCE order=56 size=11 slots=0 regs_local=7 regs_eval=40 bytes=289
 typedef struct S1 S1;
 typedef struct S2 S2;

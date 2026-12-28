@@ -4,7 +4,7 @@
 // Tried: rewrite from the machine code, declaration orders, loop and read forms, scopes, structures, search.
 // Left: width, bits and pitch sit in other stack slots; the point and the rectangle are in the other order.
 // Text drawing: copies one font cell per 5-byte record, then redraws the box. Names are guesses.
-// ?fn_004055d0@S5@@QAEXPAE@ZBOL: ?fn_004055d0@S5@@QAEXPAE@Z
+// SYMBOL: ?fn_004055d0@S5@@QAEXPAE@Z
 struct POINT { long x, y; };
 struct RECT { long left, top, right, bottom; };
 struct CRect : public RECT { CRect(int l, int t, int r, int b) { left = l; top = t; right = r; bottom = b; } };

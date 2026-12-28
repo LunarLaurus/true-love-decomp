@@ -1,7 +1,12 @@
 # Reddington patches for upstream
 
-Local changes made while matching, waiting to go upstream. Apply in number order from a Reddington checkout at v0.95.0 with
-`git am`.
+Local changes made while matching, waiting to go upstream.
+
+- **To use them:** apply `v0.98.0-local.patch` to a checkout of Reddington `v0.98.0` with `git apply`. This is the
+  checked form: it applies cleanly and `go test ./...` passes.
+- **To read or upstream them one by one:** the numbered files. 0001 to 0027 were written against `v0.95.0` and apply to
+  it with `git am`; they were then merged with `v0.98.0` (upstream had taken parts of some), and 0028 onwards sit on that
+  merge. So the numbered files do not apply in one run to any release.
 
 | Patch | What it does |
 | --- | --- |

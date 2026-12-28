@@ -1322,10 +1322,6 @@ index 0000000..cf662ad
 +		t.Error("a char where the draft has an int went untold")
 +	}
 +}
-diff --git a/cmd/reddington-x86gate/reddington-x86gate b/cmd/reddington-x86gate/reddington-x86gate
-new file mode 100755
-index 0000000..14544e6
-Binary files /dev/null and b/cmd/reddington-x86gate/reddington-x86gate differ
 diff --git a/cmd/reddington-x86gate/score.go b/cmd/reddington-x86gate/score.go
 new file mode 100644
 index 0000000..c9dab1f

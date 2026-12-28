@@ -1050,3 +1050,7 @@ address = "0x0041532e"
 [[symbol]]
 name = "__TI2PAVCNotSupportedException@@"
 address = "0x0042c410"
+
+[[symbol]]
+name = "?fn_0041f067@@YGHPAUS2@@@Z"
+address = "0x0041f067"

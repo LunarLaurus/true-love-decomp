@@ -4,14 +4,14 @@ Keep this to one page.
 
 ## Count
 
-Matched functions: 1212, 83,786 bytes of at most 134,749 (62.18 percent)
+Matched functions: 1214, 83,957 bytes of at most 134,749 (62.31 percent)
 
 | part | functions | bytes | MATCH in a header line | of these `check.py` passes | figures |
 |---|---|---|---|---|---|
-| All code below the run-time library (main line) | 1,089 | 134,749 | 1,212, 83,786 bytes (62.18 percent) | not recorded | contributor-claimed |
-| The program's own code | 689 | 77,754 | 603, 43,923 bytes (56.49 percent) | not recorded | contributor-claimed |
+| All code below the run-time library (main line) | 1,089 | 134,749 | 1,214, 83,957 bytes (62.31 percent) | not recorded | contributor-claimed |
+| The program's own code | 688 | 77,738 | 603, 43,923 bytes (56.50 percent) | not recorded | contributor-claimed |
 | of the program's own code: inline functions and those that the compiler writes | 0 | 0 | 0, 0 bytes | not recorded | contributor-claimed |
-| Microsoft's MFC library | 401 | 37,217 | 374, 29,199 bytes (78.46 percent) | not recorded | contributor-claimed |
+| Microsoft's MFC library | 401 | 37,233 | 375, 29,360 bytes (78.85 percent) | not recorded | contributor-claimed |
 | The compiler's run-time library | 166 | 24,937 | 0, 0 bytes | not recorded | contributor-claimed |
 | Import thunks | 7 | 42 | 0, 0 bytes | not recorded | contributor-claimed |
 

@@ -1,72 +1,72 @@
-// 0x00413110 OPEN flags=/O2 size=323
-// OPEN: first difference: byte 2 (address 0x00413112) differs
+// 0x00413110 OPEN flags=/O1 /GX size=323
+// OPEN: does not match yet.
+// DISTANCE order=92 size=68 slots=4 regs_local=19 regs_eval=9 bytes=219
+// This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=22 size=0 slots=0 regs_local=2 regs_eval=2 bytes=25
-struct tagPOINT { long x, y; };
-struct tagSIZE { long cx, cy; };
-struct tagRECT { long left, top, right, bottom; };
-struct CRect : public tagRECT
-{
-    CRect(tagPOINT p, tagSIZE s) { right = (left = p.x) + s.cx; bottom = (top = p.y) + s.cy; }
-};
-extern "C" int __cdecl rand();
-extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const tagRECT*, int);
-extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
-struct Head { int size; int width; };
-struct Surface { int f0; Head* head; unsigned char* bits; };
-// STAND-IN: State, scene at +0x1044, members before it unknown
-struct State { char pad_0000[0x1044]; int scene; };
-// STAND-IN: App, fd4 at +0xd4, members before it unknown
-struct App { char pad_0000[0xd4]; State* fd4; };
-extern App* g_00430af4;
+typedef int code(...);
+extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, int, int);
+extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
+int fn_00415483(...);
+extern int g_00430af4;
 extern int g_00430b2c;
-struct S
-{
-    // STAND-IN: S, m_hWnd at +0x1c, members before it unknown
-    char pad_0000[0x1c];
-    void* m_hWnd;
-    // STAND-IN: S, fbd8 at +0xbd8, members before it unknown
-    char pad_0020[0xbb8];
-    Surface* fbd8;
-    // STAND-IN: S, at at +0x2468, members before it unknown
-    char pad_0bdc[0x188c];
-    tagPOINT at;
-    tagPOINT unk2470;
-    tagSIZE size;
-    // STAND-IN: S, left at +0x2490, members before it unknown
-    char pad_2480[0x10];
-    unsigned char left[64];
-    void fn_00413110();
-};
+
+struct S { void fn_00413110(); };
+
 void S::fn_00413110()
 {
-    int pick = rand() % (64 - g_00430b2c) + 1;
-    int found = 0;
-    int i;
-    for (i = 0; i < 64; i++) {
-        if (left[i])
-            found++;
-        if (found == pick)
-            break;
+    int param_1 = (int)this;
+  int iVar1;
+  unsigned int uVar2;
+  char *pxVar3;
+  int iVar4;
+  char *pxVar5;
+  unsigned int uVar6;
+  int iStack_10;
+  int iStack_c;
+  int iStack_8;
+  int iStack_4;
+  
+  iVar1 = fn_00415483();
+  uVar2 = 0;
+  iVar4 = 0;
+  do {
+    if (*(char *)(param_1 + 0x2490 + uVar2) != '\0') {
+      iVar4 = iVar4 + 1;
     }
-    left[i] = 0;
-    int column = i % 8;
-    int line = i / 8;
-    int pitch = fbd8->head->width;
-    unsigned char* to = fbd8->bits + (at.y + line) * pitch + at.x + column;
-    for (int y = line; y < size.cy; y += 8) {
-        unsigned char* p = to;
-        for (int x = column; x < size.cx; x += 8) {
-            *p = 0;
-            p += 8;
-        }
-        to += pitch * 8;
-    }
-    CRect area(at, size);
-    InvalidateRect(m_hWnd, &area, 1);
-    UpdateWindow(m_hWnd);
-    if (++g_00430b2c == 64) {
-        g_00430af4->fd4->scene = -1;
-        g_00430b2c = 0;
-    }
+  } while ((iVar4 != iVar1 % (0x40 - g_00430b2c) + 1) && (uVar2 = uVar2 + 1, (int)uVar2 < 0x40));
+  *(char *)(uVar2 + 0x2490 + param_1) = 0;
+  uVar6 = uVar2 & 0x80000007;
+  if ((int)uVar6 < 0) {
+    uVar6 = (uVar6 - 1 | 0xfffffff8) + 1;
+  }
+  iVar4 = (int)(uVar2 + ((int)uVar2 >> 0x1f & 7U)) >> 3;
+  iVar1 = *(int *)(*(int *)(*(int *)(param_1 + 0xbd8) + 4) + 4);
+  pxVar5 = (char *)
+           ((*(int *)(param_1 + 0x246c) + iVar4) * iVar1 +
+            *(int *)(*(int *)(param_1 + 0xbd8) + 8) + *(int *)(param_1 + 0x2468) + uVar6);
+  if (iVar4 < *(int *)(param_1 + 0x247c)) {
+    do {
+      if ((int)uVar6 < *(int *)(param_1 + 0x2478)) {
+        pxVar3 = pxVar5;
+        do {
+          *pxVar3 = 0;
+          pxVar3 = pxVar3 + 8;
+        } while ((int)(pxVar3 + (uVar6 - (int)pxVar5)) < *(int *)(param_1 + 0x2478));
+      }
+      iVar4 = iVar4 + 8;
+      pxVar5 = pxVar5 + iVar1 * 8;
+    } while (iVar4 < *(int *)(param_1 + 0x247c));
+  }
+  iStack_10 = *(int *)(param_1 + 0x2468);
+  iStack_c = *(int *)(param_1 + 0x246c);
+  iStack_8 = *(int *)(param_1 + 0x2478) + iStack_10;
+  iStack_4 = *(int *)(param_1 + 0x247c) + iStack_c;
+  InvalidateRect((int)(*(int *)(param_1 + 0x1c)),(int)(&iStack_10),1);
+  UpdateWindow((int)(*(int *)(param_1 + 0x1c)));
+  g_00430b2c = g_00430b2c + 1;
+  if (g_00430b2c == 0x40) {
+    *(int *)(*(int *)(g_00430af4 + 0xd4) + 0x1044) = 0xffffffff;
+    g_00430b2c = 0;
+  }
+  return;
 }

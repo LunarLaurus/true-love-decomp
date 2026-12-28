@@ -1,39 +1,48 @@
-// 0x004108b0 OPEN flags=/O2 size=225
+// 0x004108b0 OPEN flags=/O1 /GX size=225
 // OPEN: does not match yet.
-// DISTANCE order=60 size=16 slots=0 regs_local=13 regs_eval=6 bytes=200
+// DISTANCE order=79 size=46 slots=22 regs_local=6 regs_eval=5 bytes=161
+// This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: hand-written spellings; search with the count-down rewrite came nearer.
-struct tagRECT { long left, top, right, bottom; };
-struct CRect : public tagRECT { CRect(int l, int t, int r, int b) { left = l; top = t; right = r; bottom = b; }; };
-extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const tagRECT*, int);
-extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
-struct Head { int size; int width; };
-struct Surface { int f0; Head *head; unsigned char *bits; };
-struct Game { char pad[0x1044]; int scene; };
-struct App { int unk0[53]; Game *fd4; };
-extern App *g_00430af4;
-struct View { int unk0[7]; void *m_hWnd; int unk20[750]; Surface *pages[4]; void fn_004108b0(int, Surface*, int, int, int, int, int); };
+typedef int code(...);
+extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, int, int);
+extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
+extern int g_00430af4;
 
-void View::fn_004108b0(int page, Surface *source, int offset, int x, int y, int width, int height)
+struct S { void fn_004108b0(int param_2, int param_3, int param_4, int param_5, int param_6, int param_7, int param_8); };
+
+void S::fn_004108b0(int param_2, int param_3, int param_4, int param_5, int param_6, int param_7, int param_8)
 {
-    int sourcePitch = source->head->width;
-    unsigned char *src = source->bits + offset;
-    Surface *target = pages[page];
-    int pitch = target->head->width;
-    unsigned char *dst = target->bits + pitch * y + x;
-    int row = height;
-
-    if (row > 0) {
+    int param_1 = (int)this;
+  int iVar1;
+  int iVar2;
+  int iVar3;
+  int iVar4;
+  int iStack_10;
+  
+  iVar1 = *(int *)(*(int *)(param_3 + 4) + 4);
+  param_4 = *(int *)(param_3 + 8) + param_4;
+  iVar3 = *(int *)(param_1 + 0xbd8 + param_2 * 4);
+  iVar2 = *(int *)(*(int *)(iVar3 + 4) + 4);
+  iVar3 = iVar2 * param_6 + *(int *)(iVar3 + 8) + param_5;
+  if (0 < param_8) {
+    param_3 = param_8;
+    do {
+      iVar4 = 0;
+      if (0 < param_7) {
         do {
-            for (int i = 0; i < width; i += 4) {
-                *(unsigned long *)(dst + i) = *(unsigned long *)(src + i);
-            }
-            dst += pitch;
-            src += sourcePitch;
-        } while (--row);
-    }
-    if (!page && (g_00430af4->fd4->scene != 0x3b)) {
-        CRect rect(x, y, x + width, y + height);
-        InvalidateRect(m_hWnd, &rect, 0);
-        UpdateWindow(m_hWnd);
-    }
+          *(int *)(iVar4 + iVar3) = *(int *)(iVar4 + param_4);
+          iVar4 = iVar4 + 4;
+        } while (iVar4 < param_7);
+      }
+      iVar3 = iVar3 + iVar2;
+      param_4 = param_4 + iVar1;
+      param_3 = param_3 + -1;
+    } while (param_3 != 0);
+  }
+  if ((param_2 == 0) && (*(int *)(*(int *)(g_00430af4 + 0xd4) + 0x1044) != 0x3b)) {
+    iStack_10 = param_5;
+    InvalidateRect((int)(*(int *)(param_1 + 0x1c)),(int)(&iStack_10),0);
+    UpdateWindow((int)(*(int *)(param_1 + 0x1c)));
+  }
+  return;
 }

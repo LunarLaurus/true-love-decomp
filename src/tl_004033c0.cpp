@@ -1,35 +1,51 @@
-// 0x004033c0 OPEN flags=/O2 size=144
-// SYMBOL: ?fn_004033c0@S3@@QAEXPAUR@@E@Z
-// OPEN: first difference: byte 0 (address 0x004033c0) differs
+// 0x004033c0 OPEN flags=/O2 /GX size=144
+// OPEN: does not match yet.
+// DISTANCE order=17 size=4 slots=0 regs_local=30 regs_eval=2 bytes=132
+// This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=24 size=0 slots=0 regs_local=30 regs_eval=4 bytes=138
-struct R { long left, top, right, bottom; };
-struct Head { int size; int width; };
-struct S3
-{
-    int f0;
-    Head* f4;
-    unsigned char* f8;
-    void fn_004033c0(R*, unsigned char);
-};
+typedef int code(...);
 
-void S3::fn_004033c0(R* r, unsigned char key)
+struct S { void fn_004033c0(int *param_2, unsigned char param_3); };
+
+void S::fn_004033c0(int *param_2, unsigned char param_3)
 {
-    int stride = (f4->width - 1) / 4 * 4 + 4;
-    unsigned char* row = f8 + r->top * stride + r->left;
-    for (int y = 0; y < r->bottom - r->top; y++)
-    {
-        unsigned char* p = row;
-        for (int x = 0; x < r->right - r->left; x++)
-        {
-            if (*p == 0xf7)
-                *p = 0;
-            unsigned char v = *p ^ key;
-            *p = v;
-            if (!v)
-                *p = 0xf7;
-            p++;
-        }
-        row += stride;
-    }
+    int param_1 = (int)this;
+  unsigned char uVar1;
+  int *piVar2;
+  int iVar3;
+  unsigned char *puVar4;
+  int iVar5;
+  unsigned char *puVar6;
+  int iVar7;
+  
+  piVar2 = param_2;
+  iVar3 = *(int *)(*(int *)(param_1 + 4) + 4) + -1;
+  iVar3 = ((int)(iVar3 + (iVar3 >> 0x1f & 3U)) >> 2) * 4 + 4;
+  param_2 = (int *)0x0;
+  iVar5 = *piVar2;
+  puVar6 = (unsigned char *)(piVar2[1] * iVar3 + *(int *)(param_1 + 8) + iVar5);
+  if (0 < piVar2[3] - piVar2[1]) {
+    do {
+      iVar7 = 0;
+      puVar4 = puVar6;
+      if (0 < piVar2[2] - iVar5) {
+        do {
+          if (*puVar4 == 0xf7) {
+            *puVar4 = 0;
+          }
+          uVar1 = *puVar4;
+          *puVar4 = uVar1 ^ param_3;
+          if ((uVar1 ^ param_3) == 0) {
+            *puVar4 = 0xf7;
+          }
+          iVar5 = *piVar2;
+          puVar4 = puVar4 + 1;
+          iVar7 = iVar7 + 1;
+        } while (iVar7 < piVar2[2] - iVar5);
+      }
+      puVar6 = puVar6 + iVar3;
+      param_2 = (int *)((int)param_2 + 1);
+    } while ((int)param_2 < piVar2[3] - piVar2[1]);
+  }
+  return;
 }

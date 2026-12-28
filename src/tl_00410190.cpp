@@ -1,152 +1,147 @@
-// 0x00410190 OPEN flags=/O2 size=791
-// OPEN: first difference: size differs: the object's function "?fn_00410190@S2@@QAEPAUS1@@PAU2@PAUS3@@@Z" is 768 bytes, declared 791.
+// 0x00410190 OPEN flags=/O2 /GX size=791
+// OPEN: does not match yet.
+// DISTANCE order=117 size=42 slots=0 regs_local=106 regs_eval=3 bytes=695
+// This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: hand rewrite, then Reddington search with --keep-meaning.
-// DISTANCE order=207 size=23 slots=0 regs_local=72 regs_eval=11 bytes=702
-typedef struct S1 S1;
-typedef struct S2 S2;
-typedef struct S3 S3;
-typedef struct S4 S4;
-typedef struct S5 S5;
-struct S1 { S1 *f0; S1 *f4; S1 *f8; S1 *fc; S1 *f10; S1 *f14; S1 *f18; S1 *f1c; };
-struct S2 { int unk0[758]; S4 *fbd8; int unkbdc[1558]; int f2434; int unk2438; int unk243c; int unk2440; S1 *f2444; S1 *f2448; int unk244c[38]; S1 *f24e4; S1 *f24e8; int unk24ec; int f24f0; S1 *fn_00410190(S1 *, S3 *); };
-struct S3 { S1 *f0; S1 *f4; S1 *f8; S1 *fc; };
-struct S4 { int unk0; S5 *f4; };
-struct S5 { int unk0; S1 *f4; int f8; };
+struct S;
+struct S { int *f0; int f4, f8, fc, f10, f14, f18, f1c, f20, f24, f28, f2c, f30, f34, f38, f3c; int f40, f44, f48, f4c, f50, f54, f58, f5c, f60, f64, f68, f6c, f70, f74, f78, f7c; int f80, f84, f88, f8c, f90, f94, f98, f9c, fa0, fa4, fa8, fac, fb0, fb4, fb8, fbc; int fc0, fc4, fc8, fcc, fd0, fd4, fd8, fdc, fe0, fe4, fe8, fec, ff0, ff4, ff8, ffc; int f100, f104, f108, f10c, f110, f114, f118, f11c, f120, f124, f128, f12c, f130, f134, f138, f13c; int f140, f144, f148, f14c, f150, f154, f158, f15c; int f160, f164, f168, f16c, f170; int f174, f178, f17c; int f180; void fn_00410190(int *, int *); };
 
-S1 *S2::fn_00410190(S1 *p1, S3 *p2)
+void S::fn_00410190(int *param_2, int *param_3)
 {
-    S4 *v0;
-    S5 *v1;
-    S1 *v2;
-    S1 *v3;
-    int v4;
-    S1 *v5;
-    int v6;
-    S1 *v7;
-    S1 *v8;
-    S1 *v9;
-    S1 *v10;
+    int iVar1;
+    int iVar2;
+    int iVar3;
+    int iVar4;
 
-    v0 = this->fbd8;
-    v1 = v0->f4;
-    v2 = this->f2444;
-    v3 = v1->f4;
-    v4 = v1->f8;
-    v5 = (S1 *)-v4;
-    if ((int)v2 > -1) {
-        if ((int)v2 < 1) {
-            v6 = this->f2434;
-            if (v6 < 10) {
-                goto L004103f1;
-            }
-            if (v6 > 12) {
-                goto L004103f1;
-            }
-            v7 = this->f2448;
-            if ((int)v7 > -1) {
-                if ((int)v7 < this->f24f0) {
-                    p1->f0 = this->f24e4;
-                    p1->f4 = this->f24e8;
-                    p1->f8 = this->f24e4;
-                    p1->fc = (S1 *)((int)this->f2448 + (int)this->f24e8);
-                    p2->f0 = v3;
-                    p2->f4 = (S1 *)((int)v5 - (int)this->f2448);
-                }
-                p1->f10 = this->f24e4;
-                p1->f14 = (S1 *)(0x144 - (int)this->f2448);
-                p1->f18 = this->f24e4;
-                p1->f1c = this->f24e8;
-                v9 = this->f2448;
-                if ((int)v9 < this->f24f0) {
-                    p2->f8 = v3;
-                    p2->fc = v9;
-                    return v9;
-                }
-                p2->f8 = v3;
-                p2->fc = (S1 *)0x12c;
-                return (S1 *)0x12c;
-            }
-            if (-this->f24f0 < (int)v7) {
-                p1->f0 = this->f24e4;
-                p1->f4 = (S1 *)-(int)v7;
-                p1->f8 = this->f24e4;
-                p1->fc = this->f24e8;
-                p2->f0 = v3;
-                p2->f4 = (S1 *)(this->f24f0 + (int)this->f2448);
-            }
-            v8 = this->f2448;
-            if (-this->f24f0 < (int)v8) {
-                p1->f10 = this->f24e4;
-                p1->f14 = 0;
-                p1->f18 = this->f24e4;
-                p1->f1c = (S1 *)(this->f24f0 + (int)this->f2448);
-                p2->f8 = v3;
-                p2->fc = (S1 *)-(int)this->f2448;
-                return p1;
-            }
-            p1->f10 = this->f24e4;
-            p1->f14 = (S1 *)(-0x12c - (int)v8);
-            p1->f18 = this->f24e4;
-            p1->f1c = this->f24e8;
-            p2->f8 = v3;
-            p2->fc = (S1 *)0x12c;
-            return (S1 *)0x12c;
+    iVar4 = *(int *)(*(int *)((int)this + 0xbd8) + 4);
+    iVar1 = *(int *)((int)this + 0x2444);
+    iVar2 = *(int *)(iVar4 + 4);
+    iVar4 = -*(int *)(iVar4 + 8);
+    if (iVar1 < 0) {
+        *param_2 = -iVar1;
+        param_2[2] = 0;
+        param_2[1] = 0;
+        param_2[3] = 0;
+        *param_3 = *(int *)((int)this + 0x2444) + iVar2;
+        param_3[1] = iVar4;
+        param_2[4] = 0;
+        param_2[5] = 0;
+        param_2[6] = *(int *)((int)this + 0x2444) + iVar2;
+        param_2[7] = 0;
+        param_3[2] = -*(int *)((int)this + 0x2444);
+        param_3[3] = iVar4;
+        return;
+    }
+    if (0 < iVar1) {
+        *param_2 = 0;
+        param_2[1] = 0;
+        param_2[2] = *(int *)((int)this + 0x2444);
+        param_2[3] = 0;
+        *param_3 = iVar2 - *(int *)((int)this + 0x2444);
+        param_3[1] = iVar4;
+        param_2[4] = iVar2 - *(int *)((int)this + 0x2444);
+        param_2[6] = 0;
+        param_2[5] = 0;
+        param_2[7] = 0;
+        param_3[2] = *(int *)((int)this + 0x2444);
+        param_3[3] = iVar4;
+        return;
+    }
+    if ((*(int *)((int)this + 0x2434) < 10) || (0xc < *(int *)((int)this + 0x2434))) {
+        iVar1 = *(int *)((int)this + 0x2448);
+        if (iVar1 < 0) {
+            *param_2 = 0;
+            param_2[1] = -iVar1;
+            param_2[2] = 0;
+            param_2[3] = 0;
+            iVar1 = *(int *)((int)this + 0x2448);
+            *param_3 = iVar2;
+            param_3[1] = iVar1 + iVar4;
+            param_2[4] = 0;
+            param_2[5] = 0;
+            iVar1 = *(int *)((int)this + 0x2448);
+            param_2[6] = 0;
+            param_2[7] = iVar1 + iVar4;
+            iVar4 = *(int *)((int)this + 0x2448);
+            param_3[2] = iVar2;
+            param_3[3] = -iVar4;
+            return;
         }
-        p1->f0 = 0;
-        p1->f4 = 0;
-        p1->f8 = this->f2444;
-        p1->fc = 0;
-        p2->f0 = (S1 *)((int)v3 - (int)this->f2444);
-        p2->f4 = v5;
-        p1->f10 = (S1 *)((int)v3 - (int)this->f2444);
-        p1->f18 = 0;
-        p1->f14 = 0;
-        p1->f1c = 0;
-        p2->f8 = this->f2444;
-        p2->fc = v5;
-        return v5;
+        *param_2 = 0;
+        param_2[1] = 0;
+        iVar1 = *(int *)((int)this + 0x2448);
+        param_2[2] = 0;
+        param_2[3] = iVar1;
+        iVar1 = *(int *)((int)this + 0x2448);
+        *param_3 = iVar2;
+        param_3[1] = iVar4 - iVar1;
+        iVar1 = *(int *)((int)this + 0x2448);
+        param_2[4] = 0;
+        param_2[5] = iVar4 - iVar1;
+        param_2[6] = 0;
+        param_2[7] = 0;
+        iVar4 = *(int *)((int)this + 0x2448);
+        param_3[2] = iVar2;
+        param_3[3] = iVar4;
+        return;
     }
-    p1->f0 = (S1 *)-(int)v2;
-    p1->f8 = 0;
-    p1->f4 = 0;
-    p1->fc = 0;
-    p2->f0 = (S1 *)((int)this->f2444 + (int)v3);
-    p2->f4 = v5;
-    p1->f10 = 0;
-    p1->f14 = 0;
-    p1->f18 = (S1 *)((int)this->f2444 + (int)v3);
-    p1->f1c = 0;
-    p2->f8 = (S1 *)-(int)this->f2444;
-    p2->fc = v5;
-    return v5;
-L004103f1:
-    v10 = this->f2448;
-    if ((int)v10 <= -1) {
-        p1->f0 = 0;
-        p1->f4 = (S1 *)-(int)v10;
-        p1->f8 = 0;
-        p1->fc = 0;
-        p2->f0 = v3;
-        p2->f4 = (S1 *)((int)this->f2448 + (int)v5);
-        p1->f10 = 0;
-        p1->f14 = 0;
-        p1->f18 = 0;
-        p1->f1c = (S1 *)((int)this->f2448 + (int)v5);
-        p2->f8 = v3;
-        p2->fc = (S1 *)-(int)this->f2448;
-        return v5;
+    iVar1 = *(int *)((int)this + 0x2448);
+    if (iVar1 < 0) {
+        if (-*(int *)((int)this + 0x24f0) < iVar1) {
+            *param_2 = *(int *)((int)this + 0x24e4);
+            param_2[1] = -iVar1;
+            iVar4 = *(int *)((int)this + 0x24e8);
+            param_2[2] = *(int *)((int)this + 0x24e4);
+            param_2[3] = iVar4;
+            iVar4 = *(int *)((int)this + 0x24f0);
+            iVar1 = *(int *)((int)this + 0x2448);
+            *param_3 = iVar2;
+            param_3[1] = iVar4 + iVar1;
+        }
+        iVar4 = *(int *)((int)this + 0x2448);
+        if (-*(int *)((int)this + 0x24f0) < iVar4) {
+            param_2[4] = *(int *)((int)this + 0x24e4);
+            param_2[5] = 0;
+            iVar4 = *(int *)((int)this + 0x24f0);
+            iVar1 = *(int *)((int)this + 0x2448);
+            param_2[6] = *(int *)((int)this + 0x24e4);
+            param_2[7] = iVar4 + iVar1;
+            iVar4 = *(int *)((int)this + 0x2448);
+            param_3[2] = iVar2;
+            param_3[3] = -iVar4;
+            return;
+        }
+        param_2[4] = *(int *)((int)this + 0x24e4);
+        param_2[5] = -300 - iVar4;
+        iVar4 = *(int *)((int)this + 0x24e8);
+        param_2[6] = *(int *)((int)this + 0x24e4);
+        param_2[7] = iVar4;
+        param_3[2] = iVar2;
+        param_3[3] = 300;
+        return;
     }
-    p1->f0 = 0;
-    p1->f4 = 0;
-    p1->f8 = 0;
-    p1->fc = this->f2448;
-    p2->f0 = v3;
-    p2->f4 = (S1 *)((int)v5 - (int)this->f2448);
-    p1->f10 = 0;
-    p1->f14 = (S1 *)((int)v5 - (int)this->f2448);
-    p1->f18 = 0;
-    p1->f1c = 0;
-    p2->f8 = v3;
-    p2->fc = this->f2448;
-    return 0;
+    if (iVar1 < *(int *)((int)this + 0x24f0)) {
+        iVar1 = *(int *)((int)this + 0x24e8);
+        *param_2 = *(int *)((int)this + 0x24e4);
+        param_2[1] = iVar1;
+        iVar1 = *(int *)((int)this + 0x2448);
+        iVar3 = *(int *)((int)this + 0x24e8);
+        param_2[2] = *(int *)((int)this + 0x24e4);
+        param_2[3] = iVar1 + iVar3;
+        iVar1 = *(int *)((int)this + 0x2448);
+        *param_3 = iVar2;
+        param_3[1] = iVar4 - iVar1;
+    }
+    iVar4 = *(int *)((int)this + 0x2448);
+    param_2[4] = *(int *)((int)this + 0x24e4);
+    param_2[5] = 0x144 - iVar4;
+    iVar4 = *(int *)((int)this + 0x24e8);
+    param_2[6] = *(int *)((int)this + 0x24e4);
+    param_2[7] = iVar4;
+    iVar4 = *(int *)((int)this + 0x2448);
+    if (iVar4 >= *(int *)((int)this + 0x24f0)) {
+        iVar4 = 300;
+    }
+    param_3[2] = iVar2;
+    param_3[3] = iVar4;
 }

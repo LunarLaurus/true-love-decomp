@@ -1,7 +1,8 @@
-// 0x0040b9f0 OPEN flags=/O2 size=688
-// OPEN: first difference: size differs: the object's function "?fn_0040b9f0@S2@@QAEHXZ" is 672 bytes, declared 688
+// 0x0040b9f0 OPEN flags=/O2 /GX size=688
+// OPEN: does not match yet.
+// DISTANCE order=166 size=0 slots=0 regs_local=2 regs_eval=44 bytes=538
+// This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=191 size=16 slots=0 regs_local=4 regs_eval=40 bytes=563
 typedef struct S1 S1;
 typedef struct S2 S2;
 typedef struct S3 S3;
@@ -56,8 +57,6 @@ int S2::fn_0040b9f0(void)
     int v27;
     int v28;
     int v29;
-    int v30;
-    int v31;
     S3 loc88;
     S3 loc84;
     S3 loc80;
@@ -101,70 +100,62 @@ int S2::fn_0040b9f0(void)
     this->f10->fn_0040eef0(&loc84);
     this->f10->fn_0040eef0(&loc80);
     this->f10->fn_0040eef0(&loc76);
-    v10 = *(int *)((char *)&loc76 + 8);
-    v11 = v10 & 3;
-    if ((unsigned int)v11 > 3) {
-        goto L0040bc82;
-    }
-    switch (v11) {
+    switch (*(int *)((char *)&loc76 + 8) & 3) {
     case 0:
         goto L0040bae1;
     case 1:
-        goto L0040bb57;
+        v20 = loc88.f0;
+        v21 = loc80.f0;
+        v22 = loc84.f0;
+        v23 = v20 & 0xffff;
+        loc48.f0 = v23;
+        v24 = v22 & 0xffff;
+        loc48.f4 = v24;
+        loc48.fc = (loc76.f0 & 0xffff) + v24;
+        loc48.f8 = (v21 & 0xffff) + v23;
+        g_00430af4->fd0->fn_00410660(&loc48, *(int *)((char *)&loc76 + 4) & 0xff, v9);
+        this->f1044 = -1;
+        return 1;
     case 2:
-        goto L0040bbcd;
+        v10 = loc88.f0;
+        v11 = loc80.f0;
+        v12 = loc84.f0;
+        v13 = v10 & 0xffff;
+        loc32.f0 = v13;
+        v14 = v12 & 0xffff;
+        loc32.f4 = v14;
+        loc32.fc = (loc76.f0 & 0xffff) + v14;
+        loc32.f8 = (v11 & 0xffff) + v13;
+        g_00430af4->fd0->fn_004106a0(&loc32, *(int *)((char *)&loc76 + 4), v9);
+        this->f1044 = -1;
+L0040bc32:
+        v15 = loc88.f0;
+        v16 = loc80.f0;
+        v17 = loc84.f0;
+        v18 = v15 & 0xffff;
+        loc16.f0 = v18;
+        v19 = v17 & 0xffff;
+        loc16.f4 = v19;
+        loc16.f8 = (v16 & 0xffff) + v18;
+        loc16.fc = (loc76.f0 & 0xffff) + v19;
+        g_00430af4->fd0->fn_004130c0(&loc16);
+        return 1;
     case 3:
         goto L0040bc32;
+    default:
+        return 1;
     }
 L0040bae1:
-    v27 = loc88.f0;
-    v28 = loc80.f0;
-    v29 = loc84.f0;
-    v30 = v27 & 0xffff;
-    loc64.f0 = v30;
-    v31 = v29 & 0xffff;
-    loc64.f4 = v31;
-    loc64.fc = (loc76.f0 & 0xffff) + v31;
-    loc64.f8 = (v28 & 0xffff) + v30;
+    v25 = loc88.f0;
+    v26 = loc80.f0;
+    v27 = loc84.f0;
+    v28 = v25 & 0xffff;
+    loc64.f0 = v28;
+    v29 = v27 & 0xffff;
+    loc64.f4 = v29;
+    loc64.fc = (loc76.f0 & 0xffff) + v29;
+    loc64.f8 = (v26 & 0xffff) + v28;
     g_00430af4->fd0->fn_00410620(&loc64, *(int *)((char *)&loc76 + 4) & 0xff, v9);
     this->f1044 = -1;
-    return 1;
-L0040bb57:
-    v22 = loc88.f0;
-    v23 = loc80.f0;
-    v24 = loc84.f0;
-    v25 = v22 & 0xffff;
-    loc48.f0 = v25;
-    v26 = v24 & 0xffff;
-    loc48.f4 = v26;
-    loc48.fc = (loc76.f0 & 0xffff) + v26;
-    loc48.f8 = (v23 & 0xffff) + v25;
-    g_00430af4->fd0->fn_00410660(&loc48, *(int *)((char *)&loc76 + 4) & 0xff, v9);
-    this->f1044 = -1;
-    return 1;
-L0040bbcd:
-    v12 = loc88.f0;
-    v13 = loc80.f0;
-    v14 = loc84.f0;
-    v15 = v12 & 0xffff;
-    loc32.f0 = v15;
-    v16 = v14 & 0xffff;
-    loc32.f4 = v16;
-    loc32.fc = (loc76.f0 & 0xffff) + v16;
-    loc32.f8 = (v13 & 0xffff) + v15;
-    g_00430af4->fd0->fn_004106a0(&loc32, *(int *)((char *)&loc76 + 4), v9);
-    this->f1044 = -1;
-L0040bc32:
-    v17 = loc88.f0;
-    v18 = loc80.f0;
-    v19 = loc84.f0;
-    v20 = v17 & 0xffff;
-    loc16.f0 = v20;
-    v21 = v19 & 0xffff;
-    loc16.f4 = v21;
-    loc16.f8 = (v18 & 0xffff) + v20;
-    loc16.fc = (loc76.f0 & 0xffff) + v21;
-    g_00430af4->fd0->fn_004130c0(&loc16);
-L0040bc82:
     return 1;
 }

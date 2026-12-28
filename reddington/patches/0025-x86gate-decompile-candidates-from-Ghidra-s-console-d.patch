@@ -1,0 +1,656 @@
+From ddebb22ef9986615ec45facdcfd2d4d975ac295a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:11:59 +0000
+Subject: [PATCH] x86gate decompile: candidates from Ghidra's console
+ decompiler
+
+---
+ cmd/reddington-x86gate/ghidra.go              | 154 +++++++++
+ cmd/reddington-x86gate/main.go                |   2 +
+ docs/X86-GATE.md                              |  16 +
+ docs/settings.md                              |   2 +
+ internal/adapters/x86/ghidrac/ghidrac.go      | 322 ++++++++++++++++++
+ internal/adapters/x86/ghidrac/ghidrac_test.go |  50 +++
+ .../common/.claude/skills/reddington/SKILL.md |   1 +
+ internal/settings/catalog_x86gate.go          |   6 +
+ 8 files changed, 553 insertions(+)
+ create mode 100644 cmd/reddington-x86gate/ghidra.go
+ create mode 100644 internal/adapters/x86/ghidrac/ghidrac.go
+ create mode 100644 internal/adapters/x86/ghidrac/ghidrac_test.go
+
+diff --git a/cmd/reddington-x86gate/ghidra.go b/cmd/reddington-x86gate/ghidra.go
+new file mode 100644
+index 0000000..5de3c77
+--- /dev/null
++++ b/cmd/reddington-x86gate/ghidra.go
+@@ -0,0 +1,154 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"flag"
++	"fmt"
++	"io"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++
++	"reddington/internal/adapters/x86/census"
++	"reddington/internal/adapters/x86/gate"
++	"reddington/internal/adapters/x86/ghidrac"
++	"reddington/internal/adapters/x86/pe"
++	"reddington/internal/settings"
++)
++
++// runDecompile has Ghidra's console decompiler read the functions of a table that the function list does not hold as
++// matched, and writes what it prints as sources for search, with their list. It never compiles. The folder holds
++// decompiler output: it is not for committing.
++func runDecompile(args []string, stdout, stderr io.Writer) int {
++	fs := flag.NewFlagSet("reddington-x86gate decompile", flag.ContinueOnError)
++	fs.SetOutput(io.Discard)
++	set := settings.New(fs, settings.ProcessEnv)
++	target := set.String(settings.Target)
++	table := set.String(settings.X86Table)
++	list := set.String(settings.X86FunctionList)
++	out := set.String(settings.X86Out)
++	switches := set.List(settings.X86SwitchSets)
++	program := set.String(settings.X86Decompiler)
++	home := set.String(settings.X86SleighHome)
++	fail := func(err error) int { return usageError(stderr, "decompile: "+err.Error()) }
++	if err := set.Parse(args); err != nil {
++		return fail(err)
++	}
++	if *target == "" || *table == "" || *out == "" || *program == "" || *home == "" || len(*switches) != 1 {
++		return fail(fmt.Errorf("needs --target, --table, --out, --decompiler, --sleigh-home and one --flags"))
++	}
++	if _, err := os.Stat(*out); err == nil {
++		return fail(fmt.Errorf("%s exists; each run writes a new folder", *out))
++	}
++	data, err := os.ReadFile(*target)
++	if err != nil {
++		return fail(err)
++	}
++	img, err := pe.Parse(data)
++	if err != nil {
++		return fail(err)
++	}
++	imports, err := img.Imports()
++	if err != nil {
++		return fail(err)
++	}
++	for at, full := range imports {
++		if i := strings.IndexByte(full, '!'); i >= 0 {
++			imports[at] = full[i+1:]
++		}
++	}
++	raw, err := os.ReadFile(*table)
++	if err != nil {
++		return fail(err)
++	}
++	rows, err := census.ReadTable(bytes.NewReader(raw))
++	if err != nil {
++		return fail(fmt.Errorf("%s: %w", *table, err))
++	}
++	matched := map[uint32]bool{}
++	if *list != "" {
++		fns, err := gate.LoadFunctions(*list, "")
++		if err != nil {
++			return fail(err)
++		}
++		for _, f := range fns {
++			matched[f.Address] = true
++		}
++	}
++	var chunks []ghidrac.Chunk
++	for _, s := range img.Sections {
++		n := s.RawSize
++		if s.VirtualSize != 0 && s.VirtualSize < n {
++			n = s.VirtualSize
++		}
++		code, err := img.ReadAt(s.VA, int(n))
++		if err != nil {
++			return fail(fmt.Errorf("section %s: %w", s.Name, err))
++		}
++		chunks = append(chunks, ghidrac.Chunk{Address: s.VA, Data: code, ReadOnly: s.Characteristics&0x80000000 == 0})
++	}
++	for _, d := range []string{"raw", "src"} {
++		if err := os.MkdirAll(filepath.Join(*out, d), 0o750); err != nil {
++			return fail(err)
++		}
++	}
++	image, err := filepath.Abs(filepath.Join(*out, "image.xml"))
++	if err != nil {
++		return fail(err)
++	}
++	if err := os.WriteFile(image, []byte(ghidrac.Image(chunks)), 0o600); err != nil {
++		return fail(err)
++	}
++	var addresses []uint32
++	for _, r := range rows {
++		if !matched[r.Address] {
++			addresses = append(addresses, r.Address)
++		}
++	}
++	cmd := exec.CommandContext(context.Background(), *program) //nolint:gosec // G204: the decompiler the user names
++	cmd.Stdin = strings.NewReader(ghidrac.Script(image, addresses))
++	cmd.Env = append(os.Environ(), "SLEIGHHOME="+*home)
++	printed, err := cmd.Output()
++	if err != nil {
++		return fail(fmt.Errorf("%s: %w", *program, err))
++	}
++	texts := ghidrac.Split(string(printed))
++	var fl, refused strings.Builder
++	refused.WriteString("address,size,reason\n")
++	written := 0
++	for _, r := range rows {
++		if matched[r.Address] {
++			continue
++		}
++		text, ok := texts[r.Address]
++		if !ok {
++			fmt.Fprintf(&refused, "0x%08x,%d,not decompiled\n", r.Address, r.Size)
++			continue
++		}
++		name := fmt.Sprintf("fn_%08x", r.Address)
++		if err := os.WriteFile(filepath.Join(*out, "raw", name+".c"), []byte(text), 0o600); err != nil {
++			return fail(err)
++		}
++		source, symbol, err := ghidrac.Convert(text, imports)
++		if err != nil {
++			fmt.Fprintf(&refused, "0x%08x,%d,%s\n", r.Address, r.Size, csvField(err.Error()))
++			continue
++		}
++		fn := gate.Function{Address: r.Address, Size: r.Size, Flags: (*switches)[0]}
++		if err := os.WriteFile(filepath.Join(*out, "src", name+".cpp"), []byte(sourceHeader(fn, "OPEN")+source), 0o600); err != nil {
++			return fail(err)
++		}
++		fmt.Fprintf(&fl, "[[function]]\nname = %q\nsymbol = %q\nsource = %q\naddress = \"0x%08x\"\nsize = %d\nflags = %q\n\n",
++			name, symbol, "src/"+name+".cpp", r.Address, r.Size, fn.Flags)
++		written++
++	}
++	for file, text := range map[string]string{"functions.toml": fl.String(), "refused.csv": refused.String()} {
++		if err := os.WriteFile(filepath.Join(*out, file), []byte(text), 0o600); err != nil {
++			return fail(err)
++		}
++	}
++	_, _ = fmt.Fprintf(stdout, "%d of %d functions written as sources\n", written, len(addresses))
++	return 0
++}
+diff --git a/cmd/reddington-x86gate/main.go b/cmd/reddington-x86gate/main.go
+index 7994bd6..2b4f8ba 100644
+--- a/cmd/reddington-x86gate/main.go
++++ b/cmd/reddington-x86gate/main.go
+@@ -57,6 +57,8 @@ func run(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 			return runRounds(args[1:], stdout, stderr, runner)
+ 		case "asm":
+ 			return runAsm(args[1:], stdout, stderr)
++		case "decompile":
++			return runDecompile(args[1:], stdout, stderr)
+ 		case "draft":
+ 			return runDraft(args[1:], stdout, stderr)
+ 		case "port":
+diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
+index 729625e..372239e 100644
+--- a/docs/X86-GATE.md
++++ b/docs/X86-GATE.md
+@@ -482,6 +482,22 @@ how the program's functions are called: arguments on the stack, an object in `ec
+ - Drafts come from the program's code. Whether they may be published is for the project to decide, as for any decompiler's output;
+   what `search` accepts is a source that a person can read and change.
+ 
++## `decompile`: candidates from Ghidra's decompiler
++
++`decompile --target <exe> --table tables/functions.csv --functions .reddington/functions.toml --flags "/O2 /GX"
++--decompiler <decomp_opt> --sleigh-home <ghidra folder> --out <new folder>` has Ghidra's console decompiler read every
++function of the table that the list does not hold, and writes what it prints as C++: imports named and declared, callees
++and globals named by address, the exception frame and unread locals dropped. `raw/` keeps the decompiler's text,
++`src/` and `functions.toml` are for `score` and `search`, `refused.csv` says what could not be turned into C++. The
++decompiler is built from the Ghidra source alone, with no release and no Java:
++
++```sh
++cd Ghidra/Features/Decompiler/src/decompile/cpp && make sleigh_opt decomp_opt      # needs the bfd and zlib headers
++cd ghidra/Ghidra/Processors/x86/data/languages && <cpp>/sleigh_opt x86.slaspec
++```
++
++The folder holds decompiler output. Do not commit it; a source that matches is read and rewritten by a person first.
++
+ ## `search`: find the spelling that matches
+ 
+ What an optimising compiler writes depends on how the source says it: the order of two statements, a value kept in a variable
+diff --git a/docs/settings.md b/docs/settings.md
+index 066da29..00fb633 100644
+--- a/docs/settings.md
++++ b/docs/settings.md
+@@ -312,6 +312,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.compiler_kind | --compiler-kind | flag only: it selects what the gate compiles with | auto | string | auto, recompiled or original: whether the compiler program is an Anachron-R build; auto reads its hash and then its marker strings, so a wrapper script around a recompiled compiler needs recompiled |
+ | x86gate.compiler_program | --compiler-program | flag only: it selects what the gate compiles with | REDDINGTON_COMPILER_<PROFILE>, then the profile's programs under the compiler directory | string | the program that runs the compiler, original or an Anachron-R -r build |
+ | x86gate.csv | --csv | flag only: a per-run output path | empty | string | also write the gate table, for a repository's progress page |
++| x86gate.decompiler | --decompiler | REDDINGTON_X86GATE_DECOMPILER | empty | string | decompile: Ghidra's console decompiler, the decomp_opt its source builds |
+ | x86gate.dir | --dir | flag only: a per-run argument | empty | string | the game's folder, as installed (read only) |
+ | x86gate.donor | --donor | flag only: a per-run argument | empty | list | another project's matched functions for the twin passes, as PROJECTDIR=TARGET; repeatable, implies --twins |
+ | x86gate.end | --end | flag only: a per-run argument | empty | string | open: the address just past the code, 0x...; it bounds the last gap (default: code_end of the record) |
+@@ -359,6 +360,7 @@ changed on the way, but anyone on the network can read them. project.repo always
+ | x86gate.seed | --seed | flag only: a per-run argument | 1 | integer | search: starts the random choices; the same seed and drafts give the same result |
+ | x86gate.segment | --segment | flag only: a per-run argument | 0 | integer | the number of the code segment to search |
+ | x86gate.shard | --shard | flag only: a per-run argument | 0/1 | string | the part of the functions this process takes, i/n with i from 0; one process compiles one file at a time |
++| x86gate.sleigh_home | --sleigh-home | REDDINGTON_X86GATE_SLEIGH_HOME | empty | string | decompile: the Ghidra folder whose Processors hold the compiled x86 description |
+ | x86gate.solved | --solved | flag only: a per-run argument | empty | list | port: a function list of another program or release whose sources are tried on this one; repeat for several |
+ | x86gate.source_dir | --source-dir | flag only: a per-run argument | empty | string | open: for a 16-bit program, the repository folder its sources go in, such as src/simantw (default: src) |
+ | x86gate.sources | --sources | flag only: a per-run argument | empty | string | score, cleanups: the folder of sources to work through |
+diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
+new file mode 100644
+index 0000000..2160e71
+--- /dev/null
++++ b/internal/adapters/x86/ghidrac/ghidrac.go
+@@ -0,0 +1,322 @@
++// Package ghidrac runs Ghidra's console decompiler over a program's functions and turns what it prints into C++ a
++// compiler takes. What it writes is a guess for search to work on, as a draft is: only the gate accepts a source.
++package ghidrac
++
++import (
++	"encoding/hex"
++	"fmt"
++	"regexp"
++	"slices"
++	"strconv"
++	"strings"
++)
++
++// Chunk is one loaded section of the program.
++type Chunk struct {
++	Address  uint32
++	Data     []byte
++	ReadOnly bool
++}
++
++// Image writes the sections as the XML the console decompiler loads.
++func Image(chunks []Chunk) string {
++	var b strings.Builder
++	b.WriteString("<binaryimage arch=\"x86:LE:32:default:windows\">\n")
++	for _, c := range chunks {
++		if len(c.Data) == 0 {
++			continue
++		}
++		ro := ""
++		if c.ReadOnly {
++			ro = ` readonly="true"`
++		}
++		fmt.Fprintf(&b, "<bytechunk space=\"ram\" offset=\"0x%x\"%s>\n%s\n</bytechunk>\n", c.Address, ro, hex.EncodeToString(c.Data))
++	}
++	b.WriteString("</binaryimage>\n")
++	return b.String()
++}
++
++// Script is the console input that decompiles each address of the image file.
++func Script(image string, addresses []uint32) string {
++	var b strings.Builder
++	fmt.Fprintf(&b, "load file %s\n", image)
++	for _, a := range addresses {
++		fmt.Fprintf(&b, "load addr 0x%08x fn_%08x\ndecompile\nprint C\n", a, a)
++	}
++	b.WriteString("quit\n")
++	return b.String()
++}
++
++var promptLine = regexp.MustCompile(`(?m)^\[decomp\]> .*\n?`)
++
++// Split divides the console's output by function: the C printed after each `load addr`.
++func Split(output string) map[uint32]string {
++	out := map[uint32]string{}
++	load := regexp.MustCompile(`^load addr 0x([0-9a-f]{8}) `)
++	var at uint32
++	printing := false
++	var text strings.Builder
++	flush := func() {
++		if printing && strings.Contains(text.String(), "{") {
++			out[at] = strings.TrimSpace(text.String()) + "\n"
++		}
++		text.Reset()
++		printing = false
++	}
++	for _, line := range strings.Split(output, "\n") {
++		cmd, isCmd := strings.CutPrefix(line, "[decomp]> ")
++		switch {
++		case isCmd:
++			flush()
++			if m := load.FindStringSubmatch(cmd); m != nil {
++				v, err := strconv.ParseUint(m[1], 16, 32)
++				if err == nil {
++					at = uint32(v)
++				}
++			}
++			printing = cmd == "print C"
++		case printing:
++			text.WriteString(line + "\n")
++		}
++	}
++	flush()
++	return out
++}
++
++var (
++	types = []struct{ from, to string }{
++		{"xunknown1", "char"}, {"xunknown2", "short"}, {"xunknown3", "int"}, {"xunknown4", "int"},
++		{"uint1", "unsigned char"}, {"uint2", "unsigned short"}, {"uint3", "unsigned int"}, {"uint4", "unsigned int"},
++		{"int1", "signed char"}, {"int2", "short"}, {"int3", "int"}, {"int4", "int"}, {"uint8", "unsigned __int64"},
++		{"int8", "__int64"}, {"xunknown8", "__int64"}, {"float4", "float"}, {"float8", "double"}, {"wchar2", "unsigned short"},
++	}
++	signature = regexp.MustCompile(`(?s)^\s*(.+?)\s+((?:__\w+\s+)?)(fn_[0-9a-f]{8})\s*\((.*?)\)\s*\{(.*)\}\s*$`)
++	pseudo    = regexp.MustCompile(`\b(CONCAT\d+|SUB\d+|ZEXT\d+|SEXT\d+|CARRY\d+|SCARRY\d+|SBORROW\d+|in_[A-Z]\w*|extraout_\w+|halt_baddata|LOCK|UNLOCK)\b`)
++	declared  = regexp.MustCompile(`^\s*[\w ]+?[ *]\**(\w+)(\s*\[\d+\])?;$`)
++	label     = regexp.MustCompile(`\bcode_r0x([0-9a-f]{8})\b`)
++	callee    = regexp.MustCompile(`\b(?:func_0x|fn_)[0-9a-f]{8}\b`)
++	global    = regexp.MustCompile(`\b[a-z]{1,3}Ram([0-9a-f]{8})\b`)
++	indirect  = regexp.MustCompile(`\(\*(pcRam[0-9a-f]{8}|pcVar\d+)\)\s*\(`)
++	held      = regexp.MustCompile(`(?m)^\s*(pcVar\d+) = (pcRam[0-9a-f]{8});\n`)
++)
++
++// Convert turns the decompiler's C of one function into C++. imports names the import table's slots by address. It
++// refuses a text that uses the decompiler's own operations, which no compiler has.
++func Convert(text string, imports map[uint32]string) (source, symbol string, err error) {
++	if m := pseudo.FindString(text); m != "" {
++		return "", "", fmt.Errorf("uses %s", strings.TrimRight(m, "0123456789"))
++	}
++	m := signature.FindStringSubmatch(text)
++	if m == nil {
++		return "", "", fmt.Errorf("no function signature")
++	}
++	result, convention, name, params, body := m[1], strings.TrimSpace(m[2]), m[3], m[4], m[5]
++
++	body = dropFrame(body)
++	// An import kept in a variable is called through it: name the import at the calls.
++	for _, h := range held.FindAllStringSubmatch(body, -1) {
++		body = strings.Replace(body, h[0], "", 1)
++		body = regexp.MustCompile(`\b`+h[1]+`\b`).ReplaceAllString(body, h[2])
++	}
++	used := map[string]int{} // import name to the number of arguments of its first call
++	body = callImports(body, imports, used)
++	body = dropUnused(body)
++
++	callees := map[string]bool{}
++	body = callee.ReplaceAllStringFunc(body, func(s string) string {
++		n := "fn_" + s[len(s)-8:]
++		if n != name { // a function that calls itself is declared by its own definition
++			callees[n] = true
++		}
++		return n
++	})
++	globals := map[string]bool{}
++	body = global.ReplaceAllStringFunc(body, func(s string) string {
++		n := "g_" + s[len(s)-8:]
++		globals[n] = true
++		return n
++	})
++	body = label.ReplaceAllString(body, "L_$1")
++
++	var head strings.Builder
++	head.WriteString("typedef int code(...);\n")
++	names := func(set map[string]bool) []string {
++		var out []string
++		for n := range set {
++			out = append(out, n)
++		}
++		slices.Sort(out)
++		return out
++	}
++	imported := make([]string, 0, len(used))
++	for n := range used {
++		imported = append(imported, n)
++	}
++	slices.Sort(imported)
++	for _, n := range imported {
++		if variadic[n] {
++			fmt.Fprintf(&head, "extern \"C\" __declspec(dllimport) int __cdecl %s(...);\n", n)
++			continue
++		}
++		args := strings.TrimSuffix(strings.Repeat("int, ", used[n]), ", ")
++		fmt.Fprintf(&head, "extern \"C\" __declspec(dllimport) int __stdcall %s(%s);\n", n, args)
++	}
++	for _, n := range names(callees) {
++		fmt.Fprintf(&head, "int %s(...);\n", n)
++	}
++	for _, n := range names(globals) {
++		fmt.Fprintf(&head, "extern int %s;\n", n)
++	}
++
++	var list []string
++	if p := strings.TrimSpace(params); p != "" && p != "void" {
++		list = strings.Split(p, ",")
++		for i := range list {
++			list[i] = strings.TrimSpace(list[i])
++		}
++	}
++	symbol = name
++	var fn string
++	if (convention == "__fastcall" || convention == "__thiscall") && len(list) > 0 && (convention == "__thiscall" || len(list) == 1) {
++		// The object arrives in ecx: a member function, with the object under the name the text gives it.
++		first := list[0]
++		at := strings.LastIndexAny(first, " *")
++		rest := strings.Join(list[1:], ", ")
++		fn = fmt.Sprintf("struct S { %s %s(%s); };\n\n%s S::%s(%s)\n{\n    %s = (%s)this;%s}\n",
++			result, name, rest, result, name, rest, first, strings.TrimSpace(first[:at+1]), body)
++	} else {
++		if convention != "" {
++			convention += " "
++		}
++		fn = fmt.Sprintf("%s %s%s(%s)\n{%s}\n", result, convention, name, strings.Join(list, ", "), body)
++	}
++	out := head.String() + "\n" + fn
++	for _, t := range types {
++		out = regexp.MustCompile(`\b`+t.from+`\b`).ReplaceAllString(out, t.to)
++	}
++	return out, symbol, nil
++}
++
++// dropFrame removes the exception frame a C++ compiler sets up by itself: the chain through FS and the state writes.
++func dropFrame(body string) string {
++	if !strings.Contains(body, "unaff_FS_OFFSET") {
++		return body
++	}
++	var out []string
++	for _, line := range strings.Split(body, "\n") {
++		if strings.Contains(line, "unaff_FS_OFFSET") {
++			continue
++		}
++		out = append(out, line)
++	}
++	return strings.Join(out, "\n")
++}
++
++// dropUnused removes the locals nothing reads: their declarations and the plain assignments to them.
++func dropUnused(body string) string {
++	lines := strings.Split(body, "\n")
++	for _, line := range slices.Clone(lines) {
++		m := declared.FindStringSubmatch(line)
++		if m == nil || strings.HasPrefix(strings.TrimSpace(line), "return") || strings.HasPrefix(strings.TrimSpace(line), "goto") {
++			continue
++		}
++		word := regexp.MustCompile(`\b` + m[1] + `\b`)
++		write := regexp.MustCompile(`^\s*` + m[1] + ` = [^()]*;$`)
++		reads := 0
++		for _, l := range lines {
++			if l != line && !write.MatchString(l) {
++				reads += len(word.FindAllString(l, -1))
++			}
++		}
++		if reads == 0 {
++			lines = slices.DeleteFunc(lines, func(l string) bool { return l == line || write.MatchString(l) })
++		}
++	}
++	return strings.Join(lines, "\n")
++}
++
++var variadic = map[string]bool{"wsprintfA": true, "wsprintfW": true}
++
++// castArguments casts to int each argument of the call whose text, after its opening parenthesis, starts rest: the import
++// is declared with int parameters, and a cast of a pointer to int writes no code.
++func castArguments(rest string) string {
++	var out strings.Builder
++	depth, start := 1, 0
++	put := func(end int) {
++		a := rest[start:end]
++		trimmed := strings.TrimSpace(a)
++		if _, err := strconv.ParseInt(trimmed, 0, 64); err != nil && trimmed != "" {
++			a = "(int)(" + trimmed + ")"
++		}
++		out.WriteString(a)
++	}
++	for i, c := range rest {
++		switch c {
++		case '(':
++			depth++
++		case ')':
++			depth--
++			if depth == 0 {
++				put(i)
++				return out.String() + rest[i:]
++			}
++		case ',':
++			if depth == 1 {
++				put(i)
++				out.WriteByte(',')
++				start = i + 1
++			}
++		}
++	}
++	return rest
++}
++
++// callImports writes a call through an import slot as a call of the import.
++func callImports(body string, imports map[uint32]string, used map[string]int) string {
++	for {
++		loc := indirect.FindStringSubmatchIndex(body)
++		if loc == nil {
++			return body
++		}
++		target := body[loc[2]:loc[3]]
++		name := ""
++		if strings.HasPrefix(target, "pcRam") {
++			if a, err := strconv.ParseUint(target[len("pcRam"):], 16, 32); err == nil {
++				name = imports[uint32(a)]
++			}
++		}
++		if name == "" || strings.HasPrefix(name, "#") {
++			// Not an import: leave it a call through a pointer, spelled so that this pattern no longer finds it.
++			body = body[:loc[0]] + "(**&" + target + ")(" + body[loc[1]:]
++			continue
++		}
++		depth, args, some := 1, 0, false
++		for _, c := range body[loc[1]:] {
++			switch c {
++			case '(':
++				depth++
++			case ')':
++				depth--
++			case ',':
++				if depth == 1 {
++					args++
++				}
++			}
++			if depth == 0 {
++				break
++			}
++			some = some || (c != ' ' && c != '\n')
++		}
++		if some {
++			args++
++		}
++		if _, seen := used[name]; !seen {
++			used[name] = args
++		}
++		rest := body[loc[1]:]
++		if !variadic[name] {
++			rest = castArguments(rest)
++		}
++		body = body[:loc[0]] + name + "(" + rest
++	}
++}
+diff --git a/internal/adapters/x86/ghidrac/ghidrac_test.go b/internal/adapters/x86/ghidrac/ghidrac_test.go
+new file mode 100644
+index 0000000..ac40a27
+--- /dev/null
++++ b/internal/adapters/x86/ghidrac/ghidrac_test.go
+@@ -0,0 +1,50 @@
++package ghidrac
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestSplitTakesTheTextPrintedForEachAddress(t *testing.T) {
++	out := Split("[decomp]> load file a.xml\nok\n[decomp]> load addr 0x00401000 fn_00401000\nFunction\n[decomp]> decompile\n" +
++		"done\n[decomp]> print C\n\nvoid fn_00401000(void)\n\n{\n  return;\n}\n[decomp]> quit\n")
++	if len(out) != 1 || !strings.HasPrefix(out[0x401000], "void fn_00401000") {
++		t.Fatalf("got %v", out)
++	}
++}
++
++func TestConvertNamesImportsCalleesAndGlobals(t *testing.T) {
++	text := "xunknown4 __fastcall fn_00401000(int4 param_1)\n\n{\n  int4 iVar1;\n  xunknown4 xStack_8;\n  \n" +
++		"  xStack_8 = 0x1234;\n  iVar1 = func_0x00402000();\n  if (iVar1 == 0) goto code_r0x00401020;\n" +
++		"  (*pcRam00403000)(param_1,xRam00404000);\ncode_r0x00401020:\n  return 1;\n}\n"
++	got, symbol, err := Convert(text, map[uint32]string{0x403000: "Beep"})
++	if err != nil || symbol != "fn_00401000" {
++		t.Fatal(symbol, err)
++	}
++	for _, want := range []string{
++		"__stdcall Beep(int, int);", "int fn_00402000(...);", "extern int g_00404000;", "Beep((int)(param_1),(int)(g_00404000))",
++		"int S::fn_00401000()", "int param_1 = (int)this;", "goto L_00401020;",
++	} {
++		if !strings.Contains(got, want) {
++			t.Errorf("no %q in\n%s", want, got)
++		}
++	}
++	if strings.Contains(got, "xStack_8") {
++		t.Errorf("an unread local stayed:\n%s", got)
++	}
++}
++
++func TestConvertRefusesTheDecompilersOwnOperations(t *testing.T) {
++	if _, _, err := Convert("int fn_00401000(void)\n{\n  return CONCAT44(1,2);\n}\n", nil); err == nil {
++		t.Fatal("accepted")
++	}
++}
++
++func TestImageAndScript(t *testing.T) {
++	if got := Image([]Chunk{{Address: 0x1000, Data: []byte{0xc3}, ReadOnly: true}}); !strings.Contains(got, `offset="0x1000" readonly="true">`+"\nc3") {
++		t.Fatal(got)
++	}
++	if got := Script("i.xml", []uint32{0x401000}); !strings.Contains(got, "load addr 0x00401000 fn_00401000\ndecompile\nprint C\n") {
++		t.Fatal(got)
++	}
++}
+diff --git a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+index 1dd2686..07e0cee 100644
+--- a/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
++++ b/internal/scaffold/templates/common/.claude/skills/reddington/SKILL.md
+@@ -30,6 +30,7 @@ section the first time you use a command in a session.
+ | match code that equals a matched function except for addresses | `twins` |
+ | find the matched source to learn from | `similar` |
+ | get a first source for any other function | `draft` |
++| get candidates from Ghidra's decompiler where `draft` falls short | `decompile` |
+ | find handwritten functions and write their assembler sources | `asm` |
+ | turn a draft that is close into a match (the permuter) | `search` |
+ | write a draft again with fewer gotos, doing the same | `unjump` |
+diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
+index cec9502..4628ff0 100644
+--- a/internal/settings/catalog_x86gate.go
++++ b/internal/settings/catalog_x86gate.go
+@@ -122,6 +122,12 @@ var (
+ 	// X86Ghidra is the function start list.
+ 	X86Ghidra = define(Spec{Key: "x86gate.ghidra", Command: "reddington-x86gate", Flag: "ghidra", Env: "REDDINGTON_X86GATE_GHIDRA",
+ 		DefaultDoc: "ghidra_functions.txt for map, none for scaffold", Help: "the function start list exported from Ghidra"})
++	// X86Decompiler is Ghidra's console decompiler.
++	X86Decompiler = define(Spec{Key: "x86gate.decompiler", Command: "reddington-x86gate", Flag: "decompiler", Env: "REDDINGTON_X86GATE_DECOMPILER",
++		Help: "decompile: Ghidra's console decompiler, the decomp_opt its source builds"})
++	// X86SleighHome is the Ghidra tree holding the compiled processor description.
++	X86SleighHome = define(Spec{Key: "x86gate.sleigh_home", Command: "reddington-x86gate", Flag: "sleigh-home", Env: "REDDINGTON_X86GATE_SLEIGH_HOME",
++		Help: "decompile: the Ghidra folder whose Processors hold the compiled x86 description"})
+ 	// X86Table is the project's table of trusted functions.
+ 	X86Table = define(Spec{Key: "x86gate.table", Command: "reddington-x86gate", Flag: "table", Env: "REDDINGTON_X86GATE_TABLE",
+ 		Help: "the project's table of trusted functions, tables/functions.csv"})
+-- 
+2.43.0
+

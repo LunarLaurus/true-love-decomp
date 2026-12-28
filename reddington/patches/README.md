@@ -29,5 +29,6 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0022 | The `DISTANCE` of a near miss no longer counts the padding behind the function |
 | 0023 | `share-tail` also gives each arm of an `if`/`else` its own copy of a guarded statement that follows |
 | 0024 | `keep` leaves a source in place when the candidate would drop another match the source claims |
+| 0025 | `decompile`: candidates for unmatched functions from Ghidra's console decompiler, built from its source |
 
 The patches change Reddington code, which is under the Apache License 2.0.

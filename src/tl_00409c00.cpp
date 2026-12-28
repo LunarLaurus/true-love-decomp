@@ -1,6 +1,6 @@
 // 0x00409c00 OPEN flags=/O2 size=305
 // OPEN: hand rewrite of the loader and its decode loop; the original keeps other registers in the loop.
-// DISTANCE order=9 size=20 slots=0 regs_local=0 regs_eval=4 bytes=202
+// DISTANCE order=9 size=14 slots=0 regs_local=0 regs_eval=4 bytes=68
 // Also tried: a shift-and-mask spelling of the last offset gives order=17 size=1 bytes=178, much nearer in shape.
 // Names and types are guesses.
 inline unsigned short Swap(unsigned short v) { return (unsigned short)((unsigned char)(v >> 8) | ((unsigned short)((unsigned char)v) << 8)); }
@@ -28,17 +28,19 @@ int S::fn_00409c00(const char* name)
             case 0x89ce:
                 *d = *p ^ x;
                 d++;
+                p++;
                 break;
             case 0x97d1:
                 *d = ~*p;
                 d++;
+                p++;
                 break;
             default:
                 *d = (*p << 6) | (*p >> 2);
+                p++;
                 d++;
                 break;
             }
-            p++;
         }
     }
     f1054 = f1050 + Swap(*(unsigned short*)f1050);

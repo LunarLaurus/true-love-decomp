@@ -1274,3 +1274,19 @@ address = "0x004244f6"
 [[symbol]]
 name = "?ShowOwnedWindows@CFrameWnd@@QAEXH@Z"
 address = "0x004238bb"
+
+[[symbol]]
+name = "?AfxGetThreadState@@YGPAUThreadState@@XZ"
+address = "0x004259cf"
+
+[[symbol]]
+name = "?AfxLockGlobals@@YGXH@Z"
+address = "0x004267d6"
+
+[[symbol]]
+name = "?AfxUnlockGlobals@@YGXH@Z"
+address = "0x00426846"
+
+[[symbol]]
+name = "__mbschr"
+address = "0x004163a5"

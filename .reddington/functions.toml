@@ -1753,6 +1753,14 @@ flags = "/O2"
 symbol = "fn_0040b9c0"
 
 [[function]]
+name = "tl_0040b9f0"
+source = "src/tl_0040b9f0.cpp"
+address = "0x0040b9f0"
+size = 688
+flags = "/O2"
+symbol = "?fn_0040b9f0@S2@@QAEHXZ"
+
+[[function]]
 name = "tl_0040bca0"
 source = "src/tl_0040bca0.cpp"
 address = "0x0040bca0"

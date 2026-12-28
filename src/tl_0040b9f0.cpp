@@ -1,161 +1,80 @@
-// 0x0040b9f0 OPEN flags=/O2 /GX size=688
-// OPEN: does not match yet.
-// DISTANCE order=63 size=4 slots=60 regs_local=2 regs_eval=69 bytes=550
-// This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-typedef struct S1 S1;
-typedef struct S2 S2;
-typedef struct S3 S3;
-typedef struct S4 S4;
-typedef struct S5 S5;
-typedef struct S6 S6;
-typedef struct S7 S7;
-typedef struct S8 S8;
-typedef struct S9 S9;
-typedef struct S10 S10;
-struct S1 { unsigned char f0; };
-struct S2 { int unk0; int unk4; int unk8; int unkc; S9 *f10; int unk14[1036]; int f1044; int unk1048; int unk104c; int unk1050; S1 *f1054; int fn_0040b9f0(void); };
-struct S3 { int f0; unsigned char f4; char unk5; short unk6; unsigned char f8; char unk9; short unka; };
-struct S4 { int f0; int f4; int f8; int fc; };
-struct S5 { int f0; int f4; int f8; int fc; };
-struct S6 { int f0; int f4; int f8; int fc; };
-struct S7 { int f0; int f4; int f8; int fc; };
+// 0x0040b9f0 MATCH flags=/O2 size=688
+// SYMBOL: ?fn_0040b9f0@S2@@QAEHXZ
+// A script opcode: draws one of four kinds of rectangle. Names and types are guesses.
+struct CRect
+{
+    int left, top, right, bottom;
+    CRect() {}
+    void Set(int l, int t, int r, int b) { left = l; top = t; right = r; bottom = b; }
+};
+struct S9 { int fn_0040eef0(int *); };
+struct S10 { int fn_00410620(CRect *, int, int); int fn_00410660(CRect *, int, int); int fn_004106a0(CRect *, unsigned char, int); int fn_004130c0(CRect *); };
 struct S8 { int unk0[52]; S10 *fd0; };
-struct S9 { int fn_0040eef0(S3 *); };
-struct S10 { int fn_00410620(S4 *, int, int); int fn_00410660(S5 *, char, int); int fn_004106a0(S6 *, int, int); int fn_004130c0(S7 *); };
 extern S8 *g_00430af4;
+struct S2 { int unk0[4]; S9 *f10; int unk14[1036]; int f1044; int unk1048; int unk104c; int unk1050; unsigned char *f1054; int fn_0040b9f0(void); };
+
+inline int Word(const unsigned char *p)
+{
+    int w;
+    ((unsigned char *)&w)[1] = p[0];
+    ((unsigned char *)&w)[0] = p[1];
+    return w;
+}
 
 int S2::fn_0040b9f0(void)
 {
-    S1 *v0;
-    S1 *v1;
-    unsigned char v2;
-    S1 *v3;
-    S1 *v4;
-    S1 *v5;
-    S1 *v6;
-    S1 *v7;
-    unsigned char v8;
-    unsigned short v9;
-    int v10;
-    int v11;
-    int v12;
-    int v13;
-    int v14;
-    int v15;
-    int v16;
-    int v17;
-    int v18;
-    int v19;
-    int v20;
-    int v21;
-    int v22;
-    int v23;
-    int v24;
-    int v25;
-    int v26;
-    int v27;
-    int v28;
-    int v29;
-    S3 loc88;
-    S3 loc84;
-    S3 loc80;
-    S3 loc76;
-    S4 loc64;
-    S5 loc48;
-    S6 loc32;
-    S7 loc16;
+    unsigned char color;
+    unsigned char mode;
+    unsigned short count;
+    int x, y, w, h;
+    CRect r0;
+    CRect r1;
+    CRect r2;
+    CRect r3;
 
-    v0 = this->f1054;
-    v1 = (S1 *)((int)v0 + 1);
-    loc76.f4 = v0->f0;
-    this->f1054 = v1;
-    v2 = v1->f0;
-    v3 = (S1 *)((int)v1 + 1);
-    this->f1054 = v3;
-    loc76.f8 = v2;
-    v4 = (S1 *)((int)v3 + 2);
-    *(char *)((char *)&loc76 + 1) = v3->f0;
-    *(char *)&loc76 = *(char *)((char *)v4 - 1);
-    loc88.f0 = *(int *)&loc76;
-    this->f1054 = v4;
-    v5 = (S1 *)((int)v4 + 2);
-    *(char *)((char *)&loc76 + 1) = v4->f0;
-    *(char *)&loc76 = *(char *)((char *)v5 - 1);
-    loc84.f0 = *(int *)&loc76;
-    this->f1054 = v5;
-    v6 = (S1 *)((int)v5 + 2);
-    *(char *)((char *)&loc76 + 1) = v5->f0;
-    *(char *)&loc76 = *(char *)((char *)v6 - 1);
-    loc80.f0 = *(int *)&loc76;
-    this->f1054 = v6;
-    v7 = (S1 *)((int)v6 + 2);
-    *(char *)((char *)&loc76 + 1) = v6->f0;
-    this->f1054 = v7;
-    *(char *)&loc76 = *(char *)((char *)v7 - 1);
-    v8 = (unsigned int)v2 >> 2;
-    v9 = v8;
-    *(int *)&loc76 = *(int *)&loc76;
-    this->f10->fn_0040eef0(&loc88);
-    this->f10->fn_0040eef0(&loc84);
-    this->f10->fn_0040eef0(&loc80);
-    this->f10->fn_0040eef0(&loc76);
-    switch (*(int *)((char *)&loc76 + 8) & 3) {
+    color = *f1054++;
+    mode = *f1054++;
+    x = Word(f1054);
+    f1054 += 2;
+    y = Word(f1054);
+    f1054 += 2;
+    w = Word(f1054);
+    f1054 += 2;
+    h = Word(f1054);
+    f1054 += 2;
+    count = mode >> 2;
+    f10->fn_0040eef0(&x);
+    f10->fn_0040eef0(&y);
+    f10->fn_0040eef0(&w);
+    f10->fn_0040eef0(&h);
+    switch (mode & 3)
+    {
     case 0:
-        goto L0040bae1;
-    case 1:
-        v20 = loc88.f0;
-        v21 = loc80.f0;
-        v22 = loc84.f0;
-        v23 = v20 & 0xffff;
-        loc48.f0 = v23;
-        v24 = v22 & 0xffff;
-        loc48.f4 = v24;
-        loc48.fc = (loc76.f0 & 0xffff) + v24;
-        loc48.f8 = (v21 & 0xffff) + v23;
-        g_00430af4->fd0->fn_00410660(&loc48, *(int *)((char *)&loc76 + 4) & 0xff, v9);
-        this->f1044 = -1;
-        return 1;
-    case 2:
-        v10 = loc88.f0;
-        v11 = loc80.f0;
-        v12 = loc84.f0;
-        v13 = v10 & 0xffff;
-        loc32.f0 = v13;
-        v14 = v12 & 0xffff;
-        loc32.f4 = v14;
-        loc32.fc = (loc76.f0 & 0xffff) + v14;
-        loc32.f8 = (v11 & 0xffff) + v13;
-        g_00430af4->fd0->fn_004106a0(&loc32, *(int *)((char *)&loc76 + 4), v9);
-        this->f1044 = -1;
-L0040bc32:
-        v15 = loc88.f0;
-        v16 = loc80.f0;
-        v17 = loc84.f0;
-        v18 = v15 & 0xffff;
-        loc16.f0 = v18;
-        v19 = v17 & 0xffff;
-        loc16.f4 = v19;
-        loc16.f8 = (v16 & 0xffff) + v18;
-        loc16.fc = (loc76.f0 & 0xffff) + v19;
-        g_00430af4->fd0->fn_004130c0(&loc16);
-        return 1;
-    case 3:
-        goto L0040bc32;
-    default:
+    {
+        r0.Set(x & 0xffff, y & 0xffff, (x & 0xffff) + (w & 0xffff), (y & 0xffff) + (h & 0xffff));
+        g_00430af4->fd0->fn_00410620(&r0, color & 0xff, count);
+        f1044 = -1;
         return 1;
     }
-L0040bae1:
-    v25 = loc88.f0;
-    v26 = loc80.f0;
-    v27 = loc84.f0;
-    v28 = v25 & 0xffff;
-    loc64.f0 = v28;
-    v29 = v27 & 0xffff;
-    loc64.f4 = v29;
-    loc64.fc = (loc76.f0 & 0xffff) + v29;
-    loc64.f8 = (v26 & 0xffff) + v28;
-    g_00430af4->fd0->fn_00410620(&loc64, *(int *)((char *)&loc76 + 4) & 0xff, v9);
-    this->f1044 = -1;
+    case 1:
+    {
+        r1.Set(x & 0xffff, y & 0xffff, (x & 0xffff) + (w & 0xffff), (y & 0xffff) + (h & 0xffff));
+        g_00430af4->fd0->fn_00410660(&r1, color & 0xff, count);
+        f1044 = -1;
+        return 1;
+    }
+    case 2:
+    {
+        r2.Set(x & 0xffff, y & 0xffff, (x & 0xffff) + (w & 0xffff), (y & 0xffff) + (h & 0xffff));
+        g_00430af4->fd0->fn_004106a0(&r2, color, count);
+        f1044 = -1;
+        
+    }
+    case 3:
+    {
+        r3.Set(x & 0xffff, y & 0xffff, (x & 0xffff) + (w & 0xffff), (y & 0xffff) + (h & 0xffff));
+        g_00430af4->fd0->fn_004130c0(&r3);
+    }
+    }
     return 1;
 }

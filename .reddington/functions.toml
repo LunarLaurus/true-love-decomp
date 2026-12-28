@@ -178,6 +178,14 @@ flags = "/O2 /GX"
 symbol = "?fn_004025d0@S@@QAE?AUCSize@@PBDH@Z"
 
 [[function]]
+name = "tl_00402680"
+source = "src/tl_00402680.cpp"
+address = "0x00402680"
+size = 186
+flags = "/O2"
+symbol = "fn_00402680"
+
+[[function]]
 name = "tl_00402750"
 source = "src/tl_00402750.cpp"
 address = "0x00402750"

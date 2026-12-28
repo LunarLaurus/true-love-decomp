@@ -1,8 +1,7 @@
-// 0x00402680 OPEN flags=/O2 size=186
+// 0x00402680 MATCH flags=/O2 size=186
 // The gate needs --symbols tables/eh_symbols.toml for this file.
-// OPEN: first difference: byte 137 (address 0x00402709) differs
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=0 size=0 slots=0 regs_local=7 regs_eval=1 bytes=8
+// Fills every set pixel with 0xff. Dib and Get are guesses at the helper; the image
+// height is negative, as in a top-down bitmap.
 class Image
 {
 public:
@@ -51,6 +50,8 @@ struct S
     int fn_00402680(short a, short b, short c, short d, short e, short f, int name);
 };
 
+struct Dib { unsigned char* bits; int pitch; int lines; };
+inline void Get(Image* s, Dib* i) { i->pitch = s->f4->width; i->bits = s->f8; i->lines = -s->f4->height; }
 int S::fn_00402680(short a, short b, short c, short d, short e, short f, int name)
 {
     f40 = a;
@@ -65,9 +66,11 @@ int S::fn_00402680(short a, short b, short c, short d, short e, short f, int nam
         return 0;
     delete f3c;
     f3c = image;
-    int width = image->f4->width;
-    int height = -image->f4->height;
-    unsigned char* bits = image->f8;
+    Dib dib;
+    Get(image, &dib);
+    int width = dib.pitch;
+    int height = dib.lines;
+    unsigned char* bits = dib.bits;
     for (int y = 0; y < height; y++)
         for (int x = 0; x < width; x++, bits++)
             if (*bits)

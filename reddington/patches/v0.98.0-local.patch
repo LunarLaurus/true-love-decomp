@@ -1,8 +1,8 @@
 diff --git a/cmd/reddington-x86gate/adopt.go b/cmd/reddington-x86gate/adopt.go
-index 69e0df0..3cce43c 100644
+index 69e0df0..02bbc7e 100644
 --- a/cmd/reddington-x86gate/adopt.go
 +++ b/cmd/reddington-x86gate/adopt.go
-@@ -8,7 +8,9 @@ import (
+@@ -8,12 +8,15 @@ import (
  	"io/fs"
  	"os"
  	"path/filepath"
@@ -12,7 +12,13 @@ index 69e0df0..3cce43c 100644
  	"strings"
  
  	"reddington/internal/adapters/x86/census"
-@@ -38,6 +40,8 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 	"reddington/internal/adapters/x86/draft"
+ 	"reddington/internal/adapters/x86/gate"
++	"reddington/internal/adapters/x86/ghidrac"
+ 	"reddington/internal/adapters/x86/lift"
+ 	"reddington/internal/adapters/x86/pe"
+ 	"reddington/internal/csrc"
+@@ -38,6 +41,8 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
  	types := set.String(settings.X86Types)
  	out := set.String(settings.X86Out)
  	prefix := set.String(settings.ScaffoldPrefix)
@@ -21,7 +27,7 @@ index 69e0df0..3cce43c 100644
  	switches := set.List(settings.X86SwitchSets)
  	compiler := set.String(settings.X86Compiler)
  	fail := func(err error) int { return usageError(stderr, "adopt: "+err.Error()) }
-@@ -45,8 +49,8 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+@@ -45,8 +50,8 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
  		return fail(err)
  	}
  	dialect := lift.DialectFor(*compiler)
@@ -32,7 +38,7 @@ index 69e0df0..3cce43c 100644
  	}
  	if _, err := os.Stat(*out); err == nil {
  		return fail(fmt.Errorf("%s exists; each run writes a new folder", *out))
-@@ -84,11 +88,18 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+@@ -84,11 +89,18 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
  	if name == "" {
  		name = "fn"
  	}
@@ -53,7 +59,37 @@ index 69e0df0..3cce43c 100644
  	var refused strings.Builder
  	refused.WriteString("file,reason\n")
  	why := map[string]int{}
-@@ -152,10 +163,20 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+@@ -96,6 +108,11 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 		why[err.Error()]++
+ 		fmt.Fprintf(&refused, "%s,%s\n", csvField(file), csvField(err.Error()))
+ 	}
++	slots, err := importNames(img)
++	if err != nil {
++		return fail(err)
++	}
++	imported := map[string]string{} // function name to the declarations of the imports it calls
+ 	var files []*foreign.File
+ 	where := map[string]string{}
+ 	err = filepath.WalkDir(*from, func(path string, d fs.DirEntry, err error) error {
+@@ -107,7 +124,8 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 			return err
+ 		}
+ 		rel, _ := filepath.Rel(*from, path)
+-		f, err := foreign.NewFile(string(src))
++		text, decls := ghidrac.NameImports(string(src), slots)
++		f, err := foreign.NewFile(text)
+ 		if err == nil && where[f.Name] != "" {
+ 			err = fmt.Errorf("the function has another file")
+ 		}
+@@ -117,6 +135,7 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 		}
+ 		where[f.Name] = rel
+ 		files = append(files, f)
++		imported[f.Name] = decls
+ 		return nil
+ 	})
+ 	if err != nil {
+@@ -152,10 +171,20 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
  			return invented[n]
  		}
  	}
@@ -74,10 +110,39 @@ index 69e0df0..3cce43c 100644
  	var open, all, said strings.Builder
  	said.WriteString("name,address,kind,file\n")
  	written, paired, still := 0, 0, 0
-@@ -240,3 +261,41 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+@@ -195,7 +224,11 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 				entry += fmt.Sprintf("_%d", i)
+ 			}
+ 			srcPath := filepath.Join(*out, "src", entry+src.ext)
+-			text := []byte(sourceHeader(fn, "OPEN") + src.text)
++			decls := imported[f.Name]
++			if strings.Contains(src.text, "#include <windows.h>") {
++				decls = "" // the system header declares them
++			}
++			text := []byte(sourceHeader(fn, "OPEN") + decls + plainTypes(src.text) + src.text)
+ 			err := os.WriteFile(srcPath, text, 0o644) //nolint:gosec // G306: a source
+ 			if err != nil {
+ 				return fail(err)
+@@ -240,3 +273,57 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
  	_, _ = fmt.Fprintf(stdout, "%d functions read, %d sources written, %d found in the target, %d of them open; %d globals found\n", len(files), written, paired, still, len(globals))
  	return 0
  }
++
++// plainTypes declares the framework's plain records that text names and does not declare.
++func plainTypes(text string) string {
++	if strings.Contains(text, "#include <windows.h>") || strings.Contains(text, "#include <afx") {
++		return ""
++	}
++	var b strings.Builder
++	for _, t := range []struct{ name, members string }{
++		{"CPoint", "int x, y;"}, {"CSize", "int cx, cy;"}, {"CRect", "int left, top, right, bottom;"},
++	} {
++		if regexp.MustCompile(`\b`+t.name+`\b`).MatchString(text) && !regexp.MustCompile(`\b(?:struct|class)\s+`+t.name+`\b[^;]*\{`).MatchString(text) {
++			b.WriteString("struct " + t.name + " { " + t.members + " };\n")
++		}
++	}
++	return b.String()
++}
 +
 +// learnFrom is what the matched sources under dir declare, as a header.
 +func learnFrom(dir string) (string, error) {
@@ -334,10 +399,10 @@ index 0000000..d9bd1fb
 +}
 diff --git a/cmd/reddington-x86gate/ghidra.go b/cmd/reddington-x86gate/ghidra.go
 new file mode 100644
-index 0000000..b032f02
+index 0000000..d6f869d
 --- /dev/null
 +++ b/cmd/reddington-x86gate/ghidra.go
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,174 @@
 +package main
 +
 +import (
@@ -393,14 +458,9 @@ index 0000000..b032f02
 +	if err != nil {
 +		return fail(err)
 +	}
-+	imports, err := img.Imports()
++	imports, err := importNames(img)
 +	if err != nil {
 +		return fail(err)
-+	}
-+	for at, full := range imports {
-+		if i := strings.IndexByte(full, '!'); i >= 0 {
-+			imports[at] = full[i+1:]
-+		}
 +	}
 +	raw, err := os.ReadFile(*table)
 +	if err != nil {
@@ -502,6 +562,20 @@ index 0000000..b032f02
 +	}
 +	_, _ = fmt.Fprintf(stdout, "%d of %d functions written as sources\n", written, len(addresses))
 +	return 0
++}
++
++// importNames is the name of each import by the address of its slot, without the library's.
++func importNames(img *pe.Image) (map[uint32]string, error) {
++	imports, err := img.Imports()
++	if err != nil {
++		return nil, err
++	}
++	for at, full := range imports {
++		if i := strings.IndexByte(full, '!'); i >= 0 {
++			imports[at] = full[i+1:]
++		}
++	}
++	return imports, nil
 +}
 diff --git a/cmd/reddington-x86gate/keep.go b/cmd/reddington-x86gate/keep.go
 new file mode 100644
@@ -1768,7 +1842,7 @@ index 2018085..6e27760 100644
  | `choose-value` | `((a != 3) - 1 & -4) + 6` as `a != 3 ? 6 : 2` |
  | `test-copy` | `while (p) { q = p; ... }` as `while ((q = p) != 0) { ... }` |
 diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
-index e203c81..05ffdeb 100644
+index e203c81..70cef75 100644
 --- a/docs/X86-GATE.md
 +++ b/docs/X86-GATE.md
 @@ -159,6 +159,9 @@ it checks (a Borland exception table points to its type descriptors):
@@ -1804,7 +1878,17 @@ index e203c81..05ffdeb 100644
  ## `search`: find the spelling that matches
  
  What an optimising compiler writes depends on how the source says it: the order of two statements, a value kept in a variable
-@@ -641,6 +660,55 @@ batches. The two are not made one here, since that would change what a run witho
+@@ -585,6 +604,9 @@ reddington-x86gate search ... --functions near/functions.toml --shake 6000 --out
+ Somebody may have published a decompilation of the same program that does not build: a decompiler's output with names and types
+ put in. `adopt` makes sources of it that `port` and `search` take:
+ 
++Where the text is Ghidra's, `adopt` also names calls through import slots, declares a function it knows only by its
++address as taking anything, and declares the framework's small records (`CPoint`, `CSize`, `CRect`) when nothing else does.
++
+ ```sh
+ reddington-x86gate adopt --target <exe> --functions .reddington/functions.toml --table tables/functions.csv \
+   --from ../other/src --types ../other/types.h --flags "/O2" --out adopted
+@@ -641,6 +663,55 @@ batches. The two are not made one here, since that would change what a run witho
  as a name for `int` that its headers define and has it as a type from 5.0. `msc-5.1`, `msc-6.0` and `quickc` are filed under the
  `msvc` family but are Microsoft C compilers, and name the `msc` dialect.
  
@@ -3171,10 +3255,10 @@ index 0000000..dc44d91
 +}
 diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
 new file mode 100644
-index 0000000..25afb11
+index 0000000..b55b61c
 --- /dev/null
 +++ b/internal/adapters/x86/ghidrac/ghidrac.go
-@@ -0,0 +1,419 @@
+@@ -0,0 +1,442 @@
 +// Package ghidrac runs Ghidra's console decompiler over a program's functions and turns what it prints into C++ a
 +// compiler takes. What it writes is a guess for search to work on, as a draft is: only the gate accepts a source.
 +package ghidrac
@@ -3352,19 +3436,7 @@ index 0000000..25afb11
 +		slices.Sort(out)
 +		return out
 +	}
-+	imported := make([]string, 0, len(used))
-+	for n := range used {
-+		imported = append(imported, n)
-+	}
-+	slices.Sort(imported)
-+	for _, n := range imported {
-+		if variadic[n] {
-+			fmt.Fprintf(&head, "extern \"C\" __declspec(dllimport) int __cdecl %s(...);\n", n)
-+			continue
-+		}
-+		args := strings.TrimSuffix(strings.Repeat("int, ", used[n]), ", ")
-+		fmt.Fprintf(&head, "extern \"C\" __declspec(dllimport) int __stdcall %s(%s);\n", n, args)
-+	}
++	head.WriteString(declareImports(used))
 +	for _, n := range names(callees) {
 +		var decl string
 +		body, decl = callAs(body, n, known)
@@ -3545,6 +3617,41 @@ index 0000000..25afb11
 +	return rest
 +}
 +
++// NameImports writes the decompiler's calls through import slots as calls of the imports, and gives the declarations
++// those calls need. It serves a reader that takes the decompiler's text without Convert.
++func NameImports(text string, imports map[uint32]string) (string, string) {
++	for _, h := range held.FindAllStringSubmatch(text, -1) {
++		a, err := strconv.ParseUint(h[2][len("pcRam"):], 16, 32)
++		if name := imports[uint32(a)]; err != nil || name == "" || strings.HasPrefix(name, "#") {
++			continue
++		}
++		text = strings.Replace(text, h[0], "", 1)
++		text = regexp.MustCompile(`\b`+h[1]+`\b`).ReplaceAllString(text, h[2])
++	}
++	used := map[string]int{}
++	text = strings.ReplaceAll(callImports(text, imports, used), "(**&", "(*")
++	return text, declareImports(used)
++}
++
++// declareImports declares each imported function that is called, by the number of arguments of its first call.
++func declareImports(used map[string]int) string {
++	names := make([]string, 0, len(used))
++	for n := range used {
++		names = append(names, n)
++	}
++	slices.Sort(names)
++	var b strings.Builder
++	for _, n := range names {
++		if variadic[n] {
++			fmt.Fprintf(&b, "extern \"C\" __declspec(dllimport) int __cdecl %s(...);\n", n)
++			continue
++		}
++		args := strings.TrimSuffix(strings.Repeat("int, ", used[n]), ", ")
++		fmt.Fprintf(&b, "extern \"C\" __declspec(dllimport) int __stdcall %s(%s);\n", n, args)
++	}
++	return b.String()
++}
++
 +// callImports writes a call through an import slot as a call of the import.
 +func callImports(body string, imports map[uint32]string, used map[string]int) string {
 +	for {
@@ -3596,10 +3703,10 @@ index 0000000..25afb11
 +}
 diff --git a/internal/adapters/x86/ghidrac/ghidrac_test.go b/internal/adapters/x86/ghidrac/ghidrac_test.go
 new file mode 100644
-index 0000000..5d5660f
+index 0000000..a61f979
 --- /dev/null
 +++ b/internal/adapters/x86/ghidrac/ghidrac_test.go
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,79 @@
 +package ghidrac
 +
 +import (
@@ -3664,6 +3771,19 @@ index 0000000..5d5660f
 +	}
 +	if !strings.Contains(Script("i.xml", nil, known), "parse line extern int4 __thiscall fn_00402000(void *obj, int4 a1);") {
 +		t.Error(Script("i.xml", nil, known))
++	}
++}
++
++// A call through an import slot, direct or held in a variable, becomes a declared call of the import.
++func TestNameImports(t *testing.T) {
++	imports := map[uint32]string{0x500010: "Beep"}
++	text := "  pcVar1 = pcRam00500010;\n  (*pcVar1)(1,2);\n  (*pcRam00500020)(3);\n"
++	got, decls := NameImports(text, imports)
++	if !strings.Contains(got, "Beep(") || !strings.Contains(got, "(*pcRam00500020)") || strings.Contains(got, "pcVar1") {
++		t.Errorf("text:\n%s", got)
++	}
++	if decls != "extern \"C\" __declspec(dllimport) int __stdcall Beep(int, int);\n" {
++		t.Errorf("declarations: %q", decls)
 +	}
 +}
 diff --git a/internal/csrc/csrc_test.go b/internal/csrc/csrc_test.go
@@ -3886,7 +4006,7 @@ index 8f6c5a8..ff997fb 100644
  	case t.kind == 'n':
  		e = N(p.name())
 diff --git a/internal/foreign/convert.go b/internal/foreign/convert.go
-index 2e1278b..f9fdfef 100644
+index 2e1278b..8d1a7c6 100644
 --- a/internal/foreign/convert.go
 +++ b/internal/foreign/convert.go
 @@ -37,6 +37,17 @@ func init() {
@@ -3922,6 +4042,24 @@ index 2e1278b..f9fdfef 100644
  		if leftover.MatchString(t.text) {
  			return nil, fmt.Errorf("the decompiler's %s has no C", strings.TrimRight(t.text, "0123456789abcdef"))
  		}
+@@ -404,6 +423,8 @@ func (n *needs) usesFunctions() bool {
+ 	return false
+ }
+ 
++var placedCall = regexp.MustCompile(`^fn_[0-9a-f]{8}$`)
++
+ func (h *Header) assemble(f *File, mine *proto, args [][]token, body []token, locals map[string]bool, names Names) (*csrc.File, error) {
+ 	used := words(body)
+ 	n := &needs{h: h, members: map[string]bool{}, done: map[string]bool{}, named: map[string]bool{}}
+@@ -463,6 +484,8 @@ func (h *Header) assemble(f *File, mine *proto, args [][]token, body []token, lo
+ 			decls.WriteString("extern int " + w + array + ";\n")
+ 		case placedGlobal.MatchString(w):
+ 			decls.WriteString("extern int " + w + ";\n")
++		case placedCall.MatchString(w): // a function known only by its address: it takes anything
++			decls.WriteString("int " + w + "(...);\n")
+ 		}
+ 	}
+ 	for t := range methods {
 diff --git a/internal/foreign/header.go b/internal/foreign/header.go
 index 323395a..fd50beb 100644
 --- a/internal/foreign/header.go

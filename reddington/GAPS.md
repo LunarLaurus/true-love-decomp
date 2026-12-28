@@ -476,3 +476,16 @@ that the gate ranked nearer. Done in the local patch: `sweep` names such drafts 
 `search` without `--keep-meaning` wrote a chunk walker that always returns nothing, and `keep` scored it nearer than
 the correct draft it would have replaced. It was caught only by reading it. Wanted: `keep` says when a candidate came
 from a rewrite that may change meaning, so that a person reads it before it replaces a correct draft.
+
+## Automatic first drafts: what still needs a hand
+
+`adopt` over Ghidra's text left 89 of 113 drafts of the open functions unmeasured, 52 of them on calls through import
+slots. With the calls named and the missing declarations added (in the local patch), 89 of 113 are measured. No new own
+function matches from this yet, and on the large functions the automatic draft is far from the kept one. Rewrites that
+would close part of that distance, none of which `decompile` or `adopt` does today:
+
+- A structure returned by value arrives as a first pointer parameter that the function fills and returns.
+- A row copy written in inline assembly (`adc cl,cl` with `rep movsb/movsw/movsd`) comes out as three C loops. The
+  compiler never writes that sequence, so a lifter could recognise it and write the block.
+- Repeated address arithmetic over a surface is an inline helper in the original.
+- A function that keeps `ecx` for a callee is a member function although it reads no field.

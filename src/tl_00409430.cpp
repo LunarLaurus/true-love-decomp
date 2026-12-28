@@ -1,6 +1,6 @@
 // 0x00409430 OPEN flags=/O2 size=1760 behind=240
 // OPEN: does not match yet.
-// DISTANCE order=16 size=16 slots=0 regs_local=1 regs_eval=3 bytes=768
+// DISTANCE order=12 size=16 slots=0 regs_local=1 regs_eval=3 bytes=769
 // Tried: hand-written spellings, then reddington-x86gate unjump.
 typedef struct S1 S1;
 typedef struct S2 S2;
@@ -330,6 +330,8 @@ int S2::fn_00409430(void)
     case 0xff:
         return 0;
     case 0x11:
+    case 0x9f:
+    case 0xa1:
         this->f1044 = -1;
         result = 1;
         break;

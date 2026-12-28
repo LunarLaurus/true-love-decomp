@@ -5216,7 +5216,7 @@ symbol = "fn_004211a2"
 name = "tl_004211b4"
 source = "src/tl_004211b4.cpp"
 address = "0x004211b4"
-size = 56
+size = 70
 flags = "/O1 /GX"
 symbol = "?CreateObject@CRuntimeClass@@QAEPAVCObject@@XZ"
 
@@ -5303,7 +5303,7 @@ symbol = "??0CHandleMap@@QAE@PAXHH@Z"
 name = "tl_00421494"
 source = "src/tl_00421494.cpp"
 address = "0x00421494"
-size = 174
+size = 191
 flags = "/O1 /GX"
 symbol = "?FromHandle@CHandleMap@@QAEPAVCObject@@PAX@Z"
 

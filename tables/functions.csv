@@ -815,8 +815,7 @@ address,end,size,kind,name,name_from,detail,called_by,calls,imports,in_ghidra_li
 0x00421103,0x0042112a,39,program,fn_00421103,address,,5,0x00425c01,USER32.dll!LoadStringA,yes,ghidra
 0x0042112a,0x004211a2,120,program,fn_0042112a,address,,2,0x004163a5 0x0041d961 0x0041dd7f 0x00416070,KERNEL32.dll!lstrlenA,yes,ghidra
 0x004211a2,0x004211b4,18,program,fn_004211a2,address,,0,0x004211fa,,yes,ghidra
-0x004211b4,0x004211ec,56,program,fn_004211b4,address,,2,0x00415de8,,yes,ghidra
-0x004211ec,0x004211fa,14,program,fn_004211ec,address,,0,0x00421229,,yes,ghidra
+0x004211b4,0x004211fa,70,program,fn_004211b4,address,,2,0x00415de8 0x00421229,,yes,ghidra
 0x004211fa,0x00421213,25,program,fn_004211fa,address,,1,,,yes,ghidra
 0x00421213,0x0042121d,10,program,fn_00421213,address,,3,,,yes,ghidra
 0x0042121d,0x00421229,12,program,fn_0042121d,address,,4,,,yes,ghidra
@@ -827,8 +826,7 @@ address,end,size,kind,name,name_from,detail,called_by,calls,imports,in_ghidra_li
 0x0042132c,0x00421335,9,program,fn_0042132c,address,,1,0x00425c27,,yes,ghidra
 0x00421335,0x0042142f,250,program,fn_00421335,address,,1,0x00425c27 0x0041cc7e 0x00421553 0x00425c01 0x004264a2 0x00416b27 0x00415b7e 0x00415bc6,,yes,ghidra
 0x0042142f,0x00421494,101,program,fn_0042142f,address,,4,0x00415de8 0x0041c7e6 0x0041c829,,yes,ghidra
-0x00421494,0x00421542,174,program,fn_00421494,address,,4,0x00415de8 0x0041c95a 0x0041de17 0x004211b4 0x0041c554 0x0041c98d,,yes,ghidra
-0x00421542,0x00421553,17,program,fn_00421542,address,,0,0x0041de17 0x0041643c,,yes,ghidra
+0x00421494,0x00421553,191,program,fn_00421494,address,,4,0x00415de8 0x0041c95a 0x0041de17 0x004211b4 0x0041c554 0x0041c98d 0x0041643c,,yes,ghidra
 0x00421553,0x004215b8,101,program,fn_00421553,address,,2,0x0041ca1f 0x0041c86e,,yes,ghidra
 0x004215b8,0x0042162a,114,program,fn_004215b8,address,,3,0x00415de8 0x00425c27 0x0041de17 0x0041de29 0x0042142f,,yes,ghidra
 0x0042162a,0x0042163f,21,program,fn_0042162a,address,,2,0x004215b8 0x00421494,,yes,ghidra

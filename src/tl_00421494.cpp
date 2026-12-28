@@ -1,4 +1,4 @@
-// 0x00421494 MATCH flags=/O1 /GX size=174 behind=17
+// 0x00421494 MATCH flags=/O1 /GX size=191
 // SYMBOL: ?FromHandle@CHandleMap@@QAEPAVCObject@@PAX@Z
 // 0x00427a90 MATCH flags=/O1 /GX size=10
 // SYMBOL: ?FromHandle@CHandleMap@@QAEPAVCObject@@PAX@Z|cleanup:0

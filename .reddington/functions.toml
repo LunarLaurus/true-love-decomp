@@ -6834,6 +6834,14 @@ flags = "/O2"
 symbol = "fn_00425a00"
 
 [[function]]
+name = "tl_00425a05"
+source = "src/tl_00425a05.cpp"
+address = "0x00425a05"
+size = 99
+flags = "/O1 /GX"
+symbol = "??0S3@@QAE@H@Z"
+
+[[function]]
 name = "tl_00425a68"
 source = "src/tl_00425a68.cpp"
 address = "0x00425a68"

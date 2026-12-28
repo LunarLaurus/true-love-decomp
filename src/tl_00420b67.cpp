@@ -1,123 +1,107 @@
-// 0x00420b67 OPEN flags=/O1 /GX size=285
-// OPEN: does not match yet.
-// DISTANCE order=60 size=0 slots=12 regs_local=12 regs_eval=11 bytes=172
-typedef struct S1 S1;
-typedef struct S2 S2;
-typedef struct S3 S3;
-typedef struct S4 S4;
-typedef struct S5 S5;
-struct S1 { int fn_0041d961(void); int fn_0041dacf(S4 *); };
-struct S2 { int unk0; int f4; int f8; int fn_00420b67(int, int, S3 *); };
-struct S3 { int unk0; int unk4; int f8; int fc; };
-struct S4 { int f0; int unk4[64]; };
-struct S5 { int f0; int f4; int f8; int unkc; };
-int __stdcall fn_00420e93(S4 *, S4 *);
-int __stdcall fn_004219d6(int);
-extern "C" __declspec(dllimport) int __stdcall CreateFileA(S4 *, int, int, S5 *, int, int, int);
-extern "C" __declspec(dllimport) int GetLastError(void);
+// 0x00420b67 MATCH flags=/O1 /GX size=285
+// SYMBOL: ?Open@CFile@@UAEHPBDIPAUCFileException@@@Z
+// MFC CFile::Open. Names and types are guesses.
+// The gate needs --symbols tables/eh_symbols.toml for this file.
+typedef void *HANDLE;
+struct SECURITY_ATTRIBUTES { unsigned long nLength; void *lpSecurityDescriptor; int bInheritHandle; };
+extern "C" __declspec(dllimport) HANDLE __stdcall CreateFileA(const char *, unsigned long, unsigned long, SECURITY_ATTRIBUTES *, unsigned long, unsigned long, HANDLE);
+extern "C" __declspec(dllimport) unsigned long __stdcall GetLastError(void);
+struct CString {
+    char *data;
+    void Empty(void);
+    const CString &operator=(const char *);
+};
+struct CFileException {
+    void *vfptr;
+    int unk4;
+    int m_cause;
+    long m_lOsError;
+    CString m_strFileName;
+    static int __stdcall OsErrorToException(long);
+};
+int __stdcall AfxFullPath(char *, const char *);
 
-int S2::fn_00420b67(int p1, int p2, S3 *p3)
+class CFile {
+public:
+    virtual int Open(const char *, unsigned int, CFileException *);
+    unsigned int m_hFile;
+    int m_bCloseOnDelete;
+    CString m_strFileName;
+};
+
+int CFile::Open(const char *lpszFileName, unsigned int nOpenFlags, CFileException *pException)
 {
-    S1 *v0;
-    int v1;
-    int v2;
-    int v3;
-    int v4;
-    int v5;
-    int v6;
-    int v7;
-    int v8;
-    int v9;
-    int v10;
-    int v11;
-    S4 loc276;
-    S5 loc16;
+    nOpenFlags &= ~0x8000u;
+    m_bCloseOnDelete = 0;
+    m_hFile = 0xffffffff;
+    m_strFileName.Empty();
 
-    this->f8 &= 0;
-    this->f4 = -1;
-    v0 = (S1 *)((int)this + 0xc);
-    v1 = p2 & -0x8001;
-    v0->fn_0041d961();
-    fn_00420e93(&loc276, (S4 *)p1);
-    v0->fn_0041dacf(&loc276);
-    v2 = v1 & 3;
-    v3 = v2;
-    if (!v3) {
-        goto L00420bcc;
-    }
-    switch (v3) {
-    case 2:
-        goto L00420bbe;
+    char szTemp[260];
+    AfxFullPath(szTemp, lpszFileName);
+    m_strFileName = szTemp;
+
+    unsigned long dwAccess = 0;
+    switch (nOpenFlags & 3)
+    {
+    case 0:
+        dwAccess = 0x80000000;
+        break;
     case 1:
-        goto L00420bc5;
+        dwAccess = 0x40000000;
+        break;
+    case 2:
+        dwAccess = 0x80000000 | 0x40000000;
+        break;
+    }
+
+    unsigned long dwShareMode;
+    switch (nOpenFlags & 0x70)
+    {
+    case 0x20:
+        dwShareMode = 1;
+        break;
+    case 0x30:
+        dwShareMode = 2;
+        break;
+    case 0x40:
+        dwShareMode = 3;
+        break;
     default:
-        v4 = 0;
-        goto L00420bd1;
+        dwShareMode = 0;    // falls through
+    case 0x00:
+    case 0x10:
+        dwShareMode = 0;
+        break;
     }
-L00420bbe:
-    v4 = -0x40000000;
-    goto L00420bd1;
-L00420bc5:
-    v4 = 0x40000000;
-    goto L00420bd1;
-L00420bcc:
-    v4 = -0x80000000;
-L00420bd1:
-    v5 = v1 & 0x70;
-    if (!v5 || (v5 == 0x10)) {
-        goto L00420bfc;
+
+    SECURITY_ATTRIBUTES sa;
+    sa.nLength = sizeof(sa);
+    sa.lpSecurityDescriptor = 0;
+    sa.bInheritHandle = (nOpenFlags & 0x80) == 0;
+
+    unsigned long dwCreateFlag;
+    if (nOpenFlags & 0x1000)
+    {
+        if (nOpenFlags & 0x2000)
+            dwCreateFlag = 4;
+        else
+            dwCreateFlag = 2;
     }
-    if (v5 == 0x20) {
-        goto L00420bf8;
+    else
+        dwCreateFlag = 3;
+
+    HANDLE hFile = CreateFileA(lpszFileName, dwAccess, dwShareMode, &sa, dwCreateFlag, 0x80, 0);
+    if (hFile == (HANDLE)-1)
+    {
+        if (pException != 0)
+        {
+            pException->m_lOsError = GetLastError();
+            pException->m_cause = CFileException::OsErrorToException(pException->m_lOsError);
+            pException->m_strFileName = lpszFileName;
+        }
+        return 0;
     }
-    if (v5 == 0x30) {
-        goto L00420bf4;
-    }
-    if (v5 != 0x40) {
-        goto L00420bfc;
-    }
-    v6 = 3;
-L00420bf1:
-    v7 = v6;
-    goto L00420bfe;
-L00420bf4:
-    v6 = 2;
-    goto L00420bf1;
-L00420bf8:
-    v7 = 1;
-    goto L00420bfe;
-L00420bfc:
-    v7 = 0;
-L00420bfe:
-    loc16.f4 &= 0;
-    loc16.f0 = 0xc;
-    loc16.f8 = ((unsigned int)~v1 >> 7) & 1;
-    if (!(v1 & 0x1000)) {
-        goto L00420c2e;
-    }
-    v8 = (v1 & 0x2000 ? 3 : 1) + 1;
-    goto L00420c31;
-L00420c2e:
-    v8 = 3;
-L00420c31:
-    v9 = CreateFileA((S4 *)p1, v4, v7, &loc16, v8, 0x80, 0);
-    if (-1 != v9) {
-        goto L00420c75;
-    }
-    if (!p3) {
-        goto L00420c71;
-    }
-    v10 = GetLastError();
-    p3->fc = v10;
-    p3->f8 = fn_004219d6(v10);
-    ((S1 *)((int)p3 + 0x10))->fn_0041dacf((S4 *)p1);
-L00420c71:
-    v11 = 0;
-    goto L00420c7d;
-L00420c75:
-    this->f4 = v9;
-    this->f8 = 1;
-    v11 = 1;
-L00420c7d:
-    return v11;
+    m_hFile = (unsigned int)hFile;
+    m_bCloseOnDelete = 1;
+    return 1;
 }

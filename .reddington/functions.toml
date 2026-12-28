@@ -5013,6 +5013,14 @@ flags = "/O1"
 symbol = "fn_00420af2"
 
 [[function]]
+name = "tl_00420b67"
+source = "src/tl_00420b67.cpp"
+address = "0x00420b67"
+size = 285
+flags = "/O1 /GX"
+symbol = "?Open@CFile@@UAEHPBDIPAUCFileException@@@Z"
+
+[[function]]
 name = "tl_00420c84"
 source = "src/tl_00420c84.cpp"
 address = "0x00420c84"

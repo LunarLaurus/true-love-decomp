@@ -1158,3 +1158,19 @@ address = "0x0042906c"
 [[symbol]]
 name = "?fn_0041e36a@@YGJPAUCWnd@@PAUHWND__@@IIJ@Z"
 address = "0x0041e36a"
+
+[[symbol]]
+name = "??4CString@@QAEABU0@PBD@Z"
+address = "0x0041dacf"
+
+[[symbol]]
+name = "?AfxFullPath@@YGHPADPBD@Z"
+address = "0x00420e93"
+
+[[symbol]]
+name = "?Empty@CString@@QAEXXZ"
+address = "0x0041d961"
+
+[[symbol]]
+name = "?OsErrorToException@CFileException@@SGHJ@Z"
+address = "0x004219d6"

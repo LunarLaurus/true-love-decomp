@@ -1322,6 +1322,10 @@ index 0000000..cf662ad
 +		t.Error("a char where the draft has an int went untold")
 +	}
 +}
+diff --git a/cmd/reddington-x86gate/reddington-x86gate b/cmd/reddington-x86gate/reddington-x86gate
+new file mode 100755
+index 0000000..14544e6
+Binary files /dev/null and b/cmd/reddington-x86gate/reddington-x86gate differ
 diff --git a/cmd/reddington-x86gate/score.go b/cmd/reddington-x86gate/score.go
 new file mode 100644
 index 0000000..c9dab1f
@@ -1502,7 +1506,7 @@ index 0000000..97823f0
 +	}
 +}
 diff --git a/cmd/reddington-x86gate/search.go b/cmd/reddington-x86gate/search.go
-index 8db20de..fb07086 100644
+index 8db20de..022c13a 100644
 --- a/cmd/reddington-x86gate/search.go
 +++ b/cmd/reddington-x86gate/search.go
 @@ -46,6 +46,7 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
@@ -1513,10 +1517,80 @@ index 8db20de..fb07086 100644
  	fail := func(err error) int { return usageError(stderr, "search: "+err.Error()) }
  	if err := parse(fs, args, c, namedFlag{"--out", out}); err != nil {
  		return fail(err)
-@@ -162,6 +163,29 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+@@ -81,6 +82,14 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+ 		return fail(err)
+ 	}
+ 	// The sources are read before the working directory changes.
++	if *c.addSymbols {
++		if *c.symbolsFile == "" || *c.symbolsSHA != "" {
++			return fail(fmt.Errorf("--add-symbols needs --symbols, and cannot be used with --symbols-sha256"))
++		}
++		if *c.symbolsFile, err = filepath.Abs(*c.symbolsFile); err != nil {
++			return fail(err)
++		}
++	}
+ 	work := draftsOf(fns)
+ 	back, err := enterWork(&cfg, *out, "accepted", "nearest")
+ 	if err != nil {
+@@ -107,8 +116,17 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
+ 		if err != nil {
+ 			return fail(err)
+ 		}
++		var added []gate.Added
++		if *c.addSymbols && !res.equal() && res.source != "" {
++			if res, added, err = c.named(&cfg, w.fn, res, runner); err != nil {
++				return fail(err)
++			}
++		}
+ 		_, _ = fmt.Fprintf(stdout, "%s 0x%08x %d %s %s; distance %.1f to %.1f, %d spellings\n", w.fn.Name, w.fn.Address, w.fn.Size,
+ 			res.word, res.detail, res.first, res.best, res.tried)
++		for _, a := range added {
++			_, _ = fmt.Fprintf(stdout, "ADDED %s 0x%08x\n", a.Name, a.Address)
++		}
+ 		for name, n := range res.rewrites {
+ 			total[name] = total[name].Add(n)
+ 		}
+@@ -162,6 +180,66 @@ func runSearch(args []string, stdout, stderr io.Writer, runner gate.Runner) int
  	return 0
  }
  
++// named gates the nearest spelling of a function once more, adding to the symbol file the addresses the target implies
++// for the names it uses. A spelling whose bytes are all right is DIFFERENT only for want of such a name. The entries
++// are taken out again when the gate still does not say SAME.
++func (c *common) named(cfg *gate.Config, fn gate.Function, res searched, runner gate.Runner) (searched, []gate.Added, error) {
++	held, err := os.ReadFile(*c.symbolsFile)
++	if err != nil {
++		return res, nil, err
++	}
++	_, body, ok := strings.Cut(res.source, "\n")
++	if !ok {
++		return res, nil, nil
++	}
++	file := "candidate" + gate.SourceExt(fn.Source)
++	if err := os.WriteFile(file, []byte(sourceHeader(fn, "OPEN")+body), 0o600); err != nil {
++		return res, nil, err
++	}
++	at := *cfg
++	at.Function = fn
++	at.Function.Source = file
++	// An earlier function of this run may have added entries.
++	if at.Symbols, err = gate.LoadSymbols(*c.symbolsFile, ""); err != nil {
++		return res, nil, err
++	}
++	verdict, added, err := c.check(&at, runner)
++	var compile *gate.CompileError
++	var refused *gate.RefusedError
++	if err != nil && !errors.As(err, &compile) && !errors.As(err, &refused) {
++		return res, nil, err
++	}
++	if err != nil || !verdict.Same || verdict.Masked != 0 {
++		return res, nil, os.WriteFile(*c.symbolsFile, held, 0o644) //nolint:gosec // G306: a project file
++	}
++	res.word, res.detail, res.left = "SAME", verdict.Reason, ""
++	res.source = sourceHeader(fn, "MATCH") + body
++	return res, added, nil
++}
++
 +// keepMeaning is --keep-meaning.
 +var keepMeaning bool
 +
@@ -1543,7 +1617,7 @@ index 8db20de..fb07086 100644
  // rewritesTable is a row for each rewrite, the one that came nearer most often first.
  func rewritesTable(total map[string]permute.Record) string {
  	names := make([]string, 0, len(total))
-@@ -210,6 +234,10 @@ func (w *drafts) files() []*csrc.File {
+@@ -210,6 +288,10 @@ func (w *drafts) files() []*csrc.File {
  		}
  		f.Lead = nil // the header and the notes are written again
  		out = append(out, f)
@@ -1554,7 +1628,7 @@ index 8db20de..fb07086 100644
  	}
  	return out
  }
-@@ -297,6 +325,7 @@ type searched struct {
+@@ -297,6 +379,7 @@ type searched struct {
  	rewrites             map[string]permute.Record
  	first, best          float64
  	tried                int
@@ -1562,7 +1636,7 @@ index 8db20de..fb07086 100644
  }
  
  // searchBoth searches the drafts of each language until one is equal, and gives the nearer result with the drafts it
-@@ -376,6 +405,7 @@ func searchOne(cfg gate.Config, v *gate.Variants, w *drafts, starts map[uint32]b
+@@ -376,6 +459,7 @@ func searchOne(cfg gate.Config, v *gate.Variants, w *drafts, starts map[uint32]b
  	}
  	compile := func(texts []string) ([]permute.Compiled, error) { return compileWith(fn, texts) }
  	o.Seed, o.Batch = o.Seed^int64(fn.Address), v.Batch
@@ -1570,7 +1644,7 @@ index 8db20de..fb07086 100644
  	if raw, err := v.Image().ReadAt(fn.Address, fn.Size); err == nil && dialect.DeadJumpIn(raw) {
  		o.Also = dialect.Endings
  	}
-@@ -389,12 +419,27 @@ func searchOne(cfg gate.Config, v *gate.Variants, w *drafts, starts map[uint32]b
+@@ -389,12 +473,27 @@ func searchOne(cfg gate.Config, v *gate.Variants, w *drafts, starts map[uint32]b
  	if err != nil {
  		return searched{}, err
  	}
@@ -1598,7 +1672,7 @@ index 8db20de..fb07086 100644
  	if res.Found {
  		f, err := csrc.Parse(text)
  		if err != nil {
-@@ -463,6 +508,9 @@ func searchOne(cfg gate.Config, v *gate.Variants, w *drafts, starts map[uint32]b
+@@ -463,6 +562,9 @@ func searchOne(cfg gate.Config, v *gate.Variants, w *drafts, starts map[uint32]b
  	case res.Found:
  		s.detail = "the search took it for equal, the gate did not: " + verdict.Reason
  	}
@@ -1608,7 +1682,7 @@ index 8db20de..fb07086 100644
  	s.source = sourceHeader(fn, state) + note + text
  	return s, nil
  }
-@@ -583,3 +631,24 @@ func enterWork(cfg *gate.Config, out string, folders ...string) (func(), error)
+@@ -583,3 +685,24 @@ func enterWork(cfg *gate.Config, out string, folders ...string) (func(), error)
  		_ = os.RemoveAll(filepath.Join(dir, "work"))
  	}, nil
  }
@@ -1632,6 +1706,87 @@ index 8db20de..fb07086 100644
 +		}
 +	}
 +	return len(drafts) > 0
++}
+diff --git a/cmd/reddington-x86gate/search_symbols_test.go b/cmd/reddington-x86gate/search_symbols_test.go
+new file mode 100644
+index 0000000..f6bd3e2
+--- /dev/null
++++ b/cmd/reddington-x86gate/search_symbols_test.go
+@@ -0,0 +1,75 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"os"
++	"strings"
++	"testing"
++
++	"reddington/internal/adapters/x86/x86fixture"
++)
++
++// extCallStub compiles every source to a call of one outside function and a return.
++type extCallStub struct{}
++
++func (extCallStub) Run(_ context.Context, _ string, args []string) ([]byte, error) {
++	src, err := os.ReadFile(args[len(args)-1])
++	if err != nil {
++		return nil, err
++	}
++	one := func(name string) x86fixture.Func {
++		return x86fixture.Func{Name: name, Code: []byte{0xe8, 0, 0, 0, 0, 0xc3},
++			Refs: []x86fixture.Ref{{Offset: 1, Symbol: "?ext@@YAXXZ", Rel: true}}}
++	}
++	var funcs []x86fixture.Func
++	for _, m := range copySpace.FindAllStringSubmatch(string(src), -1) {
++		funcs = append(funcs, one("?fn_00401010@"+m[1]+"@@YAXXZ"))
++	}
++	if len(funcs) == 0 {
++		funcs = append(funcs, one("?fn_00401010@@YAXXZ"))
++	}
++	for _, a := range args {
++		if p, ok := strings.CutPrefix(a, "/Fo"); ok {
++			return nil, os.WriteFile(p, x86fixture.COFF(funcs), 0o600)
++		}
++	}
++	return nil, errors.New("no /Fo argument")
++}
++
++func TestSearchAddsTheSymbolThatIsAllAFunctionLacks(t *testing.T) {
++	t.Chdir(t.TempDir())
++	code := bytes.Repeat([]byte{0x90}, 0x60)
++	copy(code[0x10:], []byte{0xe8, 0x1b, 0, 0, 0, 0xc3})
++	files := map[string]string{
++		"src.cpp": "void ext();\nvoid fn_00401010()\n{\n    ext();\n}\n",
++		"f.toml": "[[function]]\nname = \"c\"\nsource = \"src.cpp\"\naddress = \"0x00401010\"\nsize = 6\nflags = \"/O2\"\n" +
++			"symbol = \"fn_00401010\"\n",
++		"s.toml": "",
++		"T.EXE":  string(x86fixture.PE(0x400000, code)),
++	}
++	for name, text := range files {
++		if err := os.WriteFile(name, []byte(text), 0o600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	args := []string{"search", "--target", "T.EXE", "--functions", "f.toml", "--compiler-dir", "cc", "--obj-format", "coff",
++		"--symbols", "s.toml", "--tries", "20"}
++	var stdout, stderr bytes.Buffer
++	if c := run(append(args, "--out", "without"), &stdout, &stderr, extCallStub{}); c != 0 || !strings.Contains(stdout.String(), "0 SAME") {
++		t.Fatalf("exit %d: %s%s", c, stdout.String(), stderr.String())
++	}
++	stdout.Reset()
++	if c := run(append(args, "--out", "with", "--add-symbols"), &stdout, &stderr, extCallStub{}); c != 0 {
++		t.Fatalf("exit %d: %s", c, stderr.String())
++	}
++	for _, want := range []string{"ADDED ?ext@@YAXXZ 0x00401030", "1 SAME, 0 still open"} {
++		if !strings.Contains(stdout.String(), want) {
++			t.Errorf("no %q in\n%s", want, stdout.String())
++		}
++	}
++	if got, err := os.ReadFile("s.toml"); err != nil || !strings.Contains(string(got), "?ext@@YAXXZ") {
++		t.Errorf("symbol file (%v):\n%s", err, got)
++	}
 +}
 diff --git a/cmd/reddington-x86gate/sweep.go b/cmd/reddington-x86gate/sweep.go
 new file mode 100644
@@ -1930,7 +2085,7 @@ index 2018085..3f2e87b 100644
  `merge-copies` is left out of the list: it makes many changes at once, so its choices have no end. `search` has it.
  
 diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
-index e203c81..1345769 100644
+index e203c81..5a147e7 100644
 --- a/docs/X86-GATE.md
 +++ b/docs/X86-GATE.md
 @@ -159,6 +159,9 @@ it checks (a Borland exception table points to its type descriptors):
@@ -2041,7 +2196,7 @@ index e203c81..1345769 100644
 +## `--add-symbols`: fill the symbol map while matching
 +
 +`--suggest-symbols` prints the address the target implies for each name the map does not hold, and a person adds it.
-+`--add-symbols` (single function and `keep`) adds it instead, prints an `ADDED name address` line for each and gates
++`--add-symbols` (single function, `keep` and `search`) adds it instead, prints an `ADDED name address` line for each and gates
 +again. Names the references disagree about are left out. An added entry makes that reference resolve whatever the source
 +meant by the name, so read the lines. `keep` takes them out again when it does not keep the candidate. It cannot be used
 +with `--symbols-sha256`.
@@ -2050,14 +2205,14 @@ index e203c81..1345769 100644
  
  Two releases of a program, or two programs built from shared sources, hold many of the same functions at other addresses.
 diff --git a/docs/settings.md b/docs/settings.md
-index fdae03c..5d694aa 100644
+index fdae03c..3c73e35 100644
 --- a/docs/settings.md
 +++ b/docs/settings.md
 @@ -299,8 +299,10 @@ changed on the way, but anyone on the network can read them. project.repo always
  | scaffold.publisher | --publisher | REDDINGTON_SCAFFOLD_PUBLISHER | empty | string | the game's publisher |
  | scaffold.rights | --rights | REDDINGTON_SCAFFOLD_RIGHTS | empty | string | who holds the rights, for the disclaimer (default: the publisher) |
  | scaffold.title | --title | flag only: a per-run argument | empty | string | the game's name |
-+| x86gate.add_symbols | --add-symbols | flag only: it writes a file of the project | empty | boolean | single function and keep: add to --symbols the address the target implies for each new name, show it and gate again |
++| x86gate.add_symbols | --add-symbols | flag only: it writes a file of the project | empty | boolean | single function, keep and search: add to --symbols the address the target implies for each new name, show it and gate again |
  | x86gate.also | --also | flag only: it depends on the program | empty | list | search: another switch set some of the program's files were built with; a function is searched under the one its drafts come nearest with; repeat for several |
  | x86gate.callees | --callees | flag only: a per-run mode | empty | boolean | libmatch: also name the functions below the 8-byte floor that a named library function calls |
 +| x86gate.candidate | --candidate | flag only: a per-run argument | empty | string | keep, diff: the source that holds the attempt at a function |
@@ -7112,7 +7267,7 @@ index 376960b..3b99b49 100644
  | reuse the matches of another release or program | `port` |
  | use another project's decompiled C, even if it does not build | `adopt`, then `port` and `search` |
 diff --git a/internal/settings/catalog_x86gate.go b/internal/settings/catalog_x86gate.go
-index fa963b2..4a149a9 100644
+index fa963b2..e8382c5 100644
 --- a/internal/settings/catalog_x86gate.go
 +++ b/internal/settings/catalog_x86gate.go
 @@ -42,6 +42,13 @@ var (
@@ -7121,7 +7276,7 @@ index fa963b2..4a149a9 100644
  		Help:     "compare a function that is not SAME again, following blocks a tool moved after linking; an equal one is SAME-MOVED, never SAME, and exits 4"})
 +	// X86AddSymbols writes the suggested entries into the symbol file.
 +	X86AddSymbols = define(Spec{Key: "x86gate.add_symbols", Command: "reddington-x86gate", Flag: "add-symbols", Kind: KindBool, FlagOnly: "it writes a file of the project",
-+		Help: "single function and keep: add to --symbols the address the target implies for each new name, show it and gate again"})
++		Help: "single function, keep and search: add to --symbols the address the target implies for each new name, show it and gate again"})
 +	// X86SuggestSymbols prints the symbol-file entries a run was missing.
 +	X86SuggestSymbols = define(Spec{Key: "x86gate.suggest_symbols", Command: "reddington-x86gate", Flag: "suggest-symbols", Kind: KindBool,
 +		FlagOnly: "it only adds report lines",

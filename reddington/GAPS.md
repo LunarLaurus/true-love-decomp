@@ -578,3 +578,9 @@ Both were found by hand on MFC functions.
   ...}` leaves it at the top. This moved `0x426dd1` from 129 bytes to 10. `reddington/patches/0055` adds `guard-loop`.
 
 Both keep the meaning, so `search --keep-meaning` uses them.
+
+## `search` left a byte-equal spelling open for want of a name (patch 0056)
+
+At `0x409c00` several spellings had every byte right and were `DIFFERENT` only because the symbol map did not hold
+`_strncpy`. `keep --add-symbols` added it and the gate printed `SAME`; `search` had no such step.
+`reddington/patches/0056` gives `search` the same flag.

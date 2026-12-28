@@ -1,8 +1,4 @@
-// 0x004055d0 OPEN flags=/O2 size=667
-// OPEN: does not match yet.
-// DISTANCE order=0 size=0 slots=20 regs_local=0 regs_eval=0 bytes=16
-// Tried: rewrite from the machine code, declaration orders, loop and read forms, scopes, structures, search.
-// Left: width, bits and pitch sit in other stack slots; the point and the rectangle are in the other order.
+// 0x004055d0 MATCH flags=/O2 size=667
 // Text drawing: copies one font cell per 5-byte record, then redraws the box. Names are guesses.
 // SYMBOL: ?fn_004055d0@S5@@QAEXPAE@Z
 struct POINT { long x, y; };
@@ -13,8 +9,9 @@ extern "C" __declspec(dllimport) int __stdcall ScreenToClient(void*, POINT*);
 extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const RECT*, int);
 extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
 struct Info { int size; int biWidth; };
-struct DibS { int width; unsigned char* bits; };
-struct DibT { int width; unsigned char* bits; };
+// Two words each, only the first used here: size pairs by guess.
+struct DibS { int width; int height; };
+struct DibT { int width; int height; };
 struct Surface { int f0; Info* info; unsigned char* bits; };
 struct View { char pad0[0x1c]; void* hwnd; char pad20[0xbd8 - 0x20]; Surface* fbd8; };
 struct App { char pad0[0xd0]; View* fd0; };
@@ -48,13 +45,13 @@ void S5::fn_004055d0(unsigned char* p)
     {
         Surface* screen = g_00430af4->fd0->fbd8;
         DibS src;
+        DibT dst;
         src.width = font->info->biWidth;
-        src.bits = font->bits;
+        unsigned char* srcBits = font->bits;
         int px = x + 16;
         int py = y + 16;
-        DibT dst;
         dst.width = screen->info->biWidth;
-        dst.bits = screen->bits;
+        unsigned char* dstBits = screen->bits;
         int perRow = src.width / cw;
         int i = 0;
         if (count > 0)
@@ -67,8 +64,8 @@ void S5::fn_004055d0(unsigned char* p)
             codes[i] = *(unsigned short*)p;
             p += 2;
             codes[i] = (codes[i] << 8) | (codes[i] >> 8);
-            unsigned char* d = dst.bits + (dst.width * py + px);
-            unsigned char* s = src.bits;
+            unsigned char* d = dstBits + (dst.width * py + px);
+            unsigned char* s = srcBits;
             while (c >= perRow)
             {
                 s += ch * src.width;
@@ -102,7 +99,9 @@ void S5::fn_004055d0(unsigned char* p)
     GetCursorPos(&pt);
     ScreenToClient(g_00430af4->fd0->hwnd, &pt);
     fn_004059c0(&pt);
+    {
     CRect rect(x + 16, y + 16, cx + x - 16, cy + y);
     InvalidateRect(g_00430af4->fd0->hwnd, &rect, 0);
+    }
     UpdateWindow(g_00430af4->fd0->hwnd);
 }

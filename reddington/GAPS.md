@@ -457,3 +457,10 @@ find it on its own.
 function was exhausted after some dozens of spellings. The local patch adds
 `sweep --any-meaning`, which uses all of them and keeps exact matches only, and
 lets spellings at the same distance rotate through the search pool.
+
+## Search never turns a free function into a member
+
+A `__stdcall` function and a member function with the same stack arguments return the same way, so a draft can be
+written free when the original was a member. The sign: the original keeps `ecx` for no visible use, often passing it
+untouched to the next call, and allocates the next register instead (`edx` where the draft uses `ecx`). One function
+went from 30 wrong bytes to a match by becoming a member. Wanted: a rewrite, or a hint beside DISTANCE.

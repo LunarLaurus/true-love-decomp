@@ -382,3 +382,10 @@ stride and several constant offsets could write that structure itself.
 The function list made `0x004153a7` a 22-byte function. It is the catch block of `0x0041532e`, behind that function's
 `ret`. No C source can match it alone, and the first function cannot match at the listed size. Joining the two rows made
 both `SAME`. A tool that reads the unwind tables could join such rows itself, or at least report them.
+
+## A nearer score can change what the code does
+
+`search` without `--keep-meaning` may score a spelling nearer that reads another pointer, drops a store or drops an
+argument. `keep` cannot tell. Run long searches with `--keep-meaning`, and read a kept candidate before committing it.
+The search output also drops the comments of the source it started from (names guessed, offsets, what was tried), so a
+project loses its notes when it keeps one. Wanted: `keep` or `search` carries them over.

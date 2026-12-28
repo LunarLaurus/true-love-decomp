@@ -1,0 +1,103 @@
+From e540e4b2af00936ac6bf80b94b6d07f6fe15913a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 00:53:33 +0000
+Subject: [PATCH] x86gate keep: never replace a source with one that drops
+ another match it claims
+
+---
+ cmd/reddington-x86gate/keep.go      | 30 +++++++++++++++++++++++++++++
+ cmd/reddington-x86gate/keep_test.go | 12 ++++++++++++
+ docs/X86-GATE.md                    |  2 +-
+ 3 files changed, 43 insertions(+), 1 deletion(-)
+
+diff --git a/cmd/reddington-x86gate/keep.go b/cmd/reddington-x86gate/keep.go
+index 3dfb106..cb263cc 100644
+--- a/cmd/reddington-x86gate/keep.go
++++ b/cmd/reddington-x86gate/keep.go
+@@ -10,6 +10,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"regexp"
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 
+@@ -59,6 +60,10 @@ func runKeep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+ 		return fail(err)
+ 	}
++	if lost := lostClaims(string(old), string(fresh), fn.Address); had && len(lost) > 0 {
++		_, _ = fmt.Fprintln(stdout, "STAYS the candidate drops the kept source's match of "+strings.Join(lost, ", "))
++		return 1
++	}
+ 	var before *gate.Verdict
+ 	if had {
+ 		// A kept source that no longer compiles proves nothing, so anything that does may replace it.
+@@ -116,6 +121,31 @@ func runKeep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 	return 0
+ }
+ 
++// lostClaims lists the addresses other than own that old claims as MATCH and fresh does not: a source also holds the
++// clean-up routines of its function, and replacing it must not take their matches away.
++func lostClaims(old, fresh string, own uint32) []string {
++	claims := func(text string) map[uint32]bool {
++		out := map[uint32]bool{}
++		for _, line := range strings.Split(text, "\n") {
++			if m := keepHeader.FindStringSubmatch(line); m != nil && m[2] == "MATCH" {
++				if a, err := strconv.ParseUint(m[1], 16, 32); err == nil {
++					out[uint32(a)] = true
++				}
++			}
++		}
++		return out
++	}
++	kept := claims(fresh)
++	var lost []string
++	for a := range claims(old) {
++		if a != own && !kept[a] {
++			lost = append(lost, fmt.Sprintf("0x%08x", a))
++		}
++	}
++	slices.Sort(lost)
++	return lost
++}
++
+ // keptFunction reads the function a candidate describes from its own header.
+ func keptFunction(text, into string) (gate.Function, error) {
+ 	first, _, _ := strings.Cut(text, "\n")
+diff --git a/cmd/reddington-x86gate/keep_test.go b/cmd/reddington-x86gate/keep_test.go
+index c2b7b1b..5817058 100644
+--- a/cmd/reddington-x86gate/keep_test.go
++++ b/cmd/reddington-x86gate/keep_test.go
+@@ -72,3 +72,15 @@ func TestKeepLeavesAnAttemptThatIsNotNearer(t *testing.T) {
+ 		t.Fatalf("exit %d, stdout %q, stderr %q, kept %q", got, out, errText, text)
+ 	}
+ }
++
++func TestKeepDoesNotDropAnotherMatch(t *testing.T) {
++	scratch(t, "")
++	old := keptHead + "// 0x00401010 MATCH flags=-3 size=10\n// SYMBOL: g\nint f() { return 1; }\n"
++	put(t, "src/f.cpp", old)
++	put(t, "cand.cpp", keptHead+"int f() { return 0; }\n")
++	got, out, errText := keepRun(t, built(code))
++	text, _ := os.ReadFile("src/f.cpp")
++	if got != 1 || string(text) != old || !strings.Contains(out, "0x00401010") {
++		t.Fatalf("exit %d, stdout %q, stderr %q, kept %q", got, out, errText, text)
++	}
++}
+diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
+index 456ff24..729625e 100644
+--- a/docs/X86-GATE.md
++++ b/docs/X86-GATE.md
+@@ -543,7 +543,7 @@ source under the other switch sets common for the compiler: a function need not
+ `keep --candidate new.cpp --into src/f.cpp` gates the source already kept and the candidate, and writes the candidate
+ over the kept one only when the gate says `SAME`, or scores it strictly nearer (the DISTANCE fields in order), or nothing
+ was kept and at least a tenth of its bytes are right. The header of what it writes says `MATCH` only for `SAME` with
+-nothing masked; an open one carries `// OPEN: <--note>` and the `DISTANCE` line. A kept `MATCH` is never replaced. Exit 0
++nothing masked; an open one carries `// OPEN: <--note>` and the `DISTANCE` line. A kept `MATCH` is never replaced, and a candidate that lacks another address the kept source claims as `MATCH` (a clean-up routine) stays out. Exit 0
+ when the candidate was written, 1 when the kept source stays. The address, size, switches and symbol come from the
+ candidate's header, so no function list is needed.
+ 
+-- 
+2.43.0
+

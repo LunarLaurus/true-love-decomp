@@ -591,3 +591,10 @@ Every function with a handler uses `fs:[__except_list]`, which the linker makes 
 an object took it for an address of the program, so its table of faults listed each such function with moves that
 differ only there, and its ranking carried the same extra weight on every spelling. `reddington/patches/0057` reads it
 as 0. The gate's `DISTANCE` lines did not change (all open drafts were measured again). `diff` still prints `fs:[A]`.
+
+## Nothing compared the insides of functions (patch 0058)
+
+`twins` takes whole identical bodies and `similar` ranks whole functions. `reddington/patches/0058` adds
+`similar --runs N`: for each open function, the stretches of N or more instructions that another function with the same
+switches has, with registers and stack offsets (`exact`) or without (`loose`). The first run on this program showed
+that the open functions `0x410f70` to `0x412d30` are largely the same code, up to 272 bytes in one stretch.

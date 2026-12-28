@@ -4733,6 +4733,14 @@ flags = "/O1"
 symbol = "fn_0041f32a"
 
 [[function]]
+name = "tl_0041f36e"
+source = "src/tl_0041f36e.cpp"
+address = "0x0041f36e"
+size = 1394
+flags = "/O1 /GX"
+symbol = "?OnWndMsg@CWnd@@MAEHIIJPAJ@Z"
+
+[[function]]
 name = "tl_0041f8e0"
 source = "src/tl_0041f8e0.cpp"
 address = "0x0041f8e0"

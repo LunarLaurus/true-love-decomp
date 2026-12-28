@@ -1294,3 +1294,27 @@ address = "0x004163a5"
 [[symbol]]
 name = "_strncpy"
 address = "0x00415a80"
+
+[[symbol]]
+name = "?FromHandle@CMenu@@SGPAU1@PAUHMENU__@@@Z"
+address = "0x0042162a"
+
+[[symbol]]
+name = "?FromHandle@CWnd@@SGPAV1@PAUHWND__@@@Z"
+address = "0x0041e52b"
+
+[[symbol]]
+name = "?FromHandlePermanent@CWnd@@SGPAV1@PAUHWND__@@@Z"
+address = "0x0041e552"
+
+[[symbol]]
+name = "?_AfxHandleActivate@@YGXPAVCWnd@@I0@Z"
+address = "0x0041e293"
+
+[[symbol]]
+name = "?_AfxHandleSetCursor@@YGHPAVCWnd@@II@Z"
+address = "0x0041e2f4"
+
+[[symbol]]
+name = "?_afxMsgCache@@3PAUAFX_MSG_CACHE@@A"
+address = "0x00430bf8"

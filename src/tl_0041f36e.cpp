@@ -1,10 +1,5 @@
-// 0x0041f36e OPEN flags=/O1 /GX size=1394
+// 0x0041f36e MATCH flags=/O1 /GX size=1394
 // SYMBOL: ?OnWndMsg@CWnd@@MAEHIIJPAJ@Z
-// OPEN: does not match yet.
-// DISTANCE order=7 size=2 slots=0 regs_local=2 regs_eval=0 bytes=90
-// Left to do: which copy of a shared case tail the compiler keeps, and the
-// register holding the signature number. Case exits (goto or break) were tried
-// one by one.
 // MFC CWnd::OnWndMsg with its jump table. Names and types are guesses.
 // The gate needs --symbols tables/eh_symbols.toml for this file.
 // 0x00427780 MATCH flags=/O1 /GX size=8
@@ -41,6 +36,13 @@ struct AFX_MSGMAP_ENTRY;
 struct AFX_MSGMAP { const AFX_MSGMAP *pBaseMap; const AFX_MSGMAP_ENTRY *lpEntries; };
 struct NMHDR { HWND__ *hwndFrom; UINT idFrom; UINT code; };
 struct AFX_CTLCOLOR { HWND__ *hWnd; HDC__ *hDC; UINT nCtlType; };
+
+// The two halves of an lParam passed by value, unsigned. A guess at the type: the original evaluates the low word
+// first, shifts the register in place and pushes both, which four separate word arguments do not do.
+struct UPoint {
+    LONG x, y;
+    UPoint(DWORD dw) { x = (unsigned short)(dw & 0xffff); y = (unsigned short)(dw >> 16); }
+};
 
 class CWnd {
 public:
@@ -109,7 +111,7 @@ union MessageMapFunctions {
     UINT (CWnd::*pfn_wv)(void);
     void (CWnd::*pfn_vWp)(UINT, CPoint);
     void (CWnd::*pfn_vwwx)(UINT, UINT, LONG);
-    int (CWnd::*pfn_bwwww)(UINT, UINT, UINT, UINT);
+    int (CWnd::*pfn_bwwww)(UINT, UINT, UPoint);
 };
 
 int CWnd::OnWndMsg(UINT message, UINT wParam, LONG lParam, LONG *pResult)
@@ -373,7 +375,7 @@ LDispatch:
         goto LReturnTrue;
     case 46:
         lResult = (this->*mmf.pfn_bwwww)((unsigned short)(wParam & 0xffff), (unsigned short)(wParam >> 16),
-            (unsigned short)(lParam & 0xffff), (unsigned short)((DWORD)lParam >> 16));
+            UPoint((DWORD)lParam));
         if (!lResult)
             return 0;
         goto LReturnTrue;

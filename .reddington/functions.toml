@@ -4397,6 +4397,14 @@ flags = "/O1"
 symbol = "fn_0041e2f4"
 
 [[function]]
+name = "tl_0041e36a"
+source = "src/tl_0041e36a.cpp"
+address = "0x0041e36a"
+size = 243
+flags = "/O1 /GX"
+symbol = "?fn_0041e36a@@YGJPAUCWnd@@PAUHWND__@@IIJ@Z"
+
+[[function]]
 name = "tl_0041e45d"
 source = "src/tl_0041e45d.cpp"
 address = "0x0041e45d"
@@ -8951,6 +8959,14 @@ address = "0x00427714"
 size = 10
 flags = "/O1 /GX"
 symbol = "??1ThreadState@@UAE@XZ|cleanup:1"
+
+[[function]]
+name = "tl_0041e36a_00427720"
+source = "src/tl_0041e36a.cpp"
+address = "0x00427720"
+size = 10
+flags = "/O1 /GX"
+symbol = "?fn_0041e36a@@YGJPAUCWnd@@PAUHWND__@@IIJ@Z|cleanup:0"
 
 [[function]]
 name = "tl_0041e4b9_0042772c"

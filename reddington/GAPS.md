@@ -550,7 +550,6 @@ Those four shapes are the next `adopt` gaps.
 | Address | Reason |
 |---|---|
 | 0x417dd8, 0x417e2e | only a jump to another function, so there is no body to write |
-| 0x41e43e | a block of another function; the tools read it as that function's code |
 | 0x426ee0 to 0x427868 (13 entries of 13 bytes or less) | unwind pieces that the compiler writes; the gate proves them with their parent function |
 
 

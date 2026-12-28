@@ -725,9 +725,7 @@ address,end,size,kind,name,name_from,detail,called_by,calls,imports,in_ghidra_li
 0x0041e21a,0x0041e293,121,program,fn_0041e21a,address,,2,0x0041de74 0x0041e52b 0x0041df76 0x00420438,USER32.dll!GetWindowRect USER32.dll!GetWindow,yes,ghidra
 0x0041e293,0x0041e2f4,97,program,fn_0041e293,address,,2,0x0041de74 0x0041fa96,USER32.dll!SendMessageA,yes,ghidra
 0x0041e2f4,0x0041e36a,118,program,fn_0041e2f4,address,,2,0x0041fa96 0x0041e52b 0x0041df76,USER32.dll!GetLastActivePopup USER32.dll!GetForegroundWindow USER32.dll!SetForegroundWindow,yes,ghidra
-0x0041e36a,0x0041e414,170,program,fn_0041e36a,address,,4,0x00415de8 0x004264a2 0x0041e1f7 0x0041e21a,,yes,ghidra
-0x0041e414,0x0041e43b,39,program,fn_0041e414,address,,0,0x0041cc7e 0x00421229,,yes,ghidra
-0x0041e43e,0x0041e45d,31,program,fn_0041e43e,address,,0,,,yes,ghidra
+0x0041e36a,0x0041e45d,243,program,fn_0041e36a,address,,4,0x00415de8 0x004264a2 0x0041e1f7 0x0041e21a 0x0041cc7e 0x00421229,,yes,ghidra
 0x0041e45d,0x0041e492,53,program,fn_0041e45d,address,,2,0x004264a2,USER32.dll!GetMessageTime USER32.dll!GetMessagePos,yes,ghidra
 0x0041e492,0x0041e4b9,39,program,fn_0041e492,address,,22,0x004264a2,,yes,ghidra
 0x0041e4b9,0x0041e52b,114,program,fn_0041e4b9,address,,6,0x00415de8 0x00425c27 0x0041de17 0x0041de29 0x0042142f,,yes,ghidra

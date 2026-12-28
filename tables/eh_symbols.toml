@@ -1154,3 +1154,7 @@ address = "0x0042907c"
 [[symbol]]
 name = "??_C@_0P@CCFB@AfxMDIFrame42s?$AA@"
 address = "0x0042906c"
+
+[[symbol]]
+name = "?fn_0041e36a@@YGJPAUCWnd@@PAUHWND__@@IIJ@Z"
+address = "0x0041e36a"

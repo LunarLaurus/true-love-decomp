@@ -1,8 +1,8 @@
 // 0x00408510 OPEN flags=/O2 size=228
 // SYMBOL: ?fn_00408510@S4@@QAEXXZ
 // OPEN: first difference: byte 2 (address 0x00408512) differs
+// DISTANCE order=20 size=0 slots=0 regs_local=3 regs_eval=2 bytes=18
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=24 size=0 slots=0 regs_local=5 regs_eval=4 bytes=35
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
 struct tagRECT { long left, top, right, bottom; };
@@ -40,8 +40,8 @@ void S4::fn_00408510()
 {
     Surface* s = g_00430af4->fd0->fbd8;
     int* save = f54;
-    unsigned char* bits = s->bits;
     int width = s->info->biWidth;
+    unsigned char* bits = s->bits;
     int* image = (int*)(f50->bits + (frame << 9));
     int* mask = image + 4;
     for (int row = 0; row < 16; row++)
@@ -54,8 +54,8 @@ void S4::fn_00408510()
             *dst |= *image++;
             dst++;
         }
-        image += 4;
         mask += 4;
+        image += 4;
     }
     CRect rect(x, y, x + 16, y + 16);
     InvalidateRect(g_00430af4->fd0->hwnd, &rect, 0);

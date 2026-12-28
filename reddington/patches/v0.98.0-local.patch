@@ -1485,10 +1485,10 @@ index 8db20de..fb07086 100644
 +}
 diff --git a/cmd/reddington-x86gate/sweep.go b/cmd/reddington-x86gate/sweep.go
 new file mode 100644
-index 0000000..96fa28a
+index 0000000..2d04d6c
 --- /dev/null
 +++ b/cmd/reddington-x86gate/sweep.go
-@@ -0,0 +1,135 @@
+@@ -0,0 +1,149 @@
 +package main
 +
 +import (
@@ -1503,16 +1503,23 @@ index 0000000..96fa28a
 +)
 +
 +// runSweep runs search over every open source of a folder and keeps what came of it: the list is made from the sources'
-+// own headers, only rewrites that keep the meaning are used, and each result goes through keep. A new rewrite reaches a
++// own headers, only rewrites that keep the meaning are used (--any-meaning allows all and keeps matches only), and each result goes through keep. A new rewrite reaches a
 +// whole project in one command. Every argument but --sources, --out and --passes is handed to search and keep.
 +func runSweep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
 +	fail := func(err error) int { return usageError(stderr, "sweep: "+err.Error()) }
 +	own := map[string]string{"--sources": "", "--out": "", "--passes": "1"}
 +	var shared, searching []string
++	anyMeaning := false
 +	for i := 0; i < len(args); i++ {
 +		if _, mine := own[args[i]]; mine && i+1 < len(args) {
 +			own[args[i]] = args[i+1]
 +			i++
++			continue
++		}
++		// With every rewrite in play a near miss may no longer do what the function does, so only exact results are
++		// kept. A match cannot be wrong in that way: its code is the target's.
++		if args[i] == "--any-meaning" {
++			anyMeaning = true
 +			continue
 +		}
 +		// These say how to search; keep does not take them.
@@ -1545,13 +1552,19 @@ index 0000000..96fa28a
 +			return fail(err)
 +		}
 +		found := filepath.Join(out, fmt.Sprintf("pass%d", pass))
-+		search := append([]string{"--functions", file, "--out", found, "--keep-meaning"}, shared...)
++		search := append([]string{"--functions", file, "--out", found}, shared...)
++		subs := []string{"accepted", "nearest"}
++		if anyMeaning {
++			subs = subs[:1]
++		} else {
++			search = append(search, "--keep-meaning")
++		}
 +		search = append(search, searching...)
 +		if code := runSearch(append(search, "--seed", strconv.Itoa(seedOf(searching)+pass)), stdout, stderr, runner); code > 1 {
 +			return code
 +		}
 +		kept := 0
-+		for _, sub := range []string{"accepted", "nearest"} {
++		for _, sub := range subs {
 +			files, err := filepath.Glob(filepath.Join(found, sub, "*.c*"))
 +			if err != nil {
 +				return fail(err)
@@ -1574,7 +1587,8 @@ index 0000000..96fa28a
 +				_, _ = fmt.Fprintf(stdout, "%s %s", filepath.ToSlash(into), said.String())
 +			}
 +		}
-+		if kept == 0 {
++		// A pass with another seed is another walk, which is worth taking when anything may change.
++		if kept == 0 && !anyMeaning {
 +			break
 +		}
 +	}
@@ -1725,7 +1739,7 @@ index 2018085..6e27760 100644
  | `choose-value` | `((a != 3) - 1 & -4) + 6` as `a != 3 ? 6 : 2` |
  | `test-copy` | `while (p) { q = p; ... }` as `while ((q = p) != 0) { ... }` |
 diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
-index e203c81..ff055cc 100644
+index e203c81..e77b894 100644
 --- a/docs/X86-GATE.md
 +++ b/docs/X86-GATE.md
 @@ -159,6 +159,9 @@ it checks (a Borland exception table points to its type descriptors):
@@ -1761,7 +1775,7 @@ index e203c81..ff055cc 100644
  ## `search`: find the spelling that matches
  
  What an optimising compiler writes depends on how the source says it: the order of two statements, a value kept in a variable
-@@ -641,6 +660,49 @@ batches. The two are not made one here, since that would change what a run witho
+@@ -641,6 +660,52 @@ batches. The two are not made one here, since that would change what a run witho
  as a name for `int` that its headers define and has it as a type from 5.0. `msc-5.1`, `msc-6.0` and `quickc` are filed under the
  `msvc` family but are Microsoft C compilers, and name the `msc` dialect.
  
@@ -1787,6 +1801,9 @@ index e203c81..ff055cc 100644
 +at the head of the old source over. It goes on for up to `--passes` passes while something comes nearer. Run it after
 +adding a rewrite: the pattern then reaches the whole project at once. Read what it kept before committing; a rewrite that
 +keeps the meaning by its own rules can still spell it in a way no person would.
++
++`--any-meaning` uses every rewrite and keeps only exact matches. A near miss found that way may no longer do what the
++function does, while a match runs the same code as the target.
 +
 +## `diff`: the two sides as instructions
 +
@@ -5773,7 +5790,7 @@ index c103aed..be5c327 100644
  		for i := 0; i < 400 && !got[want]; i++ {
  			x := &change{f: from.Clone(), r: r}
 diff --git a/internal/permute/search.go b/internal/permute/search.go
-index 8497f62..79f40de 100644
+index 8497f62..706a8c9 100644
 --- a/internal/permute/search.go
 +++ b/internal/permute/search.go
 @@ -51,6 +51,8 @@ type Options struct {
@@ -5785,7 +5802,18 @@ index 8497f62..79f40de 100644
  	// Shake is how many spellings in a row may bring no progress when every change is made in order, which is what the
  	// search does when chance has given up. 0 leaves it out.
  	Shake int
-@@ -308,7 +310,14 @@ func Search(o Options, drafts []*csrc.File, compile Compile) (Result, error) {
+@@ -237,6 +239,10 @@ func Search(o Options, drafts []*csrc.File, compile Compile) (Result, error) {
+ 			}
+ 		}
+ 		sort.SliceStable(better, func(i, j int) bool { return better[i].was-better[i].far > better[j].was-better[j].far })
++		// Among equals the order is by lot. Kept in order of arrival, the first spellings at a distance would fill the pool
++		// for good, and a walk along that distance, which is where most of a search spends its time, would end after
++		// their children.
++		r.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
+ 		sort.SliceStable(pool, func(i, j int) bool { return pool[i].far < pool[j].far })
+ 		if len(pool) > keep {
+ 			pool = pool[:keep]
+@@ -308,7 +314,14 @@ func Search(o Options, drafts []*csrc.File, compile Compile) (Result, error) {
  			f, hot := from.file, from.heat
  			var by []string
  			for {

@@ -450,3 +450,10 @@ That order, `(line * pitch + x) + bits`, did not come out of any spelling with
 plain locals. 0x4033c0 and 0x408510 came nearer the same way. A rewrite that
 moves two locals read from one pointer into such a structure would let search
 find it on its own.
+
+## `sweep` explored with a handful of rewrites
+
+`sweep` always passed `--keep-meaning`, so only a few rewrites ran and a small
+function was exhausted after some dozens of spellings. The local patch adds
+`sweep --any-meaning`, which uses all of them and keeps exact matches only, and
+lets spellings at the same distance rotate through the search pool.

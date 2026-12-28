@@ -2,7 +2,7 @@
 // SYMBOL: ?fn_0040f130@View@@QAEHPAUCWnd@@@Z
 // OPEN: first difference: size differs: the object's function "?fn_0040f130@View@@QAEHPAUCWnd@@@Z" is 784 bytes, declared 763.
 // Tried: hand-written spellings, then reddington-x86gate unjump.
-// DISTANCE order=19 size=21 slots=0 regs_local=0 regs_eval=0 bytes=63
+// DISTANCE order=17 size=19 slots=0 regs_local=0 regs_eval=0 bytes=63
 // 0x004274f0 MATCH flags=/O2 /GX size=8
 // SYMBOL: ?fn_0040f130@View@@QAEHPAUCWnd@@@Z|cleanup:0
 // 0x004274f8 MATCH flags=/O2 /GX size=11

@@ -3,7 +3,7 @@
 // OPEN: first difference: size differs: the object's function "?fn_00413e10@S@@QAEHH@Z" is 304 bytes, declared 276
 // Tried: the target shares one epilogue between both returns; every return shape tried with an int result copies it
 // (a bool result shares it but adds a conversion). The failure path releases the DC itself.
-// DISTANCE order=28 size=28 slots=0 regs_local=0 regs_eval=0 bytes=17
+// DISTANCE order=19 size=19 slots=0 regs_local=0 regs_eval=0 bytes=17
 // 0x00427560 MATCH flags=/O2 /GX size=11
 // SYMBOL: fn_00413e10|cleanup:0
 // 0x0042756b MATCH flags=/O2 /GX size=10

@@ -2,7 +2,7 @@
 // SYMBOL: ?fn_004134a0@S@@QAEXXZ
 // OPEN: first difference: size differs: the object's function "?fn_004134a0@S@@QAEXXZ" is 512 bytes, declared 507.
 // Tried: Window repaint. One register choice is left: the original loads the scene pointer into ecx, tests it and copies it to eax; getters, casts and test spellings were varied. The stack layout needs the three rectangles declared at the top of the function.
-// DISTANCE order=14 size=5 slots=0 regs_local=0 regs_eval=2 bytes=279
+// DISTANCE order=7 size=2 slots=0 regs_local=0 regs_eval=2 bytes=277
 // 0x00427540 MATCH flags=/O2 /GX size=8
 // SYMBOL: ?fn_004134a0@S@@QAEXXZ|cleanup:0
 // 0x00427548 MATCH flags=/O2 /GX size=10

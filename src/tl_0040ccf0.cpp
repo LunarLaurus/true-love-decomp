@@ -1,7 +1,7 @@
 // 0x0040ccf0 OPEN flags=/O2 size=253
 // OPEN: first difference: size differs: the object's function "?fn_0040ccf0@S@@QAEHXZ" is 256 bytes, declared 253
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=11 size=3 slots=0 regs_local=0 regs_eval=0 bytes=163
+// DISTANCE order=4 size=4 slots=0 regs_local=0 regs_eval=0 bytes=159
 struct Name { char text[9]; };
 struct Sound { int fn_004149d0(); };
 struct Flags { bool fn_004052e0(int id); };

@@ -2,7 +2,7 @@
 // SYMBOL: ?fn_004062f0@S@@QAEHH@Z
 // OPEN: first difference: size differs: the object's function "?fn_004062f0@S@@QAEHH@Z" is 816 bytes, declared 769
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=43 size=47 slots=0 regs_local=0 regs_eval=6 bytes=561
+// DISTANCE order=28 size=32 slots=0 regs_local=0 regs_eval=6 bytes=561
 // 0x004271d0 MATCH flags=/O2 /GX size=11
 // SYMBOL: ?fn_004062f0@S@@QAEHH@Z|cleanup:0
 // 0x004271db MATCH flags=/O2 /GX size=11

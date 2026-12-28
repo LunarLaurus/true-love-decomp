@@ -1,7 +1,7 @@
 // 0x00403110 OPEN flags=/O2 size=253
 // OPEN: first difference: size differs: the object's function "?fn_00403110@S2@@QAE?AURect@@PAUPOINT@@PAUSurface@@PAU2@@Z" is 256 bytes, declared 253.
 // Tried: the copy loop as the hand assembly it is, the rest in C++ with several rectangle spellings.
-// DISTANCE order=18 size=3 slots=1 regs_local=2 regs_eval=0 bytes=209
+// DISTANCE order=12 size=3 slots=1 regs_local=2 regs_eval=0 bytes=206
 // HAND-ASSEMBLY: the original copies each row with loop, adc cl,cl and rep movsb/movsw/movsd, which the compiler never writes.
 struct POINT { long x, y; };
 struct Size { long cx, cy; Size(int x, int y) { cx = x; cy = y; } };

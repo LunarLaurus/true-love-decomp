@@ -2,7 +2,7 @@
 // SYMBOL: ?fn_004047c0@S@@QAEXPBE@Z
 // OPEN: first difference: size differs: the object's function "?fn_004047c0@S@@QAEXPBE@Z" is 352 bytes, declared 340
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=45 size=12 slots=0 regs_local=1 regs_eval=1 bytes=249
+// DISTANCE order=28 size=0 slots=0 regs_local=0 regs_eval=0 bytes=14
 void* __cdecl operator new(unsigned int);
 void __cdecl operator delete(void*);
 struct tagRECT { long left, top, right, bottom; };

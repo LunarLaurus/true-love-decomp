@@ -1,7 +1,7 @@
 // 0x00409430 OPEN flags=/O2 size=1760
 // OPEN: first difference: size differs: the object's function "?fn_00409430@S2@@QAEHXZ" is 2032 bytes, declared 1760.
 // Tried: hand-written spellings, then reddington-x86gate unjump.
-// DISTANCE order=584 size=272 slots=2 regs_local=28 regs_eval=26 bytes=902
+// DISTANCE order=583 size=271 slots=2 regs_local=28 regs_eval=26 bytes=902
 typedef struct S1 S1;
 typedef struct S2 S2;
 struct S1 { unsigned char f0; };

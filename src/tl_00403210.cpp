@@ -1,7 +1,7 @@
 // 0x00403210 OPEN flags=/O2 size=247
 // OPEN: first difference: size differs: the object's function "?fn_00403210@S3@@QAE?AURect@@PAUPOINT@@PAUSurface@@PAU2@D@Z" is 256 bytes, declared 247.
 // Tried: the copy loop as the hand assembly it is; declaration orders around it.
-// DISTANCE order=24 size=9 slots=1 regs_local=2 regs_eval=0 bytes=203
+// DISTANCE order=12 size=3 slots=1 regs_local=2 regs_eval=0 bytes=200
 // HAND-ASSEMBLY: the original copies with lodsb and loop, skipping the key colour; the compiler never writes these.
 struct POINT { long x, y; };
 struct Size { long cx, cy; Size(int x, int y) { cx = x; cy = y; } };

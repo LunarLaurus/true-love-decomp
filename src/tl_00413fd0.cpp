@@ -3,7 +3,7 @@
 // OPEN: first difference: the target has one exit sequence, shared by every return; this source gets copies of it (and is 44 bytes short).
 // Tried: nested and early returns, goto exits, result variables, flag sets, read-operator spellings, width/height spellings.
 // Names of the types and members are guesses from how the bytes are used.
-// DISTANCE order=138 size=44 slots=1 regs_local=32 regs_eval=83 bytes=1602
+// DISTANCE order=123 size=59 slots=1 regs_local=32 regs_eval=83 bytes=1587
 // 0x00427580 MATCH flags=/O2 /GX size=8
 // SYMBOL: ?fn_00413fd0@Script@@QAEPAUImage@@PBDPAUSize@@PAULogPalette@@H@Z|cleanup:0
 // 0x00427588 MATCH flags=/O2 /GX size=11

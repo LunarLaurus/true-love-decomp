@@ -1,7 +1,7 @@
 // 0x0040d710 OPEN flags=/O2 size=260
 // OPEN: first difference: size differs: the object's function "?fn_0040d710@S@@QAEXXZ" is 272 bytes, declared 260
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=11 size=12 slots=0 regs_local=0 regs_eval=5 bytes=43
+// DISTANCE order=0 size=1 slots=0 regs_local=0 regs_eval=5 bytes=43
 inline int Read(const unsigned char* p) { int w; ((unsigned char*)&w)[1] = p[0]; ((unsigned char*)&w)[0] = p[1]; return w; }
 struct M
 {

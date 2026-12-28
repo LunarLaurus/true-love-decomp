@@ -2,7 +2,7 @@
 // SYMBOL: ?fn_00411670@S@@QAEXXZ
 // OPEN: first difference: size differs: the object's function "?fn_00411670@S@@QAEXXZ" is 656 bytes, declared 659.
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
-// DISTANCE order=100 size=3 slots=1 regs_local=35 regs_eval=18 bytes=493
+// DISTANCE order=97 size=6 slots=1 regs_local=35 regs_eval=18 bytes=490
 struct POINT { long x, y; };
 struct SIZE { long cx, cy; };
 struct RECT { long left, top, right, bottom; };

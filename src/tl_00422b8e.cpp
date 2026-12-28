@@ -3,7 +3,7 @@
 extern "C" __declspec(dllimport) int __stdcall EnableWindow(int, int);
 extern "C" __declspec(dllimport) int __stdcall GetModuleFileNameA(int, int, int);
 extern "C" __declspec(dllimport) int __stdcall MessageBoxA(int, int, int, int);
-extern "C" __declspec(dllimport) int __stdcall SendMessageA(short, unsigned __int64, int);
+extern "C" __declspec(dllimport) int __stdcall SendMessageA(int, int, int, int);
 struct S;
 struct S1;
 struct Target;
@@ -24,38 +24,38 @@ int Target::fn_00422b8e(int param_2, unsigned int param_3, int param_4)
 
     ((S *)this)->fn_00422b60(0);
     v0 = fn_00422d06(0, (S1 *)&iStack_8);
-    piVar4 = (int *)0x0;
-    if ((v0 != 0) && ((piVar1 = (int *)SendMessageA(iStack_8, 0x376, 0)) != (int *)0x0)) {
+    piVar4 = 0;
+    if ((v0 != 0) && ((piVar1 = (int *)SendMessageA(iStack_8, 0x376, 0, 0)) != 0)) {
         piVar4 = piVar1;
         goto code_r0x00422bdc;
     }
-    if (this != (Target *)(void *)0x0) {
+    if (this != 0) {
         piVar4 = (int *)((int)this + 0x9c);
     }
 code_r0x00422bdc:
     iStack_c = 0;
-    if (piVar4 != (int *)0x0) {
+    if (piVar4 != 0) {
         iStack_c = *piVar4;
         if (param_4 != 0) {
             *piVar4 = param_4 + 0x30000;
         }
     }
-    if (((param_3 & 0xf0) == 0) && (param_3 & 0xf, ((param_3 & 0xf) <= 1) || (((0xf & param_3) > 2) && ((param_3 & 0xf) <= 4)))) {
+    if (((param_3 & 0xf0) == 0) && (((param_3 & 0xf) <= 1) || (((param_3 & 0xf) > 2) && ((param_3 & 0xf) <= 4)))) {
         param_3 |= 0x30;
     }
-    if (this != (Target *)(void *)0x0) {
+    if (this != 0) {
         pxVar5 = *(char **)((int)this + 0x78);
     } else {
-        pxVar5 = (char *)axStack_118;
+        pxVar5 = axStack_118;
         GetModuleFileNameA(0, (int)axStack_118, 0x104);
     }
     v1 = MessageBoxA(v0, param_2, (int)pxVar5, param_3);
-    if (piVar4 != (int *)0x0) {
+    if (piVar4 != 0) {
         *piVar4 = iStack_c;
     }
     if (iStack_8 != 0) {
         EnableWindow(iStack_8, 1);
     }
-    ((S *)(void *)this)->fn_00422b60(1);
+    ((S *)this)->fn_00422b60(1);
     return v1;
 }

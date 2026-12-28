@@ -1,0 +1,188 @@
+From 9b3d1b2be5db0e9d61bc69bf4766235a5ec94782 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 11:12:38 +0000
+Subject: [PATCH] permute: say how a case leaves its switch the other way
+ (break, goto, return)
+
+---
+ docs/GENERATORS.md                |  1 +
+ internal/permute/caseexit.go      | 66 +++++++++++++++++++++++++++++++
+ internal/permute/caseexit_test.go | 41 +++++++++++++++++++
+ internal/permute/keep.go          |  2 +-
+ internal/permute/rewrites_test.go |  1 +
+ internal/permute/table.go         |  1 +
+ 6 files changed, 111 insertions(+), 1 deletion(-)
+ create mode 100644 internal/permute/caseexit.go
+ create mode 100644 internal/permute/caseexit_test.go
+
+diff --git a/docs/GENERATORS.md b/docs/GENERATORS.md
+index ae7eb0f..10f3dca 100644
+--- a/docs/GENERATORS.md
++++ b/docs/GENERATORS.md
+@@ -137,6 +137,7 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
+ | `sink-case-tail` | the statement behind a `switch` is said at the end of every case (keeps the meaning) |
+ | `lift-case-tail` | the statement that every case ends with is said once behind the `switch` (keeps the meaning) |
+ | `struct-tail` | the unused last field of a local structure is taken off, so that the frame has the room it really has (keeps the meaning) |
++| `case-exit` | `break` in a case -> the `goto` or `return` that stands behind the `switch`, and back (keeps the meaning) |
+ 
+ `merge-copies` is left out of the list: it makes many changes at once, so its choices have no end. `search` has it.
+ 
+diff --git a/internal/permute/caseexit.go b/internal/permute/caseexit.go
+new file mode 100644
+index 0000000..d89348d
+--- /dev/null
++++ b/internal/permute/caseexit.go
+@@ -0,0 +1,66 @@
++package permute
++
++import "reddington/internal/csrc"
++
++// caseExit changes how one case leaves its switch. When a goto or a return stands behind the switch, "break" in a case
++// and that same statement say the same, but Visual C++ does not give them the same code: it can keep another copy of
++// a tail that two cases share.
++func caseExit(c *change) bool {
++	type exit struct {
++		s   *csrc.Stmt // the statement to change
++		new csrc.Stmt
++	}
++	var can []exit
++	for _, p := range c.places() {
++		s := p.stmt()
++		if s.Kind != csrc.Switch || p.at+1 >= len(*p.list) {
++			continue
++		}
++		next := (*p.list)[p.at+1]
++		if next.Kind != csrc.Goto && !(next.Kind == csrc.Return && plainValue(next.E)) {
++			continue
++		}
++		same := func(t *csrc.Stmt) bool {
++			if t.Kind != next.Kind {
++				return false
++			}
++			if t.Kind == csrc.Goto {
++				return t.Label == next.Label
++			}
++			return sameValue(t.E, next.E)
++		}
++		var walk func(l []*csrc.Stmt)
++		walk = func(l []*csrc.Stmt) {
++			for _, t := range l {
++				switch {
++				case t.Kind == csrc.Break:
++					can = append(can, exit{t, *next.Clone()})
++				case same(t):
++					can = append(can, exit{t, csrc.Stmt{Kind: csrc.Break}})
++				case t.Kind == csrc.If || t.Kind == csrc.Block:
++					walk(t.Body)
++					walk(t.Else)
++				} // a break inside a loop or another switch leaves that one
++			}
++		}
++		walk(s.Body)
++	}
++	if len(can) == 0 {
++		return false
++	}
++	e := can[c.r.Intn(len(can))]
++	*e.s = e.new
++	return true
++}
++
++// plainValue says whether an expression reads the same wherever it is said: nothing, a number or a name.
++func plainValue(e *csrc.Expr) bool {
++	return e == nil || len(e.Kids) == 0
++}
++
++func sameValue(a, b *csrc.Expr) bool {
++	if a == nil || b == nil {
++		return a == b
++	}
++	return len(a.Kids) == 0 && len(b.Kids) == 0 && a.Op == b.Op && a.Text == b.Text
++}
+diff --git a/internal/permute/caseexit_test.go b/internal/permute/caseexit_test.go
+new file mode 100644
+index 0000000..c47b6dd
+--- /dev/null
++++ b/internal/permute/caseexit_test.go
+@@ -0,0 +1,41 @@
++package permute
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestACaseLeavesByTheStatementBehindTheSwitch(t *testing.T) {
++	c := structFile(t, "void g(int);", "switch (a) { case 1: g(1); break; } goto out; out: return 0;")
++	if !caseExit(c) {
++		t.Fatal("no change")
++	}
++	if out := c.f.String(); strings.Contains(out, "break") || strings.Count(out, "goto out;") != 2 {
++		t.Errorf("got:\n%s", out)
++	}
++}
++
++func TestACaseLeavesByBreakAgain(t *testing.T) {
++	c := structFile(t, "void g(int);", "switch (a) { case 1: g(1); return 0; } return 0;")
++	if !caseExit(c) {
++		t.Fatal("no change")
++	}
++	if out := c.f.String(); !strings.Contains(out, "break;") {
++		t.Errorf("got:\n%s", out)
++	}
++}
++
++func TestACaseExitThatWouldChangeTheMeaningStays(t *testing.T) {
++	for name, body := range map[string]string{
++		"nothing to say": "switch (a) { case 1: g(1); break; } g(2); return 0;",
++		"a call":         "switch (a) { case 1: break; } return f(a);",
++		"a loop's break": "switch (a) { case 1: for (;;) { break; } } goto out; out: return 0;",
++		"another value":  "switch (a) { case 1: return 1; } return 0;",
++		"another label":  "switch (a) { case 1: goto two; } goto out; two: g(2); out: return 0;",
++	} {
++		c := structFile(t, "void g(int);", body)
++		if caseExit(c) {
++			t.Errorf("%s changed:\n%s", name, c.f.String())
++		}
++	}
++}
+diff --git a/internal/permute/keep.go b/internal/permute/keep.go
+index aa8aa98..9e80497 100644
+--- a/internal/permute/keep.go
++++ b/internal/permute/keep.go
+@@ -8,7 +8,7 @@ import "reddington/internal/csrc"
+ var keeping = map[string]bool{"count-down": true, "sink-case-tail": true, "lift-case-tail": true,
+ 	"mirror-cmp": true, "compound": true, "join-conditions": true, "split-condition": true, "flip-if": true,
+ 	"flip-conditional": true, "unwrap-else": true, "shift-form": true, "regroup": true, "conditional-value": true,
+-	"value-condition": true, "struct-tail": true,
++	"value-condition": true, "struct-tail": true, "case-exit": true,
+ }
+ 
+ // Simplify takes out what a search leaves behind and no programmer writes: "x + 0", "0 + x", "x - 0", "x * 1" and "0 * 0".
+diff --git a/internal/permute/rewrites_test.go b/internal/permute/rewrites_test.go
+index 54308d9..ddc6cae 100644
+--- a/internal/permute/rewrites_test.go
++++ b/internal/permute/rewrites_test.go
+@@ -96,6 +96,7 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+ 		"sink-case-tail":    {"switch (a) { case 1: p->f4 = 1; break; default: p->f4 = 2; break; } g_00410000 = a; return 0;", "switch (a) { case 1: p->f4 = 1; g_00410000 = a; break; default: p->f4 = 2; g_00410000 = a; break; } return 0;"},
+ 		"lift-case-tail":    {"switch (a) { case 1: p->f4 = 1; g_00410000 = a; break; default: p->f4 = 2; g_00410000 = a; break; } return 0;", "switch (a) { case 1: p->f4 = 1; break; default: p->f4 = 2; break; } g_00410000 = a; return 0;"},
+ 		"struct-tail":       {"S2 v0; v0.f0 = a; return v0.f0; // tail", "S2 v0; v0.f0 = a; return v0.f0; // trimmed"},
++		"case-exit":         {"switch (a) { case 1: p->f4 = 1; break; } return 0;", "switch (a) { case 1: p->f4 = 1; return 0; } return 0;"},
+ 		"declared-type":     {"return fn_00402000(a);", "return fn_00402000(a); // ret"},
+ 	}
+ 	for _, w := range table {
+diff --git a/internal/permute/table.go b/internal/permute/table.go
+index 15f92c2..3edcc3f 100644
+--- a/internal/permute/table.go
++++ b/internal/permute/table.go
+@@ -96,6 +96,7 @@ var table = []rewrite{
+ 	{name: "step-walk", tree: stepWalk, weight: 1},
+ 	{name: "move-case", tree: moveCase, weight: 2},
+ 	{name: "struct-tail", tree: structTail, weight: 2},
++	{name: "case-exit", tree: caseExit, weight: 1},
+ 	{name: "fill-loop", tree: fillLoop, weight: 1},
+ 	{name: "declared-type", tree: declaredType, weight: 2},
+ 	{name: "copy-parameter", tree: copyParameter, weight: 1},
+-- 
+2.43.0
+

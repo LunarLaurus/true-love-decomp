@@ -566,3 +566,15 @@ its own (`0x41f0f8`, `0x426582`), and `draft` could write the `try`/`catch` arou
 
 `0x425530` scored `order=2 size=0 ... bytes=0` with no reason; the cause was a call to the wrong routine, which only
 `regress` named. `reddington/patches/0053` prints the reason whenever no byte differs.
+
+## Two source shapes `search` could not reach (patches 0054, 0055)
+
+Both were found by hand on MFC functions.
+
+- How a case leaves its `switch`: with `goto L;` standing behind the switch, `break;` and `goto L;` in a case say the
+  same, but the compiler keeps another copy of a shared tail. This moved `0x41f36e` from size 9 to size 3.
+  `reddington/patches/0054` adds `case-exit` (also for a `return` of a name or a number).
+- Where a loop keeps its test: `while (c) {...}` is compiled with the test at the bottom; `while (1) { if (!c) break;
+  ...}` leaves it at the top. This moved `0x426dd1` from 129 bytes to 10. `reddington/patches/0055` adds `guard-loop`.
+
+Both keep the meaning, so `search --keep-meaning` uses them.

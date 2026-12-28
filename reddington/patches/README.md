@@ -56,6 +56,10 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0049 | `draft`: a one-operand multiply whose low half is used is a plain multiply |
 | 0050 | `search`: move the statement behind a `switch` into every case and back (`sink-case-tail`, `lift-case-tail`) |
 | 0051 | `adopt --draft-unknown`: draft functions that read values the decompiler has no source for |
+| 0052 | `struct-tail` rewrite: take the unused last field off a local structure |
+| 0053 | `score` prints the reason when no byte differs |
+| 0054 | `case-exit` rewrite: `break` in a case <-> the `goto` or `return` behind the `switch` |
+| 0055 | `guard-loop` rewrite: `while (c)` <-> `while (1) { if (!c) break;` |
 
 0028 onwards apply in order on upstream v0.98.0 with 0001 to 0027 merged into it, one patch per gap.
 

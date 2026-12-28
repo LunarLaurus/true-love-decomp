@@ -1,7 +1,4 @@
-// 0x0040ccf0 OPEN flags=/O2 size=253
-// OPEN: first difference: size differs: the object's function "?fn_0040ccf0@S@@QAEHXZ" is 256 bytes, declared 253
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=4 size=4 slots=0 regs_local=0 regs_eval=0 bytes=159
+// 0x0040ccf0 MATCH flags=/O2 size=253
 struct Name { char text[9]; };
 struct Sound { int fn_004149d0(); };
 struct Flags { bool fn_004052e0(int id); };
@@ -35,7 +32,6 @@ int S::fn_0040ccf0()
         return 0;
     }
     Name name;
-    Name* copy = &next;
     fn_00409d40(&name);
     at++;
     if (name.text[0] != 'S' || name.text[1] != 'E') {
@@ -49,11 +45,13 @@ int S::fn_0040ccf0()
         state = -1;
         return 1;
     }
-    *copy = name;
+    Name& r = next;
+    Name* copy = &r;
+    r = name;
     state = -1;
-    if (!fn_0040ce60(&name)) {
-        copy->text[0] = 0;
-        fn_0040ced0(&name);
-    }
+    if (fn_0040ce60(&name))
+        return 1;
+    copy->text[0] = 0;
+    fn_0040ced0(&name);
     return 1;
 }

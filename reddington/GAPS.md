@@ -418,3 +418,15 @@ its exception clean-up routines do, the function was built under a routine's sym
 0x401370 and 0x407300 have every instruction and register right; only some locals lie 4 bytes apart. Declaration order
 and names, tried over a hundred spellings, do not move them. No rewrite or draft step decides the slot order. A measured
 rule for how cl 12 lays out the frame would let a draft choose the spelling.
+
+## The body of an inline helper is never rewritten
+
+0x413960 was two bytes off: one pointer load went to `edx`, not `eax`. No rewrite of the function changed it. It matched when
+two things were changed together:
+
+- the inline member `Plays()` reads its field into a local, `int s = scene;`, before the range test, and
+- the step before it is written `if (busy == 4) busy = 2; else busy = busy == 6 ? 3 : 0;`.
+
+Search rewrites the function under test only, so the first change is out of its reach. A rewrite that names a repeated field
+read inside the inline functions of the same file, or `search` running its rewrites over those bodies too, would cover it.
+Scoring hand-made variants with `score` is cheap (a few hundred in under a minute) and is what found it.

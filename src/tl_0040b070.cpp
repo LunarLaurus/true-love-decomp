@@ -1,6 +1,6 @@
 // 0x0040b070 OPEN flags=/O2 size=2256
 // OPEN: first difference: byte 2 (address 0x0040b072) differs.
-// DISTANCE order=94 size=45 slots=0 regs_local=0 regs_eval=0 bytes=1432
+// DISTANCE order=91 size=45 slots=0 regs_local=0 regs_eval=0 bytes=1216
 // Tried: hand-written spellings, then reddington-x86gate unjump.
 typedef struct S1 S1;
 typedef struct S2 S2;
@@ -242,8 +242,7 @@ int S2::fn_0040b070(void)
     case 0x11:
     case 0x12:
     case 0x13:
-        this->f1044 = -1;
-        return 1;
+        break;
     case 6: {
         loc16.f0 = loc232.f0 & 0xffff;
         loc16.f4 = loc252.f0 & 0xffff;

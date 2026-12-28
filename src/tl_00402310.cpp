@@ -1,8 +1,8 @@
 // 0x00402310 OPEN flags=/O2 size=216
+// OPEN: compiles 4 bytes off the original size; the loop set-up differs.
+// DISTANCE order=6 size=4 slots=0 regs_local=2 regs_eval=0 bytes=78
 // The gate needs --symbols tables/eh_symbols.toml for this file.
-// OPEN: first difference: size differs: the object's function "?fn_00402310@S@@QAEHH@Z" is 224 bytes, declared 216
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=18 size=8 slots=0 regs_local=16 regs_eval=0 bytes=90
+// Tried: hand-written spellings and search; the do-while loop shape came from reading decompiler output.
 class Image
 {
 public:
@@ -72,14 +72,16 @@ int S::fn_00402310(int name)
     int width = image->f4->width;
     int height = -image->f4->height;
     unsigned char* bits = image->f8;
-    for (int y = 0; y < height; y++) {
+    int y = height;
+    if (y > 0) do {
         int x;
-        for (x = 0; x < width / 2; x++, bits++)
+        int half = width / 2;
+        for (x = 0; x < half; x++, bits++)
             if (*bits == 0xf)
                 *bits = 0xff;
         for (; x < width; x++, bits++)
             if (*bits)
                 *bits = 0xff;
-    }
+    } while (--y);
     return 1;
 }

@@ -1657,7 +1657,7 @@ index 0000000..0ee0879
 +	return raw[:a] + written[b:], true
 +}
 diff --git a/docs/GENERATORS.md b/docs/GENERATORS.md
-index 2018085..6fea0c0 100644
+index 2018085..cd065ac 100644
 --- a/docs/GENERATORS.md
 +++ b/docs/GENERATORS.md
 @@ -87,11 +87,14 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
@@ -1675,11 +1675,12 @@ index 2018085..6fea0c0 100644
  | `return-directly` | `v = 1; goto out;` -> `return 1;` |
  | `return-shared` | the other way round |
  | `return-truth` | `return x;` -> `return x != 0;` |
-@@ -112,6 +115,7 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
+@@ -112,6 +115,8 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
  | `argument-type` | a parameter of a function that is called gets another plain type |
  | `wide-argument` | two arguments that are the halves of one 64-bit value become one `__int64` |
  | `own-parameter` | a local that nothing sets, and whose address is taken, is the parameter itself |
 +| `copy-parameter` | the function walks a local copy of a parameter (`q = p;`), so the parameter is loaded where the copy is declared, in front of a loop's guard |
++| `copy-before-loop` | a loop walks a copy of a pointer declared in front of it, and the pointer is left as it was |
  | `return-value` | a function that returns nothing returns 0 or 1, or the other way round |
  | `choose-value` | `((a != 3) - 1 & -4) + 6` as `a != 3 ? 6 : 2` |
  | `test-copy` | `while (p) { q = p; ... }` as `while ((q = p) != 0) { ... }` |
@@ -4233,6 +4234,74 @@ index 0000000..0dd2fef
 +	}
 +	return kind + " " + strings.Repeat("*", stars), true
 +}
+diff --git a/internal/permute/copyloop.go b/internal/permute/copyloop.go
+new file mode 100644
+index 0000000..adcb535
+--- /dev/null
++++ b/internal/permute/copyloop.go
+@@ -0,0 +1,62 @@
++package permute
++
++import (
++	"strings"
++
++	"reddington/internal/csrc"
++)
++
++// copyBeforeLoop: a loop walks a copy of a pointer, `T *q = p;` in front of it, and the pointer itself is left where it was.
++// Visual C++ then moves the value into another register as the loop begins.
++func copyBeforeLoop(c *change) bool {
++	types := map[string]string{}
++	for _, v := range c.f.Func.Params {
++		if v.Suffix == "" && strings.HasSuffix(v.Type, "*") {
++			types[v.Name] = v.Type
++		}
++	}
++	places := c.places()
++	for _, p := range places {
++		if s := p.stmt(); s.Kind == csrc.Decl && s.Suffix == "" && strings.HasSuffix(s.Type, "*") {
++			types[s.Label] = s.Type
++		}
++	}
++	type use struct {
++		at   place
++		name string
++	}
++	var uses []use
++	for _, p := range places {
++		s := p.stmt()
++		if s.Kind != csrc.For && s.Kind != csrc.While && s.Kind != csrc.DoWhile {
++			continue
++		}
++		seen := map[string]bool{}
++		c.within(s, func() {
++			for _, x := range c.allSlots() {
++				if e := *x.at; e.Op == csrc.Name && types[e.Text] != "" && !seen[e.Text] {
++					seen[e.Text] = true
++					uses = append(uses, use{p, e.Text})
++				}
++			}
++		})
++	}
++	if len(uses) == 0 {
++		return false
++	}
++	u := uses[c.r.Intn(len(uses))]
++	s, name := u.at.stmt(), c.fresh()
++	c.within(s, func() { c.rename(u.name, name) })
++	l := *u.at.list
++	d := &csrc.Stmt{Kind: csrc.Decl, Type: types[u.name], Label: name, E: csrc.N(u.name)}
++	*u.at.list = append(l[:u.at.at:u.at.at], append([]*csrc.Stmt{d}, l[u.at.at:]...)...)
++	return true
++}
++
++// within runs do with the function's body cut down to one statement, so that what walks the function sees that one only.
++func (c *change) within(s *csrc.Stmt, do func()) {
++	body := c.f.Func.Body
++	c.f.Func.Body = []*csrc.Stmt{s}
++	defer func() { c.f.Func.Body = body }()
++	do()
++}
 diff --git a/internal/permute/copyparam.go b/internal/permute/copyparam.go
 new file mode 100644
 index 0000000..cce205b
@@ -5308,7 +5377,7 @@ index 5c80788..9959e52 100644
  		return true
  	}
 diff --git a/internal/permute/rewrites_test.go b/internal/permute/rewrites_test.go
-index c103aed..680c2e4 100644
+index c103aed..9566c60 100644
 --- a/internal/permute/rewrites_test.go
 +++ b/internal/permute/rewrites_test.go
 @@ -41,17 +41,20 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
@@ -5332,15 +5401,16 @@ index c103aed..680c2e4 100644
  		"join-store":        {"if (p) { p->f4 = 1; g_00420000 = p; } else { g_00420000 = 0; } return 0;", "if (p) { p->f4 = 1; } else { p = 0; } g_00420000 = p; return 0;"},
  		"value-condition":   {"while (p && p->f4) { p = p->f0; } return 0;", "while ((p && p->f4) ? 1 : 0) { p = p->f0; } return 0;"},
  		"loop-step":         {"for (; p; p = p->f0) { p->f4 = 1; a++; } return 0;", "for (; p; a++, p = p->f0) { p->f4 = 1; } return 0;"},
-@@ -87,6 +90,7 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+@@ -87,6 +90,8 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
  		"move-case":         {"switch (a) { case 1: return 5; case 2: case 4: p->f4 = 1; break; default: return 7; } return 0;", "switch (a) { case 2: case 4: p->f4 = 1; break; default: return 7; case 1: return 5; } return 0;"},
  		"fill-loop":         {"if (a) { memset((void *)p, 0, a * 4); } return 0;", "int v1; int *v0; v0 = (int *)p; for (v1 = 0; v1 < a; v1++) { v0[v1] = 0; } return 0;"},
  		"empty-branch":      {"if (a) { } else { p->f4 = 1; } return 0;", "if (!a) { p->f4 = 1; } return 0;"},
 +		"copy-parameter":    {"p->f4 = 1; return 0;", "S1 *v0 = p; v0->f4 = 1; return 0;"},
++		"copy-before-loop":  {"while (p->f4) { p->f8 = 1; } return 0;", "S1 *v0 = p; while (v0->f4) { v0->f8 = 1; } return 0;"},
  	}
  	for _, w := range table {
  		if w.tree == nil {
-@@ -118,6 +122,9 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+@@ -118,6 +123,9 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
  			return h + ret + " fn_00401000(int a, S1 *p) { " + b + " }"
  		}
  		from, want := parsed(t, wrap(c[0])), parsed(t, wrap(c[1])).String()
@@ -5373,7 +5443,7 @@ index 8497f62..2c1b783 100644
  					by = append(by, name)
  				}
 diff --git a/internal/permute/table.go b/internal/permute/table.go
-index 8841c6f..164109a 100644
+index 8841c6f..2485b4a 100644
 --- a/internal/permute/table.go
 +++ b/internal/permute/table.go
 @@ -54,15 +54,18 @@ var table = []rewrite{
@@ -5395,11 +5465,12 @@ index 8841c6f..164109a 100644
  	{name: "loop-step", tree: loopStep, weight: 3},
  	{name: "regroup", tree: regroup, weight: 1},
  	{name: "shift-form", tree: shiftForm, weight: 1},
-@@ -93,6 +96,7 @@ var table = []rewrite{
+@@ -93,6 +96,8 @@ var table = []rewrite{
  	{name: "step-walk", tree: stepWalk, weight: 1},
  	{name: "move-case", tree: moveCase, weight: 2},
  	{name: "fill-loop", tree: fillLoop, weight: 1},
 +	{name: "copy-parameter", tree: copyParameter, weight: 1},
++	{name: "copy-before-loop", tree: copyBeforeLoop, weight: 1},
  }
  
  var totalWeight = func() int {

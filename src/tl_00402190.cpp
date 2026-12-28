@@ -1,10 +1,9 @@
 // 0x00402190 OPEN flags=/O2 size=276
 // SYMBOL: ?fn_00402190@S4@@QAEHPAUSurface@@@Z
 // OPEN: first difference: byte 82 (address 0x004021e2) differs
-// DISTANCE order=4 size=0 slots=0 regs_local=0 regs_eval=1 bytes=8
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 // Tried: hand-written spellings and search; a second source pointer taken before the loop came nearer. Left: the order
 // the row address adds pos.x and the buffer in.
+// DISTANCE order=4 size=0 slots=0 regs_local=0 regs_eval=1 bytes=8
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
 struct tagRECT { long left, top, right, bottom; };

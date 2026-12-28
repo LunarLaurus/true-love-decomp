@@ -1062,3 +1062,27 @@ address = "0x00426537"
 [[symbol]]
 name = "??_7S3@@6B@"
 address = "0x00428d34"
+
+[[symbol]]
+name = "??_7CWnd@@6B@"
+address = "0x00429140"
+
+[[symbol]]
+name = "?wndTop@@3UCWnd@@A"
+address = "0x004324e0"
+
+[[symbol]]
+name = "?wndBottom@@3UCWnd@@A"
+address = "0x004324a0"
+
+[[symbol]]
+name = "?wndTopMost@@3UCWnd@@A"
+address = "0x00432460"
+
+[[symbol]]
+name = "?wndNoTopMost@@3UCWnd@@A"
+address = "0x00432420"
+
+[[symbol]]
+name = "?DestroyWindow@CWnd@@UAEHXZ"
+address = "0x0041ed5b"

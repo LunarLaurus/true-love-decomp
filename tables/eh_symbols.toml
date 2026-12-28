@@ -1290,3 +1290,7 @@ address = "0x00426846"
 [[symbol]]
 name = "__mbschr"
 address = "0x004163a5"
+
+[[symbol]]
+name = "_strncpy"
+address = "0x00415a80"

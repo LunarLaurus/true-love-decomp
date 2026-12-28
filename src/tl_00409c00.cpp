@@ -1,8 +1,7 @@
-// 0x00409c00 OPEN flags=/O2 size=305
-// OPEN: hand rewrite of the loader and its decode loop; the original keeps other registers in the loop.
-// DISTANCE order=2 size=0 slots=0 regs_local=0 regs_eval=0 bytes=9
-// Also tried: a shift-and-mask spelling of the last offset gives order=17 size=1 bytes=178, much nearer in shape.
+// 0x00409c00 MATCH flags=/O2 size=305
+// SYMBOL: ?fn_00409c00@S@@QAEHPBD@Z
 // Names and types are guesses.
+// The gate needs --symbols tables/eh_symbols.toml for this file.
 inline unsigned short Swap(unsigned short v) { return (unsigned short)((unsigned char)(v >> 8) | ((unsigned short)((unsigned char)v) << 8)); }
 extern "C" char* strncpy(char*, const char*, unsigned int);
 struct F { int fn_00405160(const char*, unsigned char*, int); };
@@ -36,9 +35,10 @@ int S::fn_00409c00(const char* name)
                 p++;
                 break;
             default:
-                *d = (*p << 6) | (*p >> 2);
-                p++;
-                d++;
+                {
+                    unsigned char c = *p++;
+                    *d++ = (c << 6) | (c >> 2);
+                }
                 break;
             }
         }

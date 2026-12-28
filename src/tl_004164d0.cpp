@@ -1,6 +1,6 @@
 // 0x004164d0 OPEN flags=/O1 /GX size=821
 // OPEN: does not match yet.
-// DISTANCE order=362 size=13 slots=3 regs_local=18 regs_eval=5 bytes=797
+// DISTANCE order=511 size=13 slots=6 regs_local=36 regs_eval=7 bytes=797
 int *fn_004164d0(int *param_1, int *param_2, unsigned int param_3)
 {
     unsigned int uVar1;

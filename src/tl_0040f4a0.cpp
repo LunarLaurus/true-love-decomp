@@ -2,7 +2,7 @@
 // SYMBOL: ?fn_0040f4a0@S@@QAEXI@Z
 // OPEN: first difference: register choice at the message switch; hand-written first attempt, not yet tuned.
 // Names of the types and members are guesses from how the bytes are used.
-// DISTANCE order=237 size=4 slots=19 regs_local=30 regs_eval=35 bytes=1419
+// DISTANCE order=172 size=4 slots=19 regs_local=29 regs_eval=35 bytes=1419
 struct RECT { long left, top, right, bottom; };
 struct PALETTEENTRY { unsigned char peRed, peGreen, peBlue, peFlags; };
 

@@ -1,7 +1,7 @@
 // 0x0041f36e OPEN flags=/O1 /GX size=1394
 // SYMBOL: ?OnWndMsg@CWnd@@MAEHIIJPAJ@Z
 // OPEN: does not match yet.
-// DISTANCE order=174 size=3 slots=2 regs_local=2 regs_eval=0 bytes=860
+// DISTANCE order=16 size=3 slots=2 regs_local=2 regs_eval=0 bytes=860
 // Left to do: which copy of a shared case tail the compiler keeps, and the
 // register holding the signature number. Case exits (goto or break) were tried
 // one by one.

@@ -1,6 +1,6 @@
 // 0x00416070 OPEN flags=/O1 /GX size=821
 // OPEN: does not match yet.
-// DISTANCE order=363 size=13 slots=2 regs_local=18 regs_eval=3 bytes=802
+// DISTANCE order=509 size=13 slots=6 regs_local=36 regs_eval=7 bytes=802
 int *fn_00416070(int *param_1, int *param_2, unsigned int param_3)
 {
     unsigned int uVar1;

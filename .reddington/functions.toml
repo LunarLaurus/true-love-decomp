@@ -5308,6 +5308,14 @@ flags = "/O1 /GX"
 symbol = "?GetFilePath@CFile@@UBE?AVCString@@XZ"
 
 [[function]]
+name = "tl_004217d0"
+source = "src/tl_004217d0.cpp"
+address = "0x004217d0"
+size = 218
+flags = "/O1 /GX"
+symbol = "?fn_004217d0@S1@@QBEHAAUStatus@@@Z"
+
+[[function]]
 name = "tl_004218aa"
 source = "src/tl_004218aa.cpp"
 address = "0x004218aa"

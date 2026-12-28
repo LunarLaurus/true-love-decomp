@@ -1130,3 +1130,7 @@ address = "0x00429c88"
 [[symbol]]
 name = "??_C@_03JDAJ@?3?$CFd?$AA@"
 address = "0x00429c8c"
+
+[[symbol]]
+name = "??0CTime@@QAE@ABU_FILETIME@@H@Z"
+address = "0x0041c61e"

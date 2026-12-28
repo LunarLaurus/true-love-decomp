@@ -6627,6 +6627,14 @@ flags = "/O1 /GX"
 symbol = "?fn_00424d03@S1@@QAEXPBD@Z"
 
 [[function]]
+name = "tl_00424e00"
+source = "src/tl_00424e00.cpp"
+address = "0x00424e00"
+size = 539
+flags = "/O1 /GX"
+symbol = "?OnSetPreviewMode@CFrameWnd@@UAEXHPAUCPrintPreviewState@@@Z"
+
+[[function]]
 name = "tl_0042501b"
 source = "src/tl_0042501b.cpp"
 address = "0x0042501b"

@@ -1266,3 +1266,11 @@ address = "0x0041fdd5"
 [[symbol]]
 name = "?FromHandlePermanent@CWnd@@SGPAU1@PAUHWND__@@@Z"
 address = "0x0041e552"
+
+[[symbol]]
+name = "?ShowControlBar@CFrameWnd@@QAEXPAUCControlBar@@HH@Z"
+address = "0x004244f6"
+
+[[symbol]]
+name = "?ShowOwnedWindows@CFrameWnd@@QAEXH@Z"
+address = "0x004238bb"

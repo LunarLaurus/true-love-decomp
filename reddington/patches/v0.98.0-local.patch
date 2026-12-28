@@ -1485,10 +1485,10 @@ index 8db20de..fb07086 100644
 +}
 diff --git a/cmd/reddington-x86gate/sweep.go b/cmd/reddington-x86gate/sweep.go
 new file mode 100644
-index 0000000..2d04d6c
+index 0000000..281b3ff
 --- /dev/null
 +++ b/cmd/reddington-x86gate/sweep.go
-@@ -0,0 +1,149 @@
+@@ -0,0 +1,178 @@
 +package main
 +
 +import (
@@ -1563,6 +1563,9 @@ index 0000000..2d04d6c
 +		if code := runSearch(append(search, "--seed", strconv.Itoa(seedOf(searching)+pass)), stdout, stderr, runner); code > 1 {
 +			return code
 +		}
++		if anyMeaning {
++			listUnsure(filepath.Join(found, "nearest"), dir, shared, stdout, stderr, runner)
++		}
 +		kept := 0
 +		for _, sub := range subs {
 +			files, err := filepath.Glob(filepath.Join(found, sub, "*.c*"))
@@ -1594,6 +1597,32 @@ index 0000000..2d04d6c
 +	}
 +	_, _ = fmt.Fprintf(stdout, "sweep: %d newly match, %d came nearer\n", matched, nearerCount)
 +	return 0
++}
++
++// listUnsure names each near miss that keep would take, without writing it: a person reads it first, because a rewrite
++// that may change meaning can come nearer with code that does something else. Each is tried on a copy of the source.
++func listUnsure(found, dir string, shared []string, stdout, stderr io.Writer, runner gate.Runner) {
++	files, err := filepath.Glob(filepath.Join(found, "*.c*"))
++	if err != nil {
++		return
++	}
++	for _, f := range files {
++		source := filepath.Join(dir, filepath.Base(f))
++		raw, err := os.ReadFile(source) //nolint:gosec // G304: a source of the folder the caller names
++		if err != nil {
++			continue
++		}
++		trial := filepath.Join(filepath.Dir(found), "unsure"+filepath.Ext(f))
++		if err := os.WriteFile(trial, raw, 0o600); err != nil {
++			return
++		}
++		var said strings.Builder
++		if runKeep(append([]string{"--candidate", f, "--into", trial}, shared...), &said, stderr, runner) == 0 &&
++			strings.HasPrefix(said.String(), "KEPT nearer") {
++			_, _ = fmt.Fprintf(stdout, "%s: read before keeping, %s", filepath.ToSlash(f), said.String())
++		}
++		_ = os.Remove(trial)
++	}
 +}
 +
 +// openList is the function list of the sources of dir whose header says OPEN, and how many it holds.
@@ -1739,7 +1768,7 @@ index 2018085..6e27760 100644
  | `choose-value` | `((a != 3) - 1 & -4) + 6` as `a != 3 ? 6 : 2` |
  | `test-copy` | `while (p) { q = p; ... }` as `while ((q = p) != 0) { ... }` |
 diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
-index e203c81..e77b894 100644
+index e203c81..05ffdeb 100644
 --- a/docs/X86-GATE.md
 +++ b/docs/X86-GATE.md
 @@ -159,6 +159,9 @@ it checks (a Borland exception table points to its type descriptors):
@@ -1775,7 +1804,7 @@ index e203c81..e77b894 100644
  ## `search`: find the spelling that matches
  
  What an optimising compiler writes depends on how the source says it: the order of two statements, a value kept in a variable
-@@ -641,6 +660,52 @@ batches. The two are not made one here, since that would change what a run witho
+@@ -641,6 +660,55 @@ batches. The two are not made one here, since that would change what a run witho
  as a name for `int` that its headers define and has it as a type from 5.0. `msc-5.1`, `msc-6.0` and `quickc` are filed under the
  `msvc` family but are Microsoft C compilers, and name the `msc` dialect.
  
@@ -1804,6 +1833,9 @@ index e203c81..e77b894 100644
 +
 +`--any-meaning` uses every rewrite and keeps only exact matches. A near miss found that way may no longer do what the
 +function does, while a match runs the same code as the target.
++
++A near miss that `keep` would take is named with the words "read before keeping" and is not written: a rewrite that may
++change meaning can come nearer with code that does something else.
 +
 +## `diff`: the two sides as instructions
 +

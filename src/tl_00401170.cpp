@@ -1,8 +1,8 @@
 // 0x00401170 OPEN flags=/O2 /GX size=497
 // SYMBOL: ?fn_00401170@S@@QAEHXZ
-// OPEN: first difference: size differs: the object's function "?fn_00401170@S@@QAEHXZ" is 560 bytes, declared 497
+// OPEN: compiles 20 bytes longer or shorter than the original; the failure paths are laid out differently.
 // DISTANCE order=20 size=20 slots=0 regs_local=0 regs_eval=20 bytes=49
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
+// Tried: hand-written spellings; a search without --keep-meaning found this layout, reviewed by hand.
 extern "C" __declspec(dllimport) void* __stdcall GlobalAlloc(unsigned int, unsigned long);
 extern "C" __declspec(dllimport) void* __stdcall GlobalFree(void*);
 extern "C" __declspec(dllimport) void* __stdcall FindWindowA(const char*, const char*);

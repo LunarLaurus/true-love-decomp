@@ -1,6 +1,6 @@
 // 0x00411ff0 OPEN flags=/O2 size=658
-// OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=68 size=2 slots=9 regs_local=43 regs_eval=35 bytes=552
+// OPEN: does not match yet.
+// DISTANCE order=67 size=2 slots=10 regs_local=43 regs_eval=35 bytes=469
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // GATE: size differs: the object's function "?fn_00411ff0@S5@@QAEXXZ; DISTANCE order=108 size=14 slots=0 regs_local=43 regs_eval=26 bytes=552
 typedef struct S1 S1;
@@ -33,11 +33,13 @@ extern "C" __declspec(dllimport) int timeGetTime(void);
 
 void S5::fn_00411ff0(void)
 {
+    S2 *v1;
+    int v9;
+    char v8;
     int v7;
     int v6;
     S3 *v4;
     int v0;
-    int v1;
     int v5;
     int v3;
     int v22;
@@ -50,7 +52,6 @@ void S5::fn_00411ff0(void)
     int v23;
     int v24;
     int v26;
-    char v50;
     int v28;
     int v29;
     S7 *v12;
@@ -60,7 +61,6 @@ void S5::fn_00411ff0(void)
     int v65;
     int v40;
     int v44;
-    S2 *v47;
     int v34;
     S4 *v49;
     int v27;
@@ -72,19 +72,19 @@ void S5::fn_00411ff0(void)
     int v68;
 
     v0 = v34 = this->f2478 / 2;
-    v1 = this->f2484;
+    v9 = this->f2484;
     v2 = this->f2488;
-    v5 = v34 / v1;
-    if ((g_00430b24 >= ((v3 = v2 + v1 - 1) / v2)) || !v2) {
+    v5 = v34 / this->f2484;
+    if ((g_00430b24 >= ((v3 = v2 + v9 - 1) / v2)) || !v2) {
         goto L004121e7;
     }
     v14 = (v12 = this->fbd8->f4)->f4;
     v6 = this->f246c * v12->f4 + (v16 = ((S8 *)((int *)this)[this->f2460 + 758])->f8) + (v18 = this->f2468);
     loc16.f0 = v14;
     v7 = this->f2474 * v14 + ((S1 *)((int *)this)[this->f2464 + 758])->f8 + this->f2470;
-    v23 = (v22 = this->f248c) * v1;
+    v23 = (v22 = this->f248c) * v9;
     v26 = timeGetTime();
-    if (timeGetTime() < (unsigned int)(v28 = (v27 = (unsigned int)((v24 = v23 << 4) + v23) / this->f2484) + v26)) {
+    if (timeGetTime() < (unsigned int)(v28 = (v27 = (unsigned int)((v24 = v23 * 16) + v23) / this->f2484) + v26)) {
         do {
         } while (timeGetTime() < (unsigned int)v28);
     }
@@ -92,9 +92,9 @@ void S5::fn_00411ff0(void)
     if (v5 < 0) {
         goto L004121e7;
     }
-    v5++;
-    v60 = v31;
     v59 = v6;
+    v60 = v31;
+    v5++;
 L00412102:
     if (v60 > v32) {
         goto L004121c2;
@@ -109,11 +109,11 @@ L00412102:
         }
         v48 = 0;
         v49 = (S4 *)(v44 + v6);
-        v47 = v38;
+        v1 = v38;
 L0041214b:
-        v50 = v47->f0;
-        if (!(((v51 = this->f245c) == v47->f0) && (v51 != 0xff))) {
-            ((char *)v40)[(int)v47] = v50;
+        v8 = v1->f0;
+        if (!((v1->f0 == (v51 = this->f245c)) && (v51 != 0xff))) {
+            ((char *)v40)[(int)v1] = v8;
         }
         if (!((this->f245c == (v52 = v49->f0)) && (this->f245c != 0xff))) {
             v4->f0 = v52;
@@ -121,11 +121,11 @@ L0041214b:
         v4 += loc16.f0;
         if ((v48 = 1 + (char)v48) < this->f247c) {
             v49 += loc16.f0;
-            v47 += loc16.f0;
+            v1 += loc16.f0;
             goto L0041214b;
         }
-        v59 = v6;
         v42 = v31;
+        v59 = v6;
 L004121a7:
         v60++;
         v38++;
@@ -151,7 +151,7 @@ L004121e7:
         InvalidateRect(this->f1c, &loc16, 1);
         UpdateWindow(this->f1c);
     }
-    if (++g_00430b24 < ((v3 = v2 + v1 - 1) / v2)) {
+    if (++g_00430b24 < ((v3 = v2 + v9 - 1) / v2)) {
         return;
     }
     g_00430af4->fd4->f1044 = -1;

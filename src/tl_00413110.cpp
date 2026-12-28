@@ -1,7 +1,7 @@
 // 0x00413110 OPEN flags=/O2 size=323
 // OPEN: first difference: byte 2 (address 0x00413112) differs
-// DISTANCE order=22 size=0 slots=0 regs_local=2 regs_eval=2 bytes=25
-// This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
+// DISTANCE order=16 size=8 slots=0 regs_local=13 regs_eval=4 bytes=174
+// An earlier attempt in git history has the exact size and 25 wrong bytes but a worse order (22); the gate ranks order first.
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
@@ -56,11 +56,8 @@ void S::fn_00413110()
     int pitch = fbd8->head->width;
     unsigned char* to = fbd8->bits + (at.y + line) * pitch + at.x + column;
     for (int y = line; y < size.cy; y += 8) {
-        unsigned char* p = to;
-        for (int x = column; x < size.cx; x += 8) {
-            *p = 0;
-            p += 8;
-        }
+        for (int x = column; x < size.cx; x += 8)
+            to[x - column] = 0;
         to += pitch * 8;
     }
     CRect area(at, size);

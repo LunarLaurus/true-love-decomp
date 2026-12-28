@@ -756,8 +756,7 @@ address,end,size,kind,name,name_from,detail,called_by,calls,imports,in_ghidra_li
 0x0041eeda,0x0041ef17,61,program,fn_0041eeda,address,,0,0x0042163f 0x0041ff09 0x0041e492,,yes,ghidra
 0x0041ef17,0x0041ef41,42,program,fn_0041ef17,address,,0,0x0041ff09 0x0041e492,,yes,ghidra
 0x0041ef61,0x0041ef8c,43,program,fn_0041ef61,address,,0,0x0041fedc 0x0041e492,,yes,ghidra
-0x0041f067,0x0041f0f8,145,program,fn_0041f067,address,,3,0x00415de8 0x00425c01 0x004267d6 0x00426846,USER32.dll!GetClassInfoA USER32.dll!RegisterClassA,yes,ghidra
-0x0041f0f8,0x0041f108,16,program,fn_0041f0f8,address,,0,0x00426846 0x0041643c,,yes,ghidra
+0x0041f067,0x0041f108,161,program,fn_0041f067,address,,3,0x00415de8 0x00425c01 0x004267d6 0x00426846 0x0041643c,USER32.dll!GetClassInfoA USER32.dll!RegisterClassA,yes,ghidra
 0x0041f108,0x0041f1bc,180,program,fn_0041f108,address,,2,0x004259cf 0x00425c01 0x0041f067 0x00422412,USER32.dll!wsprintfA USER32.dll!GetClassInfoA,yes,ghidra
 0x0041f1bc,0x0041f202,70,program,fn_0041f1bc,address,,0,0x004264a2,,yes,ghidra
 0x0041f202,0x0041f2e4,226,program,fn_0041f202,address,,0,0x00415de8 0x00425c01 0x0041d4a1 0x0041fb78 0x0041fa96 0x00422cad 0x0041d4b6,USER32.dll!GetCapture USER32.dll!WinHelpA,yes,ghidra

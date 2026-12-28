@@ -1,0 +1,515 @@
+From 4a0657e082877467e5d8b4a9bf51bfd055a8922e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:18:22 +0000
+Subject: [PATCH 28/44] adopt learns types from matched sources; sweep forwards
+ search flags; exhaustive search honours --keep-meaning
+
+---
+ cmd/reddington-x86gate/adopt.go |  67 +++++++++-
+ cmd/reddington-x86gate/sweep.go |  15 ++-
+ internal/foreign/convert.go     |  19 +++
+ internal/foreign/header.go      |   5 +-
+ internal/foreign/learn.go       | 211 ++++++++++++++++++++++++++++++++
+ internal/foreign/learn_test.go  |  38 ++++++
+ internal/foreign/pair.go        |  10 ++
+ 7 files changed, 358 insertions(+), 7 deletions(-)
+ create mode 100644 internal/foreign/learn.go
+ create mode 100644 internal/foreign/learn_test.go
+
+diff --git a/cmd/reddington-x86gate/adopt.go b/cmd/reddington-x86gate/adopt.go
+index 69e0df0..3cce43c 100644
+--- a/cmd/reddington-x86gate/adopt.go
++++ b/cmd/reddington-x86gate/adopt.go
+@@ -8,7 +8,9 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"regexp"
+ 	"sort"
++	"strconv"
+ 	"strings"
+ 
+ 	"reddington/internal/adapters/x86/census"
+@@ -38,6 +40,8 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 	types := set.String(settings.X86Types)
+ 	out := set.String(settings.X86Out)
+ 	prefix := set.String(settings.ScaffoldPrefix)
++	var learn string
++	flags.StringVar(&learn, "learn", "", "a folder of the project's sources; the types of those that match go in front of --types")
+ 	switches := set.List(settings.X86SwitchSets)
+ 	compiler := set.String(settings.X86Compiler)
+ 	fail := func(err error) int { return usageError(stderr, "adopt: "+err.Error()) }
+@@ -45,8 +49,8 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 		return fail(err)
+ 	}
+ 	dialect := lift.DialectFor(*compiler)
+-	if *target == "" || *table == "" || *from == "" || *types == "" || *out == "" || len(*switches) != 1 {
+-		return fail(fmt.Errorf("needs --target, --table, --from, --types, --out and one --flags"))
++	if *target == "" || *table == "" || *from == "" || *types == "" && learn == "" || *out == "" || len(*switches) != 1 {
++		return fail(fmt.Errorf("needs --target, --table, --from, --types or --learn, --out and one --flags"))
+ 	}
+ 	if _, err := os.Stat(*out); err == nil {
+ 		return fail(fmt.Errorf("%s exists; each run writes a new folder", *out))
+@@ -84,11 +88,18 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 	if name == "" {
+ 		name = "fn"
+ 	}
+-	declared, err := os.ReadFile(*types)
++	var declared []byte
++	if *types != "" {
++		if declared, err = os.ReadFile(*types); err != nil {
++			return fail(err)
++		}
++	}
++	learned, err := learnFrom(learn)
+ 	if err != nil {
+ 		return fail(err)
+ 	}
+-	header := foreign.NewHeader(string(declared))
++	// What --types says comes last, so that it wins.
++	header := foreign.NewHeader(learned + string(declared))
+ 	var refused strings.Builder
+ 	refused.WriteString("file,reason\n")
+ 	why := map[string]int{}
+@@ -152,10 +163,20 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 			return invented[n]
+ 		}
+ 	}
++	for n := range globals {
++		if a, ok := ownAddress(n); ok {
++			globals[n] = a
++		}
++	}
+ 	names := foreign.Names{Function: address(functions), Global: address(globals)}
+ 	if err := os.MkdirAll(filepath.Join(*out, "src"), 0o750); err != nil {
+ 		return fail(err)
+ 	}
++	if learned != "" {
++		if err := os.WriteFile(filepath.Join(*out, "learned.h"), []byte(learned), 0o644); err != nil { //nolint:gosec // G306: a report
++			return fail(err)
++		}
++	}
+ 	var open, all, said strings.Builder
+ 	said.WriteString("name,address,kind,file\n")
+ 	written, paired, still := 0, 0, 0
+@@ -240,3 +261,41 @@ func runAdopt(args []string, stdout, stderr io.Writer) int {
+ 	_, _ = fmt.Fprintf(stdout, "%d functions read, %d sources written, %d found in the target, %d of them open; %d globals found\n", len(files), written, paired, still, len(globals))
+ 	return 0
+ }
++
++// learnFrom is what the matched sources under dir declare, as a header.
++func learnFrom(dir string) (string, error) {
++	if dir == "" {
++		return "", nil
++	}
++	var sources []string
++	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
++		if err != nil || d.IsDir() || filepath.Ext(path) != ".cpp" && filepath.Ext(path) != ".c" && filepath.Ext(path) != ".h" {
++			return err
++		}
++		src, err := os.ReadFile(path) //nolint:gosec // G304: a file of the folder the caller names
++		if err != nil {
++			return err
++		}
++		first, _, _ := strings.Cut(string(src), "\n")
++		if filepath.Ext(path) == ".h" || strings.Contains(first, " MATCH ") {
++			sources = append(sources, string(src))
++		}
++		return nil
++	})
++	if err != nil {
++		return "", err
++	}
++	return foreign.Learn(sources), nil
++}
++
++// ownAddress reads the address out of a name that a decompiler or a project made of it.
++func ownAddress(name string) (uint32, bool) {
++	m := addressName.FindStringSubmatch(name)
++	if m == nil {
++		return 0, false
++	}
++	a, err := strconv.ParseUint(m[1], 16, 32)
++	return uint32(a), err == nil
++}
++
++var addressName = regexp.MustCompile(`^(?:fn|g|func_0x|[a-z]{1,3}Ram)_?([0-9a-f]{8})$`)
+diff --git a/cmd/reddington-x86gate/sweep.go b/cmd/reddington-x86gate/sweep.go
+index a980cd9..96fa28a 100644
+--- a/cmd/reddington-x86gate/sweep.go
++++ b/cmd/reddington-x86gate/sweep.go
+@@ -25,7 +25,7 @@ func runSweep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 			continue
+ 		}
+ 		// These say how to search; keep does not take them.
+-		if (args[i] == "--tries" || args[i] == "--seed" || args[i] == "--furthest" || args[i] == "--table") && i+1 < len(args) {
++		if (args[i] == "--tries" || args[i] == "--seed" || args[i] == "--furthest" || args[i] == "--table" || args[i] == "--shake" || args[i] == "--close" || args[i] == "--depth") && i+1 < len(args) {
+ 			searching = append(searching, args[i], args[i+1])
+ 			i++
+ 			continue
+@@ -56,7 +56,7 @@ func runSweep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 		found := filepath.Join(out, fmt.Sprintf("pass%d", pass))
+ 		search := append([]string{"--functions", file, "--out", found, "--keep-meaning"}, shared...)
+ 		search = append(search, searching...)
+-		if code := runSearch(append(search, "--seed", strconv.Itoa(pass)), stdout, stderr, runner); code > 1 {
++		if code := runSearch(append(search, "--seed", strconv.Itoa(seedOf(searching)+pass)), stdout, stderr, runner); code > 1 {
+ 			return code
+ 		}
+ 		kept := 0
+@@ -122,3 +122,14 @@ func openList(dir string) (string, int, error) {
+ 	}
+ 	return b.String(), open, nil
+ }
++
++// seedOf is the --seed given to the sweep, 0 if none. Each pass counts on from it.
++func seedOf(args []string) int {
++	for i := 0; i+1 < len(args); i++ {
++		if args[i] == "--seed" {
++			n, _ := strconv.Atoi(args[i+1])
++			return n
++		}
++	}
++	return 0
++}
+diff --git a/internal/foreign/convert.go b/internal/foreign/convert.go
+index 2e1278b..f9fdfef 100644
+--- a/internal/foreign/convert.go
++++ b/internal/foreign/convert.go
+@@ -37,6 +37,17 @@ func init() {
+ 	}
+ }
+ 
++// ghidraCall and ghidraRAM match the names that Ghidra's decompiler gives, without the program's symbols, to what it
++// only knows the address of.
++var (
++	ghidraCall = regexp.MustCompile(`^func_0x([0-9a-f]{8})$`)
++	ghidraRAM  = regexp.MustCompile(`^([a-z]{1,3})Ram([0-9a-f]{8})$`)
++)
++
++// ramTypes are the C types that the prefixes of Ghidra's names for globals stand for.
++var ramTypes = map[string]string{"i": "int", "u": "unsigned int", "c": "char", "s": "short", "x": "int", "f": "float",
++	"pc": "char *", "pi": "int *", "pu": "unsigned int *", "px": "int *", "ps": "short *"}
++
+ // File is one function of the project.
+ type File struct {
+ 	Name string
+@@ -214,6 +225,14 @@ func (h *Header) rewrite(l []token, locals map[string]bool) ([]token, error) {
+ 				continue
+ 			}
+ 		}
++		if m := ghidraCall.FindStringSubmatch(t.text); m != nil {
++			t.text = "fn_" + m[1]
++		} else if m := ghidraRAM.FindStringSubmatch(t.text); m != nil {
++			t.text = "g_" + m[2]
++			if kind := ramTypes[m[1]]; kind != "" && h.globals[t.text] == nil { // the prefix says what Ghidra took it for
++				h.globals[t.text] = lex("extern " + kind + " " + t.text)
++			}
++		}
+ 		if leftover.MatchString(t.text) {
+ 			return nil, fmt.Errorf("the decompiler's %s has no C", strings.TrimRight(t.text, "0123456789abcdef"))
+ 		}
+diff --git a/internal/foreign/header.go b/internal/foreign/header.go
+index 323395a..fd50beb 100644
+--- a/internal/foreign/header.go
++++ b/internal/foreign/header.go
+@@ -36,7 +36,10 @@ var scalars = map[string]string{"uint": "unsigned int", "ushort": "unsigned shor
+ 	"wchar_t": "unsigned short", "int8_t": "char", "uint8_t": "unsigned char", "int16_t": "short", "uint16_t": "unsigned short",
+ 	"int32_t": "int", "uint32_t": "unsigned int", "int64_t": "__int64", "uint64_t": "unsigned __int64", "float10": "double",
+ 	"HMODULE": "void *", "HINSTANCE": "void *", "HANDLE": "void *", "BOOL": "int", "DWORD": "unsigned int", "UINT": "unsigned int", "va_list": "char *",
+-	"LPSTR": "char *", "LPCSTR": "char *"}
++	"LPSTR": "char *", "LPCSTR": "char *",
++	"int1": "char", "int2": "short", "int4": "int", "int8": "__int64", "uint1": "unsigned char", "uint2": "unsigned short",
++	"uint4": "unsigned int", "uint8": "unsigned __int64", "xunknown1": "char", "xunknown2": "short", "xunknown4": "int",
++	"xunknown8": "__int64", "float4": "float", "float8": "double"}
+ 
+ var ignored = map[string]bool{"noreturn": true, "__noreturn": true, "inline": true, "__inline": true}
+ 
+diff --git a/internal/foreign/learn.go b/internal/foreign/learn.go
+new file mode 100644
+index 0000000..37742b5
+--- /dev/null
++++ b/internal/foreign/learn.go
+@@ -0,0 +1,211 @@
++package foreign
++
++import (
++	"regexp"
++	"sort"
++	"strings"
++)
++
++// addressed matches a function named after its address.
++var addressed = regexp.MustCompile(`^(?:\w+_)?[0-9a-f]{8}$`)
++
++type learnt struct {
++	aggregates map[string][]token // name -> "struct name { data members }"
++	externs    map[string]string
++	protos     map[string]string
++	defined    map[string]bool // the prototype comes from the function itself
++}
++
++// Learn makes a header of what a project's matched sources say: the data members of their structures, their globals and
++// the signatures of their functions. Each source proved its code, so a type from one is better than a decompiler's guess.
++// Of two structures with one name the one with more members is kept, and a function's own definition wins over a
++// declaration of it elsewhere.
++func Learn(sources []string) string {
++	k := &learnt{aggregates: map[string][]token{}, externs: map[string]string{}, protos: map[string]string{}, defined: map[string]bool{}}
++	for _, src := range sources {
++		k.read(lex(src))
++	}
++	var b strings.Builder
++	var names []string
++	for n := range k.aggregates {
++		names = append(names, n)
++	}
++	sort.Strings(names)
++	for _, n := range names {
++		b.WriteString("struct " + n + ";\n")
++	}
++	for _, n := range names {
++		b.WriteString("struct " + n + " {\n    " + text(k.aggregates[n]) + "\n};\n")
++	}
++	for _, m := range []map[string]string{k.externs, k.protos} {
++		names = names[:0]
++		for n := range m {
++			names = append(names, n)
++		}
++		sort.Strings(names)
++		for _, n := range names {
++			b.WriteString(m[n] + ";\n")
++		}
++	}
++	return b.String()
++}
++
++// parts splits l into its declarations. A function's body ends one without a ";"; body says that it was there.
++func parts(l []token, each func(d []token, body bool)) {
++	from := 0
++	for i := 0; i < len(l); i++ {
++		switch l[i].text {
++		case "(", "[":
++			if end := closing(l, i); end > i {
++				i = end
++			}
++		case "{":
++			end := closing(l, i)
++			if end < 0 {
++				return
++			}
++			d := l[from:i]
++			if len(d) > 0 && (d[0].text == "typedef" || d[0].text == "class" || d[0].text == "enum" || tagged(d[0])) && !has(d, "(") {
++				i = end
++				continue
++			}
++			each(d, true)
++			i, from = end, end+1
++		case ";":
++			each(l[from:i], false)
++			from = i + 1
++		case ":":
++			if i > 0 && (l[i-1].text == "public" || l[i-1].text == "private" || l[i-1].text == "protected") {
++				from = i + 1
++			}
++		}
++	}
++}
++
++func has(d []token, s string) bool {
++	for _, t := range d {
++		if t.text == s {
++			return true
++		}
++	}
++	return false
++}
++
++func (k *learnt) read(l []token) {
++	parts(l, func(d []token, body bool) {
++		for len(d) > 0 && (d[0].text == `"C"` || d[0].text == "virtual" || d[0].text == "inline") {
++			d = d[1:]
++		}
++		if len(d) < 2 {
++			return
++		}
++		switch {
++		case (d[0].text == "class" || tagged(d[0])) && d[len(d)-1].text == "}":
++			k.structure(d)
++		case d[0].text == "extern":
++			if len(d) > 1 && d[1].text == `"C"` {
++				d = append([]token{d[0]}, d[2:]...)
++			}
++			if has(d, "(") {
++				k.function(d[1:], "", false)
++				return
++			}
++			for i := len(d) - 1; i > 0; i-- {
++				if d[i].kind == 'a' {
++					k.externs[d[i].text] = text(d)
++					return
++				}
++			}
++		case has(d, "("):
++			k.function(d, "", body)
++		}
++	})
++}
++
++// function learns the signature in d, a method of class or a free function.
++func (k *learnt) function(d []token, class string, defined bool) {
++	open := -1
++	for i, t := range d {
++		if t.text == "(" && i > 0 && d[i-1].kind == 'a' && addressed.MatchString(d[i-1].text) {
++			open = i
++			break
++		}
++	}
++	if open < 1 {
++		return
++	}
++	end := closing(d, open)
++	if end < 0 {
++		return
++	}
++	name, ret := d[open-1].text, d[:open-1]
++	if n := len(ret); n >= 3 && ret[n-1].text == ":" && ret[n-2].text == ":" {
++		class, ret = ret[n-3].text, ret[:n-3]
++	} else if n >= 2 && ret[n-1].text == "::" {
++		class, ret = ret[n-2].text, ret[:n-2]
++	}
++	static := has(ret, "static")
++	var r []token
++	for _, t := range ret {
++		if t.text != "static" && t.text != "virtual" && t.text != "inline" && t.text != `"C"` {
++			r = append(r, t)
++		}
++	}
++	if len(r) == 0 || k.defined[name] && !defined {
++		return
++	}
++	args := text(d[open+1 : end])
++	p := text(r) + " " + name + "(" + args + ")"
++	if class != "" && !static {
++		if args == "void" {
++			args = ""
++		}
++		if args != "" {
++			args = ", " + args
++		}
++		p = text(r) + " __thiscall " + name + "(" + class + " * This" + args + ")"
++	}
++	k.protos[name], k.defined[name] = p, defined
++}
++
++// structure learns the data members of d and the methods it declares.
++func (k *learnt) structure(d []token) {
++	open := -1
++	for i, t := range d {
++		if t.text == "{" {
++			open = i
++			break
++		}
++	}
++	if open < 2 {
++		return
++	}
++	name := d[1].text
++	var members []token
++	parts(d[open+1:len(d)-1], func(m []token, body bool) {
++		switch {
++		case len(m) == 0:
++		case has(m, "("):
++			// a pointer to a function is a member
++			if i := index(m, "("); i+1 < len(m) && (m[i+1].text == "*" || strings.HasPrefix(m[i+1].text, "__")) {
++				members = append(append(members, m...), token{";", 's'})
++				return
++			}
++			k.function(m, name, false)
++		case m[0].text != "static" && m[0].text != "friend" && m[0].text != "typedef":
++			members = append(append(members, m...), token{";", 's'})
++		}
++	})
++	if len(members) > len(k.aggregates[name]) {
++		k.aggregates[name] = members
++	}
++}
++
++func index(d []token, s string) int {
++	for i, t := range d {
++		if t.text == s {
++			return i
++		}
++	}
++	return -1
++}
+diff --git a/internal/foreign/learn_test.go b/internal/foreign/learn_test.go
+new file mode 100644
+index 0000000..70c2d40
+--- /dev/null
++++ b/internal/foreign/learn_test.go
+@@ -0,0 +1,38 @@
++package foreign
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestLearnTakesMembersGlobalsAndSignatures(t *testing.T) {
++	a := "// 0x00401000 MATCH\nstruct Node { int f0; char pad[4]; int fn_00402000(int a); };\n" +
++		"extern Node* g_00500000;\nint use_00403000(int x)\n{\n    return g_00500000->fn_00402000(x);\n}\n"
++	b := "// 0x00402000 MATCH\nclass Node\n{\npublic:\n    int f0;\n    int fn_00402000(int n);\n};\n\nint Node::fn_00402000(int n)\n{\n    return f0 + n;\n}\n"
++	got := Learn([]string{a, b})
++	for _, want := range []string{"struct Node {", "f0", "pad", "extern Node * g_00500000;", "__thiscall fn_00402000(Node * This", "int use_00403000(int x);"} {
++		if !strings.Contains(got, want) {
++			t.Errorf("no %q in\n%s", want, got)
++		}
++	}
++	h := NewHeader(got)
++	if h.globals["g_00500000"] == nil || h.protos["fn_00402000"] == nil || h.protos["fn_00402000"].this != "Node" || h.aggregates["Node"] == nil {
++		t.Errorf("the header does not read back:\n%s", got)
++	}
++}
++
++func TestGhidrasNamesForWhatItOnlyHasTheAddressOfBecomeOurs(t *testing.T) {
++	f, err := NewFile("int4 fn_00401000(void)\n{\n    func_0x00402000();\n    return *pcRam00500000;\n}\n")
++	if err != nil {
++		t.Fatal(err)
++	}
++	src, err := NewHeader("").Source(f, Names{Function: func(string) uint32 { return 0x402000 }, Global: func(string) uint32 { return 0x500000 }})
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, want := range []string{"extern char *g_00500000", "fn_00402000("} {
++		if !strings.Contains(src.String(), want) {
++			t.Errorf("no %q in\n%s", want, src)
++		}
++	}
++}
+diff --git a/internal/foreign/pair.go b/internal/foreign/pair.go
+index 614c904..b5ee8e3 100644
+--- a/internal/foreign/pair.go
++++ b/internal/foreign/pair.go
+@@ -9,6 +9,9 @@ import (
+ 	"reddington/internal/adapters/x86/draft"
+ )
+ 
++// selfNamed matches a function that is named after its address, as a decompiler without symbols names it.
++var selfNamed = regexp.MustCompile(`^(?:fn_|func_0x)([0-9a-f]{8})$`)
++
+ // said is what a source says that its code has to show.
+ type said struct {
+ 	labels  []uint32
+@@ -94,6 +97,13 @@ func (h *Header) Pairs(files []*File, code map[uint32]*draft.Facts) (functions,
+ 		functions[n], taken[a] = a, true
+ 		return true
+ 	}
++	for _, n := range names { // a name that is its address needs no evidence
++		if m := selfNamed.FindStringSubmatch(n); m != nil {
++			if a, err := strconv.ParseUint(m[1], 16, 32); err == nil && code[uint32(a)] != nil {
++				settle(n, uint32(a))
++			}
++		}
++	}
+ 	for _, n := range names {
+ 		count := map[uint32]int{}
+ 		for _, l := range say[n].labels {

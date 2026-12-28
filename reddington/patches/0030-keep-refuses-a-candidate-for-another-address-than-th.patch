@@ -1,0 +1,45 @@
+From b9a7415c5e45aaf4d2c36f74b308a4854dd9c0b1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:23:08 +0000
+Subject: [PATCH 30/44] keep refuses a candidate for another address than the
+ kept source's
+
+---
+ cmd/reddington-x86gate/keep.go      |  4 ++++
+ cmd/reddington-x86gate/keep_test.go | 11 +++++++++++
+ 2 files changed, 15 insertions(+)
+
+diff --git a/cmd/reddington-x86gate/keep.go b/cmd/reddington-x86gate/keep.go
+index 28168fb..acd998a 100644
+--- a/cmd/reddington-x86gate/keep.go
++++ b/cmd/reddington-x86gate/keep.go
+@@ -60,6 +60,10 @@ func runKeep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+ 		return fail(err)
+ 	}
++	if own, err := keptFunction(string(old), *into); had && err == nil && own.Address != fn.Address {
++		_, _ = fmt.Fprintf(stdout, "STAYS the candidate is for 0x%08x, the kept source for 0x%08x\n", fn.Address, own.Address)
++		return 1
++	}
+ 	if lost := lostClaims(string(old), string(fresh), fn.Address); had && len(lost) > 0 {
+ 		_, _ = fmt.Fprintln(stdout, "STAYS the candidate drops the kept source's match of "+strings.Join(lost, ", "))
+ 		return 1
+diff --git a/cmd/reddington-x86gate/keep_test.go b/cmd/reddington-x86gate/keep_test.go
+index 83622c6..d1dd013 100644
+--- a/cmd/reddington-x86gate/keep_test.go
++++ b/cmd/reddington-x86gate/keep_test.go
+@@ -114,3 +114,14 @@ func TestKeepMeasuresTheKeptSourceWithItsOwnSwitches(t *testing.T) {
+ 		t.Fatalf("the kept source was compiled as %v; %s%s", r.runs, out.String(), errb.String())
+ 	}
+ }
++
++func TestKeepRefusesACandidateForAnotherAddress(t *testing.T) {
++	old := keptHead + "int f() { return 2; }\n"
++	scratch(t, old)
++	put(t, "cand.cpp", "// 0x00401010 OPEN flags=-3 size=10\n// SYMBOL: f\nint f() { return 1; }\n")
++	got, out, errText := keepRun(t, built(code))
++	text, _ := os.ReadFile("src/f.cpp")
++	if got != 1 || string(text) != old || !strings.Contains(out, "STAYS the candidate is for") {
++		t.Fatalf("exit %d, stdout %q, stderr %q, kept %q", got, out, errText, text)
++	}
++}

@@ -1,0 +1,55 @@
+From e4e3db3f886fa5c8a255ffb2864ef8a62469b0b4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 03:06:29 +0000
+Subject: [PATCH 32/44] A clean-up routine's SYMBOL line is not the function's
+
+---
+ cmd/reddington-x86gate/keep.go      | 14 +++++++++++++-
+ cmd/reddington-x86gate/keep_test.go |  7 +++++++
+ 2 files changed, 20 insertions(+), 1 deletion(-)
+
+diff --git a/cmd/reddington-x86gate/keep.go b/cmd/reddington-x86gate/keep.go
+index acd998a..dc01328 100644
+--- a/cmd/reddington-x86gate/keep.go
++++ b/cmd/reddington-x86gate/keep.go
+@@ -205,12 +205,24 @@ func keptFunction(text, into string) (gate.Function, error) {
+ 	if _, flags, found := strings.Cut(m[3], "flags="); found {
+ 		fn.Flags = strings.TrimSpace(flags)
+ 	}
+-	if s := keepSymbol.FindStringSubmatch(text); s != nil {
++	if s := keepSymbol.FindStringSubmatch(ownHeader(text)); s != nil {
+ 		fn.Symbol = s[1]
+ 	}
+ 	return fn, nil
+ }
+ 
++// ownHeader is text up to the header of the next routine: the clean-up routines of a function have headers of their own,
++// and their symbols are not the function's.
++func ownHeader(text string) string {
++	lines := strings.Split(text, "\n")
++	for i := 1; i < len(lines); i++ {
++		if keepHeader.MatchString(lines[i]) {
++			return strings.Join(lines[:i], "\n")
++		}
++	}
++	return text
++}
++
+ // judgeKeep says whether the candidate replaces what is kept, and why.
+ func judgeKeep(had bool, before *gate.Verdict, after gate.Verdict, size int) (string, bool) {
+ 	matched := func(v gate.Verdict) bool { return v.Same && v.Masked == 0 }
+diff --git a/cmd/reddington-x86gate/keep_test.go b/cmd/reddington-x86gate/keep_test.go
+index d1dd013..9171f93 100644
+--- a/cmd/reddington-x86gate/keep_test.go
++++ b/cmd/reddington-x86gate/keep_test.go
+@@ -125,3 +125,10 @@ func TestKeepRefusesACandidateForAnotherAddress(t *testing.T) {
+ 		t.Fatalf("exit %d, stdout %q, stderr %q, kept %q", got, out, errText, text)
+ 	}
+ }
++
++func TestTheSymbolOfACleanupRoutineIsNotTheFunctions(t *testing.T) {
++	fn, err := keptFunction("// 0x00401000 OPEN flags=-3 size=10\n// 0x00401010 MATCH flags=-3 size=10\n// SYMBOL: f|cleanup:0\n", "src/f.cpp")
++	if err != nil || fn.Symbol != "" {
++		t.Fatalf("symbol %q, %v", fn.Symbol, err)
++	}
++}

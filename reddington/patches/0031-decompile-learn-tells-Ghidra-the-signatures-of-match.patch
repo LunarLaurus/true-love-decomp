@@ -1,0 +1,350 @@
+From 8b65fa8af42f1709daa73c1dd4e369242f9f9912 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:36:56 +0000
+Subject: [PATCH 31/44] decompile --learn tells Ghidra the signatures of
+ matched functions and calls them by their convention
+
+---
+ cmd/reddington-x86gate/ghidra.go              |  15 ++-
+ internal/adapters/x86/ghidrac/ghidrac.go      | 105 +++++++++++++++++-
+ internal/adapters/x86/ghidrac/ghidrac_test.go |  22 +++-
+ internal/foreign/signatures.go                |  90 +++++++++++++++
+ 4 files changed, 223 insertions(+), 9 deletions(-)
+ create mode 100644 internal/foreign/signatures.go
+
+diff --git a/cmd/reddington-x86gate/ghidra.go b/cmd/reddington-x86gate/ghidra.go
+index 5de3c77..b032f02 100644
+--- a/cmd/reddington-x86gate/ghidra.go
++++ b/cmd/reddington-x86gate/ghidra.go
+@@ -15,6 +15,7 @@ import (
+ 	"reddington/internal/adapters/x86/gate"
+ 	"reddington/internal/adapters/x86/ghidrac"
+ 	"reddington/internal/adapters/x86/pe"
++	"reddington/internal/foreign"
+ 	"reddington/internal/settings"
+ )
+ 
+@@ -32,6 +33,8 @@ func runDecompile(args []string, stdout, stderr io.Writer) int {
+ 	switches := set.List(settings.X86SwitchSets)
+ 	program := set.String(settings.X86Decompiler)
+ 	home := set.String(settings.X86SleighHome)
++	var learn string
++	fs.StringVar(&learn, "learn", "", "a folder of the project's sources; the decompiler is told the signatures of those that match")
+ 	fail := func(err error) int { return usageError(stderr, "decompile: "+err.Error()) }
+ 	if err := set.Parse(args); err != nil {
+ 		return fail(err)
+@@ -101,6 +104,14 @@ func runDecompile(args []string, stdout, stderr io.Writer) int {
+ 	if err := os.WriteFile(image, []byte(ghidrac.Image(chunks)), 0o600); err != nil {
+ 		return fail(err)
+ 	}
++	learned, err := learnFrom(learn)
++	if err != nil {
++		return fail(err)
++	}
++	known := map[uint32]ghidrac.Callee{}
++	for _, s := range foreign.NewHeader(learned).Signatures() {
++		known[s.Address] = ghidrac.Callee{Convention: s.Convention, Result: s.Result, Params: s.Params}
++	}
+ 	var addresses []uint32
+ 	for _, r := range rows {
+ 		if !matched[r.Address] {
+@@ -108,7 +119,7 @@ func runDecompile(args []string, stdout, stderr io.Writer) int {
+ 		}
+ 	}
+ 	cmd := exec.CommandContext(context.Background(), *program) //nolint:gosec // G204: the decompiler the user names
+-	cmd.Stdin = strings.NewReader(ghidrac.Script(image, addresses))
++	cmd.Stdin = strings.NewReader(ghidrac.Script(image, addresses, known))
+ 	cmd.Env = append(os.Environ(), "SLEIGHHOME="+*home)
+ 	printed, err := cmd.Output()
+ 	if err != nil {
+@@ -131,7 +142,7 @@ func runDecompile(args []string, stdout, stderr io.Writer) int {
+ 		if err := os.WriteFile(filepath.Join(*out, "raw", name+".c"), []byte(text), 0o600); err != nil {
+ 			return fail(err)
+ 		}
+-		source, symbol, err := ghidrac.Convert(text, imports)
++		source, symbol, err := ghidrac.Convert(text, imports, known)
+ 		if err != nil {
+ 			fmt.Fprintf(&refused, "0x%08x,%d,%s\n", r.Address, r.Size, csvField(err.Error()))
+ 			continue
+diff --git a/internal/adapters/x86/ghidrac/ghidrac.go b/internal/adapters/x86/ghidrac/ghidrac.go
+index 2160e71..25afb11 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac.go
++++ b/internal/adapters/x86/ghidrac/ghidrac.go
+@@ -36,10 +36,37 @@ func Image(chunks []Chunk) string {
+ 	return b.String()
+ }
+ 
+-// Script is the console input that decompiles each address of the image file.
+-func Script(image string, addresses []uint32) string {
++// Callee is what is already known about a function of the program, in the decompiler's type names.
++type Callee struct {
++	Convention, Result string
++	Params             []string // without a method's object
++}
++
++// Script is the console input that decompiles each address of the image file. What known says of a function is told to
++// the decompiler first, so that its calls pass the object and as many arguments as the function takes.
++func Script(image string, addresses []uint32, known map[uint32]Callee) string {
+ 	var b strings.Builder
+ 	fmt.Fprintf(&b, "load file %s\n", image)
++	var told []uint32
++	for a := range known {
++		told = append(told, a)
++	}
++	slices.Sort(told)
++	for _, a := range told {
++		c := known[a]
++		var params []string
++		if c.Convention == "__thiscall" {
++			params = append(params, "void *obj")
++		}
++		for i, p := range c.Params {
++			params = append(params, fmt.Sprintf("%s a%d", p, i+1))
++		}
++		if len(params) == 0 {
++			params = []string{"void"}
++		}
++		fmt.Fprintf(&b, "map function 0x%08x fn_%08x\nparse line extern %s %s fn_%08x(%s);\n",
++			a, a, c.Result, c.Convention, a, strings.Join(params, ", "))
++	}
+ 	for _, a := range addresses {
+ 		fmt.Fprintf(&b, "load addr 0x%08x fn_%08x\ndecompile\nprint C\n", a, a)
+ 	}
+@@ -102,7 +129,7 @@ var (
+ 
+ // Convert turns the decompiler's C of one function into C++. imports names the import table's slots by address. It
+ // refuses a text that uses the decompiler's own operations, which no compiler has.
+-func Convert(text string, imports map[uint32]string) (source, symbol string, err error) {
++func Convert(text string, imports map[uint32]string, known map[uint32]Callee) (source, symbol string, err error) {
+ 	if m := pseudo.FindString(text); m != "" {
+ 		return "", "", fmt.Errorf("uses %s", strings.TrimRight(m, "0123456789"))
+ 	}
+@@ -162,7 +189,9 @@ func Convert(text string, imports map[uint32]string) (source, symbol string, err
+ 		fmt.Fprintf(&head, "extern \"C\" __declspec(dllimport) int __stdcall %s(%s);\n", n, args)
+ 	}
+ 	for _, n := range names(callees) {
+-		fmt.Fprintf(&head, "int %s(...);\n", n)
++		var decl string
++		body, decl = callAs(body, n, known)
++		head.WriteString(decl)
+ 	}
+ 	for _, n := range names(globals) {
+ 		fmt.Fprintf(&head, "extern int %s;\n", n)
+@@ -197,6 +226,74 @@ func Convert(text string, imports map[uint32]string) (source, symbol string, err
+ 	return out, symbol, nil
+ }
+ 
++// callAs declares the callee n and, for a method or a __stdcall function that is known, writes its calls as the
++// convention needs them. A callee that is not known is declared to take anything.
++func callAs(body, n string, known map[uint32]Callee) (string, string) {
++	at, err := strconv.ParseUint(n[len(n)-8:], 16, 32)
++	c, ok := known[uint32(at)]
++	if err != nil || !ok || c.Convention != "__thiscall" && c.Convention != "__stdcall" {
++		return body, fmt.Sprintf("int %s(...);\n", n)
++	}
++	method := c.Convention == "__thiscall"
++	want := len(c.Params)
++	if method {
++		want++
++	}
++	var out strings.Builder
++	rest := body
++	for {
++		i := strings.Index(rest, n+"(")
++		if i < 0 {
++			break
++		}
++		args, after, whole := arguments(rest[i+len(n)+1:])
++		if !whole || len(args) != want { // the decompiler saw it otherwise: leave every call as it was
++			return body, fmt.Sprintf("int %s(...);\n", n)
++		}
++		out.WriteString(rest[:i])
++		if method {
++			fmt.Fprintf(&out, "((C_%s *)(%s))->", n[3:], args[0])
++			args = args[1:]
++		}
++		for k := range args {
++			args[k] = fmt.Sprintf("(%s)(%s)", c.Params[k], args[k])
++		}
++		out.WriteString(n + "(" + strings.Join(args, ", ") + ")")
++		rest = after
++	}
++	out.WriteString(rest)
++	list := strings.Join(c.Params, ", ")
++	if method {
++		return out.String(), fmt.Sprintf("struct C_%s { %s %s(%s); };\n", n[3:], c.Result, n, list)
++	}
++	return out.String(), fmt.Sprintf("%s __stdcall %s(%s);\n", c.Result, n, list)
++}
++
++// arguments splits the text after a call's opening parenthesis into the arguments and what follows the closing one.
++func arguments(rest string) (args []string, after string, whole bool) {
++	depth, start := 1, 0
++	for i, r := range rest {
++		switch r {
++		case '(', '[':
++			depth++
++		case ')', ']':
++			depth--
++			if depth == 0 {
++				if a := strings.TrimSpace(rest[start:i]); a != "" {
++					args = append(args, a)
++				}
++				return args, rest[i+1:], true
++			}
++		case ',':
++			if depth == 1 {
++				args = append(args, strings.TrimSpace(rest[start:i]))
++				start = i + 1
++			}
++		}
++	}
++	return nil, "", false
++}
++
+ // dropFrame removes the exception frame a C++ compiler sets up by itself: the chain through FS and the state writes.
+ func dropFrame(body string) string {
+ 	if !strings.Contains(body, "unaff_FS_OFFSET") {
+diff --git a/internal/adapters/x86/ghidrac/ghidrac_test.go b/internal/adapters/x86/ghidrac/ghidrac_test.go
+index ac40a27..5d5660f 100644
+--- a/internal/adapters/x86/ghidrac/ghidrac_test.go
++++ b/internal/adapters/x86/ghidrac/ghidrac_test.go
+@@ -17,7 +17,7 @@ func TestConvertNamesImportsCalleesAndGlobals(t *testing.T) {
+ 	text := "xunknown4 __fastcall fn_00401000(int4 param_1)\n\n{\n  int4 iVar1;\n  xunknown4 xStack_8;\n  \n" +
+ 		"  xStack_8 = 0x1234;\n  iVar1 = func_0x00402000();\n  if (iVar1 == 0) goto code_r0x00401020;\n" +
+ 		"  (*pcRam00403000)(param_1,xRam00404000);\ncode_r0x00401020:\n  return 1;\n}\n"
+-	got, symbol, err := Convert(text, map[uint32]string{0x403000: "Beep"})
++	got, symbol, err := Convert(text, map[uint32]string{0x403000: "Beep"}, nil)
+ 	if err != nil || symbol != "fn_00401000" {
+ 		t.Fatal(symbol, err)
+ 	}
+@@ -35,7 +35,7 @@ func TestConvertNamesImportsCalleesAndGlobals(t *testing.T) {
+ }
+ 
+ func TestConvertRefusesTheDecompilersOwnOperations(t *testing.T) {
+-	if _, _, err := Convert("int fn_00401000(void)\n{\n  return CONCAT44(1,2);\n}\n", nil); err == nil {
++	if _, _, err := Convert("int fn_00401000(void)\n{\n  return CONCAT44(1,2);\n}\n", nil, nil); err == nil {
+ 		t.Fatal("accepted")
+ 	}
+ }
+@@ -44,7 +44,23 @@ func TestImageAndScript(t *testing.T) {
+ 	if got := Image([]Chunk{{Address: 0x1000, Data: []byte{0xc3}, ReadOnly: true}}); !strings.Contains(got, `offset="0x1000" readonly="true">`+"\nc3") {
+ 		t.Fatal(got)
+ 	}
+-	if got := Script("i.xml", []uint32{0x401000}); !strings.Contains(got, "load addr 0x00401000 fn_00401000\ndecompile\nprint C\n") {
++	if got := Script("i.xml", []uint32{0x401000}, nil); !strings.Contains(got, "load addr 0x00401000 fn_00401000\ndecompile\nprint C\n") {
+ 		t.Fatal(got)
+ 	}
+ }
++
++func TestAKnownMethodIsCalledOnItsObject(t *testing.T) {
++	known := map[uint32]Callee{0x402000: {Convention: "__thiscall", Result: "int4", Params: []string{"int4"}}}
++	src, _, err := Convert("int4 fn_00401000(int4 param_1)\n\n{\n  return func_0x00402000(param_1 + 4,2);\n}\n", nil, known)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, want := range []string{"struct C_00402000 { int fn_00402000(int); };", "((C_00402000 *)(param_1 + 4))->fn_00402000((int)(2))"} {
++		if !strings.Contains(src, want) {
++			t.Errorf("no %q in\n%s", want, src)
++		}
++	}
++	if !strings.Contains(Script("i.xml", nil, known), "parse line extern int4 __thiscall fn_00402000(void *obj, int4 a1);") {
++		t.Error(Script("i.xml", nil, known))
++	}
++}
+diff --git a/internal/foreign/signatures.go b/internal/foreign/signatures.go
+new file mode 100644
+index 0000000..0dd2fef
+--- /dev/null
++++ b/internal/foreign/signatures.go
+@@ -0,0 +1,90 @@
++package foreign
++
++import (
++	"sort"
++	"strconv"
++	"strings"
++)
++
++// Signature is what a header says about the function at an address, in the decompiler's own type names.
++type Signature struct {
++	Address    uint32
++	Convention string // __cdecl, __stdcall, __fastcall or __thiscall
++	Result     string
++	Params     []string // without a method's object
++}
++
++// Signatures are the functions of h that are named after their address and take and give only plain values and pointers.
++func (h *Header) Signatures() []Signature {
++	var out []Signature
++	for name, p := range h.protos {
++		if len(name) < 8 {
++			continue
++		}
++		at, err := strconv.ParseUint(name[len(name)-8:], 16, 32)
++		if err != nil {
++			continue
++		}
++		s := Signature{Address: uint32(at), Convention: "__cdecl"}
++		var ret []token
++		for _, t := range p.ret {
++			if strings.HasPrefix(t.text, "__") && t.text != "__int64" {
++				s.Convention = t.text
++			} else {
++				ret = append(ret, t)
++			}
++		}
++		if p.this != "" {
++			s.Convention = "__thiscall"
++		}
++		ok := true
++		if s.Result, ok = core(ret); !ok {
++			continue
++		}
++		for _, a := range p.params {
++			c, known := core(a)
++			if !known {
++				ok = false
++				break
++			}
++			if c != "void" {
++				s.Params = append(s.Params, c)
++			}
++		}
++		if ok {
++			out = append(out, s)
++		}
++	}
++	sort.Slice(out, func(i, j int) bool { return out[i].Address < out[j].Address })
++	return out
++}
++
++// core is a type as the decompiler knows it. A structure passed by value has none.
++func core(l []token) (string, bool) {
++	stars, unsigned, base := 0, false, ""
++	for _, t := range l {
++		switch t.text {
++		case "*", "&":
++			stars++
++		case "unsigned":
++			unsigned = true
++		case "const", "signed", "struct", "class", "union", "volatile":
++		default:
++			if base == "" || base == "int" {
++				base = t.text
++			}
++		}
++	}
++	kind := map[string]string{"": "int4", "int": "int4", "long": "int4", "short": "int2", "char": "char", "void": "void",
++		"bool": "bool", "float": "float4", "double": "float8"}[base]
++	if unsigned {
++		kind = map[string]string{"int4": "uint4", "int2": "uint2", "char": "uint1"}[kind]
++	}
++	switch {
++	case stars == 0:
++		return kind, kind != ""
++	case kind == "":
++		kind = "void"
++	}
++	return kind + " " + strings.Repeat("*", stars), true
++}

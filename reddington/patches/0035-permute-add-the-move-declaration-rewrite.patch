@@ -1,0 +1,110 @@
+From 367a983805f85bd65d273f87bce953b3a7091800 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 03:36:08 +0000
+Subject: [PATCH 35/44] permute: add the move-declaration rewrite
+
+---
+ docs/GENERATORS.md                |  1 +
+ internal/permute/movedecl.go      | 55 +++++++++++++++++++++++++++++++
+ internal/permute/rewrites_test.go |  1 +
+ internal/permute/table.go         |  1 +
+ 4 files changed, 58 insertions(+)
+ create mode 100644 internal/permute/movedecl.go
+
+diff --git a/docs/GENERATORS.md b/docs/GENERATORS.md
+index cd065ac..ebee3b0 100644
+--- a/docs/GENERATORS.md
++++ b/docs/GENERATORS.md
+@@ -117,6 +117,7 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
+ | `own-parameter` | a local that nothing sets, and whose address is taken, is the parameter itself |
+ | `copy-parameter` | the function walks a local copy of a parameter (`q = p;`), so the parameter is loaded where the copy is declared, in front of a loop's guard |
+ | `copy-before-loop` | a loop walks a copy of a pointer declared in front of it, and the pointer is left as it was |
++| `move-declaration` | a local with a first value is declared earlier or later among its neighbours |
+ | `return-value` | a function that returns nothing returns 0 or 1, or the other way round |
+ | `choose-value` | `((a != 3) - 1 & -4) + 6` as `a != 3 ? 6 : 2` |
+ | `test-copy` | `while (p) { q = p; ... }` as `while ((q = p) != 0) { ... }` |
+diff --git a/internal/permute/movedecl.go b/internal/permute/movedecl.go
+new file mode 100644
+index 0000000..6023def
+--- /dev/null
++++ b/internal/permute/movedecl.go
+@@ -0,0 +1,55 @@
++package permute
++
++import "reddington/internal/csrc"
++
++// moveDeclaration: a local with a first value is declared earlier or later among its neighbours, and nothing it passes on
++// the way down names it. Visual C++ computes such a value, an address above all, about where it is declared.
++func moveDeclaration(c *change) bool {
++	type move struct {
++		from place
++		to   int
++	}
++	var moves []move
++	for _, p := range c.places() {
++		s := p.stmt()
++		if s.Kind != csrc.Decl || s.E == nil {
++			continue
++		}
++		l := *p.list
++		for to := p.at + 1; to < len(l); to++ {
++			used := false
++			c.within(l[to], func() { used = c.mentions(s.Label) > 0 })
++			if used || l[to].Kind == csrc.Label || l[to].Kind == csrc.Case {
++				break
++			}
++			moves = append(moves, move{p, to})
++		}
++		needs := map[string]bool{}
++		c.within(s, func() {
++			for _, x := range c.allSlots() {
++				if e := *x.at; e.Op == csrc.Name {
++					needs[e.Text] = true
++				}
++			}
++		})
++		for to := p.at - 1; to >= 0; to-- {
++			if l[to].Kind == csrc.Decl && needs[l[to].Label] || l[to].Kind == csrc.Label || l[to].Kind == csrc.Case {
++				break
++			}
++			moves = append(moves, move{p, to})
++		}
++	}
++	if len(moves) == 0 {
++		return false
++	}
++	m := moves[c.r.Intn(len(moves))]
++	l, at := *m.from.list, m.from.at
++	d := l[at]
++	if m.to > at {
++		copy(l[at:m.to], l[at+1:m.to+1])
++	} else {
++		copy(l[m.to+1:at+1], l[m.to:at])
++	}
++	l[m.to] = d
++	return true
++}
+diff --git a/internal/permute/rewrites_test.go b/internal/permute/rewrites_test.go
+index 9566c60..9fe59ea 100644
+--- a/internal/permute/rewrites_test.go
++++ b/internal/permute/rewrites_test.go
+@@ -92,6 +92,7 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+ 		"empty-branch":      {"if (a) { } else { p->f4 = 1; } return 0;", "if (!a) { p->f4 = 1; } return 0;"},
+ 		"copy-parameter":    {"p->f4 = 1; return 0;", "S1 *v0 = p; v0->f4 = 1; return 0;"},
+ 		"copy-before-loop":  {"while (p->f4) { p->f8 = 1; } return 0;", "S1 *v0 = p; while (v0->f4) { v0->f8 = 1; } return 0;"},
++		"move-declaration":  {"int v0 = g_00410000; p->f4 = 1; return v0;", "p->f4 = 1; int v0 = g_00410000; return v0;"},
+ 	}
+ 	for _, w := range table {
+ 		if w.tree == nil {
+diff --git a/internal/permute/table.go b/internal/permute/table.go
+index 2485b4a..a0b318f 100644
+--- a/internal/permute/table.go
++++ b/internal/permute/table.go
+@@ -98,6 +98,7 @@ var table = []rewrite{
+ 	{name: "fill-loop", tree: fillLoop, weight: 1},
+ 	{name: "copy-parameter", tree: copyParameter, weight: 1},
+ 	{name: "copy-before-loop", tree: copyBeforeLoop, weight: 1},
++	{name: "move-declaration", tree: moveDeclaration, weight: 3},
+ }
+ 
+ var totalWeight = func() int {

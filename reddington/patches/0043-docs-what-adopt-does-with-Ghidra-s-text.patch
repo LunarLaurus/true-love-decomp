@@ -1,0 +1,23 @@
+From d0c72ee7c541691468ae7f230267c0893ea5bd5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 06:14:28 +0000
+Subject: [PATCH 43/44] docs: what adopt does with Ghidra's text
+
+---
+ docs/X86-GATE.md | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
+index 05ffdeb..70cef75 100644
+--- a/docs/X86-GATE.md
++++ b/docs/X86-GATE.md
+@@ -604,6 +604,9 @@ reddington-x86gate search ... --functions near/functions.toml --shake 6000 --out
+ Somebody may have published a decompilation of the same program that does not build: a decompiler's output with names and types
+ put in. `adopt` makes sources of it that `port` and `search` take:
+ 
++Where the text is Ghidra's, `adopt` also names calls through import slots, declares a function it knows only by its
++address as taking anything, and declares the framework's small records (`CPoint`, `CSize`, `CRect`) when nothing else does.
++
+ ```sh
+ reddington-x86gate adopt --target <exe> --functions .reddington/functions.toml --table tables/functions.csv \
+   --from ../other/src --types ../other/types.h --flags "/O2" --out adopted

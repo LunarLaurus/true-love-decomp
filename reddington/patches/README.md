@@ -32,6 +32,25 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0025 | `decompile`: candidates for unmatched functions from Ghidra's console decompiler, built from its source |
 | 0026 | `count-down` rewrite: a counting loop counts its bound down (pattern read from decompiler output) |
 | 0027 | `sweep`: search and keep over every open source; `keep` carries the source's notes over |
+| 0028 | adopt learns types from matched sources; sweep forwards search flags; exhaustive search honours --keep-meaning |
+| 0029 | keep measures the kept source with its own switches and symbol |
+| 0030 | keep refuses a candidate for another address than the kept source's |
+| 0031 | decompile --learn tells Ghidra the signatures of matched functions and calls them by their convention |
+| 0032 | A clean-up routine's SYMBOL line is not the function's |
+| 0033 | permute: add the copy-parameter rewrite |
+| 0034 | permute: add the copy-before-loop rewrite |
+| 0035 | permute: add the move-declaration rewrite |
+| 0036 | permute: add the declared-type rewrite (the Shorten test's fake now compares the signature too) |
+| 0037 | score: when only a reference differs, name it and suggest the data name that would resolve |
+| 0038 | permute: rewrite the bodies of inline helpers and class members beside the function |
+| 0039 | search: let spellings at the same distance rotate through the pool |
+| 0040 | sweep: --any-meaning uses every rewrite and keeps exact matches only |
+| 0041 | x86gate: sweep --any-meaning names near misses for a person to read |
+| 0042 | x86gate: adopt names calls through import slots and declares names it cannot place |
+| 0043 | docs: what adopt does with Ghidra's text |
+| 0044 | permute: gofmt the search test |
+
+0028 onwards apply in order on upstream v0.98.0 with 0001 to 0027 merged into it, one patch per gap.
 
 `v0.98.0-local.patch` is the whole local change set on top of upstream v0.98.0 as one diff: everything in the numbered
 patches, the type learning of `adopt` (`--learn`), and the `keep` and search fixes. The numbered patches apply to the

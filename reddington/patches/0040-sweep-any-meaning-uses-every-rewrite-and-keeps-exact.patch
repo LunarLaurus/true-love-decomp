@@ -1,0 +1,88 @@
+From eb91d75ec7c1e53d3e7c8d70c5c896ff27cd5375 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 04:53:15 +0000
+Subject: [PATCH 40/44] sweep: --any-meaning uses every rewrite and keeps exact
+ matches only
+
+---
+ cmd/reddington-x86gate/sweep.go | 22 ++++++++++++++++++----
+ docs/X86-GATE.md                |  3 +++
+ 2 files changed, 21 insertions(+), 4 deletions(-)
+
+diff --git a/cmd/reddington-x86gate/sweep.go b/cmd/reddington-x86gate/sweep.go
+index 96fa28a..2d04d6c 100644
+--- a/cmd/reddington-x86gate/sweep.go
++++ b/cmd/reddington-x86gate/sweep.go
+@@ -12,18 +12,25 @@ import (
+ )
+ 
+ // runSweep runs search over every open source of a folder and keeps what came of it: the list is made from the sources'
+-// own headers, only rewrites that keep the meaning are used, and each result goes through keep. A new rewrite reaches a
++// own headers, only rewrites that keep the meaning are used (--any-meaning allows all and keeps matches only), and each result goes through keep. A new rewrite reaches a
+ // whole project in one command. Every argument but --sources, --out and --passes is handed to search and keep.
+ func runSweep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 	fail := func(err error) int { return usageError(stderr, "sweep: "+err.Error()) }
+ 	own := map[string]string{"--sources": "", "--out": "", "--passes": "1"}
+ 	var shared, searching []string
++	anyMeaning := false
+ 	for i := 0; i < len(args); i++ {
+ 		if _, mine := own[args[i]]; mine && i+1 < len(args) {
+ 			own[args[i]] = args[i+1]
+ 			i++
+ 			continue
+ 		}
++		// With every rewrite in play a near miss may no longer do what the function does, so only exact results are
++		// kept. A match cannot be wrong in that way: its code is the target's.
++		if args[i] == "--any-meaning" {
++			anyMeaning = true
++			continue
++		}
+ 		// These say how to search; keep does not take them.
+ 		if (args[i] == "--tries" || args[i] == "--seed" || args[i] == "--furthest" || args[i] == "--table" || args[i] == "--shake" || args[i] == "--close" || args[i] == "--depth") && i+1 < len(args) {
+ 			searching = append(searching, args[i], args[i+1])
+@@ -54,13 +61,19 @@ func runSweep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 			return fail(err)
+ 		}
+ 		found := filepath.Join(out, fmt.Sprintf("pass%d", pass))
+-		search := append([]string{"--functions", file, "--out", found, "--keep-meaning"}, shared...)
++		search := append([]string{"--functions", file, "--out", found}, shared...)
++		subs := []string{"accepted", "nearest"}
++		if anyMeaning {
++			subs = subs[:1]
++		} else {
++			search = append(search, "--keep-meaning")
++		}
+ 		search = append(search, searching...)
+ 		if code := runSearch(append(search, "--seed", strconv.Itoa(seedOf(searching)+pass)), stdout, stderr, runner); code > 1 {
+ 			return code
+ 		}
+ 		kept := 0
+-		for _, sub := range []string{"accepted", "nearest"} {
++		for _, sub := range subs {
+ 			files, err := filepath.Glob(filepath.Join(found, sub, "*.c*"))
+ 			if err != nil {
+ 				return fail(err)
+@@ -83,7 +96,8 @@ func runSweep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 				_, _ = fmt.Fprintf(stdout, "%s %s", filepath.ToSlash(into), said.String())
+ 			}
+ 		}
+-		if kept == 0 {
++		// A pass with another seed is another walk, which is worth taking when anything may change.
++		if kept == 0 && !anyMeaning {
+ 			break
+ 		}
+ 	}
+diff --git a/docs/X86-GATE.md b/docs/X86-GATE.md
+index ff055cc..e77b894 100644
+--- a/docs/X86-GATE.md
++++ b/docs/X86-GATE.md
+@@ -683,6 +683,9 @@ at the head of the old source over. It goes on for up to `--passes` passes while
+ adding a rewrite: the pattern then reaches the whole project at once. Read what it kept before committing; a rewrite that
+ keeps the meaning by its own rules can still spell it in a way no person would.
+ 
++`--any-meaning` uses every rewrite and keeps only exact matches. A near miss found that way may no longer do what the
++function does, while a match runs the same code as the target.
++
+ ## `diff`: the two sides as instructions
+ 
+ `diff --candidate src/f.cpp` compiles the source as the gate does and prints the target's instructions (`-`) beside the

@@ -1,0 +1,169 @@
+From a54b8c4cfa588344d9bfba7cecd9911da806f4f0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 04:18:23 +0000
+Subject: [PATCH 36/44] permute: add the declared-type rewrite (the Shorten
+ test's fake now compares the signature too)
+
+---
+ docs/GENERATORS.md                |  1 +
+ internal/permute/decltype.go      | 90 +++++++++++++++++++++++++++++++
+ internal/permute/rewrites_test.go |  3 +-
+ internal/permute/search_test.go   |  2 +-
+ internal/permute/table.go         |  1 +
+ 5 files changed, 95 insertions(+), 2 deletions(-)
+ create mode 100644 internal/permute/decltype.go
+
+diff --git a/docs/GENERATORS.md b/docs/GENERATORS.md
+index ebee3b0..85a4c3f 100644
+--- a/docs/GENERATORS.md
++++ b/docs/GENERATORS.md
+@@ -118,6 +118,7 @@ the project's `verify_command` allows masked bytes (`--max-masked` above 0).
+ | `copy-parameter` | the function walks a local copy of a parameter (`q = p;`), so the parameter is loaded where the copy is declared, in front of a loop's guard |
+ | `copy-before-loop` | a loop walks a copy of a pointer declared in front of it, and the pointer is left as it was |
+ | `move-declaration` | a local with a first value is declared earlier or later among its neighbours |
++| `declared-type` | a declaration in front of the function says another type: a member keeps its width, a callee takes or returns another plain type |
+ | `return-value` | a function that returns nothing returns 0 or 1, or the other way round |
+ | `choose-value` | `((a != 3) - 1 & -4) + 6` as `a != 3 ? 6 : 2` |
+ | `test-copy` | `while (p) { q = p; ... }` as `while ((q = p) != 0) { ... }` |
+diff --git a/internal/permute/decltype.go b/internal/permute/decltype.go
+new file mode 100644
+index 0000000..d2e7a2f
+--- /dev/null
++++ b/internal/permute/decltype.go
+@@ -0,0 +1,90 @@
++package permute
++
++import (
++	"regexp"
++	"strings"
++
++	"reddington/internal/csrc"
++)
++
++// sameWidth are the types that may stand for one another without moving a member.
++var sameWidth = [][]string{
++	{"int", "long", "unsigned int", "unsigned long"},
++	{"char", "unsigned char", "signed char", "bool"},
++	{"short", "unsigned short"},
++}
++
++var declaredWord = regexp.MustCompile(`\b(unsigned int|unsigned long|unsigned short|unsigned char|signed char|int|long|short|char|bool|void)\b`)
++
++// declaredType: a declaration in front of the function says another type: a member keeps its width, so the layout stays,
++// while what a member function or an outside function takes or returns may be any plain type. The caller's code follows
++// the callee's declaration, so a wrong one there shows as other registers, extensions and tests in the function.
++func declaredType(c *change) bool {
++	var all []func()
++	other := func(from string, among []string) (string, bool) {
++		var to []string
++		for _, t := range among {
++			if t != from {
++				to = append(to, t)
++			}
++		}
++		if len(to) == 0 {
++			return "", false
++		}
++		return to[c.r.Intn(len(to))], true
++	}
++	alike := func(t string) []string {
++		for _, g := range sameWidth {
++			for _, x := range g {
++				if x == t {
++					return g
++				}
++			}
++		}
++		return nil
++	}
++	anyType := []string{"int", "bool", "char", "unsigned char", "short", "unsigned short"}
++	for _, item := range c.f.Items {
++		it := item
++		switch it.Kind {
++		case csrc.Proto:
++			if it.Ret == "void" || plain(it.Ret) {
++				all = append(all, func() {
++					if t, ok := other(it.Ret, anyType); ok {
++						it.Ret = t
++					}
++				})
++			}
++		case csrc.Struct:
++			for i := range it.Members {
++				m := &it.Members[i]
++				if m.Raw == "" {
++					if m.Suffix == "" && alike(m.Type) != nil {
++						all = append(all, func() { m.Type, _ = other(m.Type, alike(m.Type)) })
++					}
++					continue
++				}
++				// a member function that is only declared: a body would be changed along with what it says
++				if !strings.Contains(m.Raw, "(") || strings.ContainsAny(m.Raw, "{}") || strings.Contains(m.Raw, "virtual") {
++					continue
++				}
++				for _, at := range declaredWord.FindAllStringIndex(m.Raw, -1) {
++					from, to := at[0], at[1]
++					if strings.HasPrefix(strings.TrimLeft(m.Raw[to:], " "), "*") {
++						continue
++					}
++					all = append(all, func() {
++						if t, ok := other(m.Raw[from:to], anyType); ok {
++							m.Raw = m.Raw[:from] + t + m.Raw[to:]
++						}
++					})
++				}
++			}
++		}
++	}
++	if len(all) == 0 {
++		return false
++	}
++	all[c.r.Intn(len(all))]()
++	return true
++}
+diff --git a/internal/permute/rewrites_test.go b/internal/permute/rewrites_test.go
+index 9fe59ea..be5c327 100644
+--- a/internal/permute/rewrites_test.go
++++ b/internal/permute/rewrites_test.go
+@@ -93,6 +93,7 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+ 		"copy-parameter":    {"p->f4 = 1; return 0;", "S1 *v0 = p; v0->f4 = 1; return 0;"},
+ 		"copy-before-loop":  {"while (p->f4) { p->f8 = 1; } return 0;", "S1 *v0 = p; while (v0->f4) { v0->f8 = 1; } return 0;"},
+ 		"move-declaration":  {"int v0 = g_00410000; p->f4 = 1; return v0;", "p->f4 = 1; int v0 = g_00410000; return v0;"},
++		"declared-type":     {"return fn_00402000(a);", "return fn_00402000(a); // ret"},
+ 	}
+ 	for _, w := range table {
+ 		if w.tree == nil {
+@@ -112,7 +113,7 @@ func TestEachRewriteDoesWhatItsNameSays(t *testing.T) {
+ 				h = strings.Replace(h, "unsigned char f8;", "unsigned char f8_0 : 3; unsigned char f8_3 : 1; unsigned char f8_4 : 2; unsigned char f8_6 : 2;", 1)
+ 			}
+ 			ret := "int"
+-			for mark, with := range map[string][2]string{" // char": {"2000(int)", "2000(unsigned char)"}, " // wide": {"3000(int, int, int)", "3000(int, __int64)"}, " // void": {}, " // words": {"unsigned char f8", "int f8"},
++			for mark, with := range map[string][2]string{" // ret": {"int fn_00402000(int)", "bool fn_00402000(int)"}, " // char": {"2000(int)", "2000(unsigned char)"}, " // wide": {"3000(int, int, int)", "3000(int, __int64)"}, " // void": {}, " // words": {"unsigned char f8", "int f8"},
+ 				" // struct": {"g_00410004;\n", "g_00410004;\nstruct G410000 { int f0; int f4; };\n"}} {
+ 				if strings.HasSuffix(b, mark) {
+ 					b = strings.TrimSuffix(b, mark)
+diff --git a/internal/permute/search_test.go b/internal/permute/search_test.go
+index dab692c..9a1b0ca 100644
+--- a/internal/permute/search_test.go
++++ b/internal/permute/search_test.go
+@@ -113,7 +113,7 @@ func TestShortenKeepsOnlyWhatIsStillEqual(t *testing.T) {
+ 		n++
+ 		var out []Compiled
+ 		for i, s := range texts {
+-			out = append(out, Compiled{Index: i, Equal: func() bool { return strings.Contains(s, "return") && strings.Contains(s, "a;") }})
++			out = append(out, Compiled{Index: i, Equal: func() bool { return strings.Contains(s, "int f(int a)") && strings.Contains(s, "return") && strings.Contains(s, "a;") }})
+ 		}
+ 		return out, nil
+ 	}
+diff --git a/internal/permute/table.go b/internal/permute/table.go
+index a0b318f..cc2ed69 100644
+--- a/internal/permute/table.go
++++ b/internal/permute/table.go
+@@ -96,6 +96,7 @@ var table = []rewrite{
+ 	{name: "step-walk", tree: stepWalk, weight: 1},
+ 	{name: "move-case", tree: moveCase, weight: 2},
+ 	{name: "fill-loop", tree: fillLoop, weight: 1},
++	{name: "declared-type", tree: declaredType, weight: 2},
+ 	{name: "copy-parameter", tree: copyParameter, weight: 1},
+ 	{name: "copy-before-loop", tree: copyBeforeLoop, weight: 1},
+ 	{name: "move-declaration", tree: moveDeclaration, weight: 3},

@@ -1,0 +1,70 @@
+From 9ee9f51acde5df19deb766cee48547b29e533480 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:19:17 +0000
+Subject: [PATCH 29/44] keep measures the kept source with its own switches and
+ symbol
+
+---
+ cmd/reddington-x86gate/keep.go      | 10 ++++++++--
+ cmd/reddington-x86gate/keep_test.go | 23 +++++++++++++++++++++++
+ 2 files changed, 31 insertions(+), 2 deletions(-)
+
+diff --git a/cmd/reddington-x86gate/keep.go b/cmd/reddington-x86gate/keep.go
+index ff0e36c..28168fb 100644
+--- a/cmd/reddington-x86gate/keep.go
++++ b/cmd/reddington-x86gate/keep.go
+@@ -66,8 +66,14 @@ func runKeep(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 	}
+ 	var before *gate.Verdict
+ 	if had {
+-		// A kept source that no longer compiles proves nothing, so anything that does may replace it.
+-		if v, err := gate.Check(context.Background(), cfg, runner); err == nil {
++		// The kept source is measured as its own header says, with its switches and symbol: under the candidate's it can
++		// measure far off and lose to a worse one. A kept source that no longer compiles proves nothing, so anything that
++		// does may replace it.
++		kept := cfg
++		if own, err := keptFunction(string(old), *into); err == nil {
++			kept.Function = own
++		}
++		if v, err := gate.Check(context.Background(), kept, runner); err == nil {
+ 			before = &v
+ 		}
+ 	}
+diff --git a/cmd/reddington-x86gate/keep_test.go b/cmd/reddington-x86gate/keep_test.go
+index 2bd8f45..83622c6 100644
+--- a/cmd/reddington-x86gate/keep_test.go
++++ b/cmd/reddington-x86gate/keep_test.go
+@@ -2,6 +2,7 @@ package main
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"os"
+ 	"strings"
+ 	"testing"
+@@ -91,3 +92,25 @@ func TestKeepCarriesTheNotesOfTheSourceItReplaces(t *testing.T) {
+ 		t.Fatalf("got %q", got)
+ 	}
+ }
++
++type recorder struct {
++	*stub
++	runs [][]string
++}
++
++func (r *recorder) Run(ctx context.Context, dir string, args []string) ([]byte, error) {
++	r.runs = append(r.runs, args)
++	return r.stub.Run(ctx, dir, args)
++}
++
++func TestKeepMeasuresTheKeptSourceWithItsOwnSwitches(t *testing.T) {
++	scratch(t, keptHead+"int f() { return 2; }\n")
++	put(t, "cand.cpp", "// 0x00401000 OPEN flags=-3 -O2 size=10\n// SYMBOL: f\nint f() { return 1; }\n")
++	r := &recorder{stub: built(code)}
++	var out, errb bytes.Buffer
++	run([]string{"keep", "--target", "WIDGET.EXE", "--compiler-dir", "cc", "--candidate", "cand.cpp", "--into", "src/f.cpp"},
++		&out, &errb, r)
++	if len(r.runs) < 2 || strings.Contains(strings.Join(r.runs[0], " "), "-O2") {
++		t.Fatalf("the kept source was compiled as %v; %s%s", r.runs, out.String(), errb.String())
++	}
++}

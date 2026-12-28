@@ -1,0 +1,24 @@
+From 2e101d2004fccfcefdd4d24fae183f94d32576c7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 06:15:03 +0000
+Subject: [PATCH 44/44] permute: gofmt the search test
+
+---
+ internal/permute/search_test.go | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/internal/permute/search_test.go b/internal/permute/search_test.go
+index 9a1b0ca..bb5921b 100644
+--- a/internal/permute/search_test.go
++++ b/internal/permute/search_test.go
+@@ -113,7 +113,9 @@ func TestShortenKeepsOnlyWhatIsStillEqual(t *testing.T) {
+ 		n++
+ 		var out []Compiled
+ 		for i, s := range texts {
+-			out = append(out, Compiled{Index: i, Equal: func() bool { return strings.Contains(s, "int f(int a)") && strings.Contains(s, "return") && strings.Contains(s, "a;") }})
++			out = append(out, Compiled{Index: i, Equal: func() bool {
++				return strings.Contains(s, "int f(int a)") && strings.Contains(s, "return") && strings.Contains(s, "a;")
++			}})
+ 		}
+ 		return out, nil
+ 	}

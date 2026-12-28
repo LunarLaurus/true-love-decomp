@@ -2639,6 +2639,14 @@ flags = "/O2"
 symbol = "fn_00410810"
 
 [[function]]
+name = "tl_004108b0"
+source = "src/tl_004108b0.cpp"
+address = "0x004108b0"
+size = 225
+flags = "/O2"
+symbol = "?fn_004108b0@View@@QAEXHPAUSurface@@HHHHH@Z"
+
+[[function]]
 name = "tl_004109a0"
 source = "src/tl_004109a0.cpp"
 address = "0x004109a0"

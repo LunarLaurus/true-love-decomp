@@ -1,6 +1,6 @@
 // 0x00411ff0 OPEN flags=/O2 size=658
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=96 size=2 slots=0 regs_local=41 regs_eval=28 bytes=552
+// DISTANCE order=68 size=2 slots=9 regs_local=43 regs_eval=35 bytes=552
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // GATE: size differs: the object's function "?fn_00411ff0@S5@@QAEXXZ; DISTANCE order=108 size=14 slots=0 regs_local=43 regs_eval=26 bytes=552
 typedef struct S1 S1;

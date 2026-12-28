@@ -2701,6 +2701,68 @@ index c10ad2b..c114b76 100644
  				st.mask(4, fmt.Sprintf("the pointer at address 0x%08x to %q, which the symbol map does not hold", at, fx.Symbol))
  				break
  			}
+diff --git a/internal/adapters/x86/gate/distance.go b/internal/adapters/x86/gate/distance.go
+index f0131a9..9d20ab0 100644
+--- a/internal/adapters/x86/gate/distance.go
++++ b/internal/adapters/x86/gate/distance.go
+@@ -18,7 +18,7 @@ type Distance struct {
+ 	Order int
+ 	// Size is the difference in length in bytes.
+ 	Size int
+-	// Slots counts differences in the multiset of (instruction, frame offset) pairs on [ebp+N] and [ebp-N] operands: a
++	// Slots counts differences in the multiset of (instruction, frame offset) pairs on [ebp+N], [ebp-N] and [esp+N] operands: a
+ 	// local or a parameter in the wrong place, which the masked sequence cannot see.
+ 	Slots int
+ 	// RegsLocal counts aligned instructions that differ only in which register was chosen, where a callee-saved register
+@@ -207,18 +207,27 @@ func memToken(m x86asm.Mem, width int, span fixupSpan, inImage func(uint32) bool
+ 		}
+ 		return "[P" + strconv.FormatInt(m.Disp, 10) + "]" + w
+ 	}
++	// Without a frame pointer the locals lie at [esp+N]. How large the frame is shifts every one of them, so the offset
++	// is a slot, not part of the instruction: one local more must not read as most instructions being wrong.
++	frame := m.Base == x86asm.ESP && !span.displacement
++	if frame {
++		d.slot = &slotKey{op: "", disp: m.Disp}
++	}
+ 	var b strings.Builder
+ 	b.WriteString("[")
+ 	if m.Base != 0 {
+ 		b.WriteString("B")
+ 	}
++	if frame {
++		b.WriteString("S")
++	}
+ 	if m.Index != 0 {
+ 		b.WriteString("I" + strconv.Itoa(int(m.Scale)))
+ 	}
+ 	switch {
+ 	case span.displacement || isImageAddress(m.Disp, inImage):
+ 		b.WriteString("SYM")
+-	case m.Disp != 0:
++	case !frame && m.Disp != 0:
+ 		b.WriteString(strconv.FormatInt(m.Disp, 10))
+ 	}
+ 	b.WriteString("]" + w)
+diff --git a/internal/adapters/x86/gate/distance_esp_test.go b/internal/adapters/x86/gate/distance_esp_test.go
+new file mode 100644
+index 0000000..c18fce5
+--- /dev/null
++++ b/internal/adapters/x86/gate/distance_esp_test.go
+@@ -0,0 +1,14 @@
++package gate
++
++import "testing"
++
++// A frame that is one slot larger moves every [esp+N] operand. That is a matter of slots, not of the instructions.
++func TestMeasureLargerEspFrame(t *testing.T) {
++	// sub esp,8 / mov [esp+4],eax / mov ecx,[esp+4] / add esp,8 / ret
++	target := []byte{0x83, 0xec, 0x08, 0x89, 0x44, 0x24, 0x04, 0x8b, 0x4c, 0x24, 0x04, 0x83, 0xc4, 0x08, 0xc3}
++	cand := []byte{0x83, 0xec, 0x08, 0x89, 0x44, 0x24, 0x08, 0x8b, 0x4c, 0x24, 0x08, 0x83, 0xc4, 0x08, 0xc3}
++	d := Measure(cand, nil, target, nil)
++	if d.Order != 0 || d.Slots == 0 {
++		t.Fatalf("got %s, want order=0 and slots above 0", d)
++	}
++}
 diff --git a/internal/adapters/x86/gate/forbidden.go b/internal/adapters/x86/gate/forbidden.go
 index c1e12a0..87ba62d 100644
 --- a/internal/adapters/x86/gate/forbidden.go

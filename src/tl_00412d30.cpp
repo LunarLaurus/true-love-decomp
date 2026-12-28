@@ -1,6 +1,6 @@
 // 0x00412d30 OPEN flags=/O2 /GX size=904
 // OPEN: does not match yet.
-// DISTANCE order=182 size=60 slots=0 regs_local=76 regs_eval=12 bytes=802
+// DISTANCE order=122 size=60 slots=28 regs_local=89 regs_eval=20 bytes=802
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 typedef struct S1 S1;
 typedef struct S2 S2;

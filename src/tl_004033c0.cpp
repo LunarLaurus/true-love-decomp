@@ -1,7 +1,7 @@
 // 0x004033c0 OPEN flags=/O2 size=144
 // SYMBOL: ?fn_004033c0@S@@QAEXPAURECT@@E@Z
 // OPEN: the bits pointer goes to ecx and is loaded after the divide; the original
-// DISTANCE order=14 size=0 slots=0 regs_local=8 regs_eval=0 bytes=57
+// DISTANCE order=10 size=0 slots=4 regs_local=8 regs_eval=0 bytes=57
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 //   the divide. Members and the RECT are guesses from their use.
 // Tried: walking and indexed pixel access, pitch forms, declaration and loop shapes.

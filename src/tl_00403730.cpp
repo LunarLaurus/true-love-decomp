@@ -1,7 +1,7 @@
 // 0x00403730 OPEN flags=/O2 size=427
 // SYMBOL: ?fn_00403730@S4@@QAEXPAE@Z
 // OPEN: the row position and the counter are not in the original stack slots.
-// DISTANCE order=18 size=1 slots=0 regs_local=1 regs_eval=15 bytes=151
+// DISTANCE order=16 size=1 slots=2 regs_local=1 regs_eval=15 bytes=151
 // The exact-size spelling (the loop counter and row both declared in the for) has 56 wrong bytes but order=22.
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 extern "C" unsigned int strlen(const char*);

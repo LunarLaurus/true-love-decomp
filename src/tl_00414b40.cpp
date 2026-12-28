@@ -1,6 +1,6 @@
 // 0x00414b40 OPEN flags=/O2 /GX size=109
 // OPEN: does not match yet.
-// DISTANCE order=20 size=7 slots=0 regs_local=7 regs_eval=2 bytes=52
+// DISTANCE order=20 size=7 slots=2 regs_local=6 regs_eval=2 bytes=52
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 // The function reads as a WAV chunk walk that stops at the RIFF size; this draft loops wrongly. Spellings that
 // keep that meaning reach order=25: the compiler merges the early returns that the target keeps apart.

@@ -1,6 +1,6 @@
 // 0x004127b0 OPEN flags=/O2 /GX size=724
 // OPEN: does not match yet.
-// DISTANCE order=126 size=11 slots=1 regs_local=31 regs_eval=18 bytes=549
+// DISTANCE order=96 size=11 slots=26 regs_local=36 regs_eval=28 bytes=549
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // GATE: size differs: the object's function "?fn_004127b0@S4@@QAEXXZ; DISTANCE order=134 size=4 slots=0 regs_local=33 regs_eval=21 bytes=541

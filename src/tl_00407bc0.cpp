@@ -1,6 +1,6 @@
 // 0x00407bc0 OPEN flags=/O2 /GX size=2084
 // OPEN: does not match yet.
-// DISTANCE order=507 size=40 slots=0 regs_local=33 regs_eval=86 bytes=1738
+// DISTANCE order=451 size=40 slots=46 regs_local=40 regs_eval=100 bytes=1738
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: Reddington search with --keep-meaning from a hand-written draft.
 #include <string.h>

@@ -1,6 +1,6 @@
 // 0x0040b9f0 OPEN flags=/O2 /GX size=688
 // OPEN: does not match yet.
-// DISTANCE order=142 size=0 slots=0 regs_local=3 regs_eval=23 bytes=588
+// DISTANCE order=76 size=0 slots=55 regs_local=4 regs_eval=30 bytes=588
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 typedef struct S1 S1;

@@ -1,6 +1,6 @@
 // 0x004087c0 OPEN flags=/O2 size=567
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=44 size=4 slots=0 regs_local=1 regs_eval=3 bytes=250
+// DISTANCE order=16 size=4 slots=12 regs_local=3 regs_eval=3 bytes=250
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 // GATE: size differs: the object's function "?fn_004087c0@S@@QAEXH@Z; DISTANCE order=57 size=9 slots=0 regs_local=1 regs_eval=3 bytes=254
 #include <string.h>

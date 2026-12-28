@@ -1,7 +1,7 @@
 // 0x00411190 OPEN flags=/O2 size=555
 // SYMBOL: ?fn_00411190@S@@QAEXXZ
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=44 size=2 slots=0 regs_local=22 regs_eval=13 bytes=457
+// DISTANCE order=36 size=2 slots=6 regs_local=23 regs_eval=16 bytes=457
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 // GATE: size differs: the object's function "?fn_00411190@S@@QAEXXZ"; DISTANCE order=47 size=5 slots=0 regs_local=22 regs_eval=13 bytes=457
 struct tagPOINT { long x, y; };

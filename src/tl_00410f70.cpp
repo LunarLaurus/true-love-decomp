@@ -1,8 +1,8 @@
 // 0x00410f70 OPEN flags=/O2 size=536
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=58 size=0 slots=0 regs_local=16 regs_eval=20 bytes=233
+// DISTANCE order=52 size=0 slots=8 regs_local=14 regs_eval=21 bytes=233
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
-// GATE: byte 39 (address 0x00410f97) differs; DISTANCE order=58 size=0 slots=0 regs_local=16 regs_eval=20 bytes=233
+// GATE: byte 39 (address 0x00410f97) differs; DISTANCE order=52 size=0 slots=8 regs_local=14 regs_eval=21 bytes=233
 typedef struct S1 S1;
 typedef struct S2 S2;
 typedef struct S3 S3;

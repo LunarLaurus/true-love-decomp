@@ -1,7 +1,7 @@
 // 0x00408510 OPEN flags=/O2 size=228
 // SYMBOL: ?fn_00408510@S4@@QAEXXZ
 // OPEN: the stack frame is four bytes larger than the original; all else is equal.
-// DISTANCE order=10 size=0 slots=0 regs_local=0 regs_eval=2 bytes=7
+// DISTANCE order=4 size=0 slots=4 regs_local=0 regs_eval=0 bytes=7
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 //   Dib_ and At are guesses at the helper, as in 0x407ab0.
 // Tried: helper shapes, local declaration orders.

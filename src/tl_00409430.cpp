@@ -1,6 +1,6 @@
 // 0x00409430 OPEN flags=/O2 size=1760
 // OPEN: does not match yet.
-// DISTANCE order=563 size=243 slots=2 regs_local=28 regs_eval=19 bytes=892
+// DISTANCE order=563 size=243 slots=6 regs_local=28 regs_eval=19 bytes=892
 // Tried: hand-written spellings, then reddington-x86gate unjump.
 typedef struct S1 S1;
 typedef struct S2 S2;

@@ -1,6 +1,6 @@
 // 0x004113c0 OPEN flags=/O2 size=688
 // OPEN: does not match yet.
-// DISTANCE order=104 size=47 slots=0 regs_local=30 regs_eval=28 bytes=532
+// DISTANCE order=70 size=47 slots=24 regs_local=32 regs_eval=33 bytes=532
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // GATE: size differs: the object's function "?fn_004113c0@S6@@QAEPAU; DISTANCE order=123 size=32 slots=0 regs_local=30 regs_eval=28 bytes=547
 typedef struct S1 S1;

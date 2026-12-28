@@ -1,6 +1,6 @@
 // 0x00411d40 OPEN flags=/O2 size=675
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=80 size=9 slots=1 regs_local=17 regs_eval=15 bytes=385
+// DISTANCE order=56 size=9 slots=7 regs_local=19 regs_eval=16 bytes=385
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: Reddington search with --keep-meaning from a hand-written draft.
 // GATE: size differs: the object's function "?fn_00411d40@S5@@QAEXXZ; DISTANCE order=86 size=3 slots=1 regs_local=17 regs_eval=15 bytes=391

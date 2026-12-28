@@ -1,7 +1,7 @@
 // 0x00401170 OPEN flags=/O2 /GX size=497
 // SYMBOL: ?fn_00401170@S@@QAEHXZ
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=18 size=19 slots=0 regs_local=0 regs_eval=6 bytes=29
+// DISTANCE order=18 size=19 slots=1 regs_local=0 regs_eval=6 bytes=29
 // Tried: hand-written spellings; a search without --keep-meaning found this layout, reviewed by hand.
 // GATE: size differs: the object's function "?fn_00401170@S@@QAEHXZ"; DISTANCE order=30 size=31 slots=0 regs_local=0 regs_eval=6 bytes=29
 extern "C" __declspec(dllimport) void *__stdcall GlobalAlloc(unsigned int, unsigned long);

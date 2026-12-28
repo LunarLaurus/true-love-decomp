@@ -494,9 +494,9 @@ would close part of that distance, none of which `decompile` or `adopt` does tod
 
 Closed by local patch 0045 (`draft --learn`). A callee's convention and argument count came from its code alone.
 
-## One stack slot can rank an almost equal draft behind a much worse one
+## One stack slot ranked an almost equal draft behind much worse ones (patch 0046)
 
-0x412290: a draft with the target's size and instruction count and 90 differing bytes scores `order=60`, because one
-local has a slot of its own and most `[esp+N]` operands move. A draft with 288 differing bytes scores `order=44` and is
-kept. `order` would serve better here if stack displacements were compared apart from the instructions, as `slots` is
-meant to do.
+Without a frame pointer the locals lie at `[esp+N]`, and the gate spelled N as part of the instruction. A frame one slot
+larger than the target's moved every such operand, so `order` counted them all as wrong. 0x413110 had a draft of exact
+size with 10 differing bytes that ranked `order=16`, behind a draft with 179 differing bytes. N now counts in `slots`,
+as `[ebp+N]` already did. The kept drafts' `DISTANCE` lines are measured again with this.

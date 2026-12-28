@@ -1,101 +1,100 @@
 // 0x00412290 OPEN flags=/O2 size=565
-// OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=44 size=1 slots=0 regs_local=7 regs_eval=40 bytes=288
-// Tried: hand rewrite of the generated draft, with declaration and pointer variants.
-// Also: a clean rewrite with a surface helper and row pointers has the exact size and instruction count and only
-// bytes=90, but order=60, so it ranks farther than this draft. Its one known difference is one more stack slot.
-// GATE: size differs: the object's function "?fn_00412290@S5@@QAEPAU; DISTANCE order=56 size=11 slots=0 regs_local=7 regs_eval=40 bytes=289
-typedef struct S1 S1;
-typedef struct S2 S2;
-typedef struct S3 S3;
-typedef struct S4 S4;
-typedef struct S5 S5;
-typedef struct S6 S6;
-typedef struct S7 S7;
-typedef struct S8 S8;
-typedef struct S9 S9;
-struct S1 { int unk0; int unk4; int f8; };
-struct S2 { int unk0; int unk4; int f8; };
-struct S3 { char f0; };
-struct S4 { int unk0[1041]; int f1044; };
-struct S5 { int unk0; int unk4; int unk8; int unkc; int unk10; int unk14; int unk18; int f1c; int unk20[750]; S6 *fbd8; int unkbdc[1568]; unsigned char f245c; char unk245d; short unk245e; int f2460; int f2464; int f2468; int f246c; int f2470; int f2474; int f2478; int f247c; int unk2480; int f2484; int f2488; int f248c; int unk2490[25]; char f24f4; S4 *fn_00412290(void); };
-struct S6 { int unk0; S7 *f4; };
-struct S7 { int unk0; int f4; };
-struct S8 { int unk0[53]; S4 *fd4; };
-struct S9 { int f0; int f4; int f8; int fc; };
-extern int g_0042848c;
-extern S8 *g_00430af4;
-extern S4 *g_00430b28;
-extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, S9 *, int);
-extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
-extern "C" __declspec(dllimport) int timeGetTime(void);
-
-S4 *S5::fn_00412290(void)
+// OPEN: the stack frame is one slot larger than the target's.
+// DISTANCE order=24 size=0 slots=22 regs_local=4 regs_eval=3 bytes=90
+// Tried: declaration, pointer, rect and inline-helper spellings; Reddington search.
+// Exact size and instruction count. One local (the pitch) has a slot of its own; the target keeps it in the
+// rectangle's slot.
+typedef struct tagRECT { long left, top, right, bottom; } RECT;
+struct tagPOINT { long x, y; };
+struct tagSIZE { long cx, cy; };
+struct CRect : public RECT { CRect(tagPOINT p, tagSIZE s) { right = (left = p.x) + s.cx; bottom = (top = p.y) + s.cy; } CRect(int l, int t, int r, int b) { left = l; top = t; right = r; bottom = b; } };
+struct Head { int size; int width; };
+struct Surface { int f0; Head* head; unsigned char* bits; };
+inline int Pitch(Surface* s) { return s->head->width; }
+inline unsigned char* At(Surface* s, int x, int y, int pitch) { return s->bits + y * pitch + x; }
+struct Screen { char pad[0x1044]; int scene; };
+struct App { char pad[0xd4]; Screen* fd4; };
+extern App* g_00430af4;
+extern int g_00430b28;
+extern "C" __declspec(dllimport) int __stdcall InvalidateRect(void*, const RECT*, int);
+extern "C" __declspec(dllimport) int __stdcall UpdateWindow(void*);
+extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
+struct S5
 {
-    int v9;
-    S3 *v3;
-    int v1;
-    int v6;
-    int v7;
-    S4 *v5;
-    int v2;
-    int v10;
-    int v4;
-    int v8;
-    int v20;
-    int v43;
-    int v19;
-    S9 loc16;
-    int v24;
-    int v37;
-    int v42;
-    int v0;
-    unsigned char v36;
-    int v12;
+    char pad0[0x1c];
+    void* hwnd;
+    char pad20[0xbb8];
+    Surface* surfaces[1];
+    char padbdc[0x245c - 0xbdc];
+    int key;
+    int source;
+    int target;
+    int fromX;
+    int fromY;
+    int toX;
+    int toY;
+    int width;
+    int height;
+    int pad2480;
+    int step;
+    int strips;
+    int delay;
+    char pad2490[0x24f4 - 0x2490];
+    char active;
+    void fn_00412290(void);
+};
 
-    if (((int)g_00430b28 >= (v8 = (v0 = this->f2484 / this->f2488) + (v4 = this->f246c + this->f247c) / this->f2484 - 1)) || !this->f2488) {
-        goto L00412436;
-    }
-    loc16.f0 = v12 = this->fbd8->f4->f4;
-    v10 = ((S1 *)((int *)this)[this->f2460 + 758])->f8 + this->f246c * v12 + this->f2468;
-    v9 = ((S2 *)((int *)this + this->f2464)[758])->f8 + this->f2474 * v12 + this->f2470;
-    v2 = this->f248c * v8 + v8 * this->f248c * 16;
-    v6 = (v19 = timeGetTime()) + (v20 = (unsigned int)v2 / v8);
-    if ((unsigned int)timeGetTime() < (int)v6) {
-        while (1) {
-            if ((unsigned int)timeGetTime() >= v6) {
-                break;
+void S5::fn_00412290(void)
+{
+    int bottom = fromY + height;
+    int total = step / strips + bottom / step - 1;
+    if (g_00430b28 < total && strips)
+    {
+        int pitch = Pitch(surfaces[0]);
+        unsigned char* in = At(surfaces[source], fromX, fromY, pitch);
+        unsigned char* out = At(surfaces[target], toX, toY, pitch);
+        unsigned long wait = delay * total * 17;
+        unsigned long end = timeGetTime() + wait / total;
+        while (timeGetTime() < end)
+            ;
+        int first = g_00430b28 * strips;
+        int last = first + strips;
+        for (int i = 0; i <= g_00430b28; i++, first += step, last += step)
+        {
+            for (int y = first; y < last; y++)
+            {
+                if (y < height && y <= bottom)
+                {
+                    unsigned char* p = in + y * pitch;
+                    unsigned char* q = out + y * pitch;
+                    for (int x = 0; x < width; x++)
+                    {
+                        unsigned char c = *p;
+                        if (c != (unsigned char)key || key == 0xff)
+                            *q = c;
+                        p++;
+                        q++;
+                    }
+                }
             }
         }
     }
-    for (v24 = (int)g_00430b28 * this->f2488, (v42 = v24 + this->f2488, v0 = 0); v0 <= (int)g_00430b28; v1 = 0 + (v43 = this->f2484), (v42 += v43, v0++)) {
-        if (v24 < v42) {
-            v7 = v24;
-            v3 = (S3 *)(loc16.f0 * v24 + v42);
-            do {
-                if (!((v7 >= this->f247c) || (v7 > v4))) {
-                    for (v37 = 0; v37 < this->f2478; v3++, v37++) {
-                        if (!(((v36 = ((S3 *)(loc16.f0 * v24 + 0))->f0) == this->f245c) && (*(int *)((char *)this + 9308) != 0xff))) {
-                            ((char *)(v9 - v10))[(int)v3] = v36;
-                        }
-                    }
-                }
-            } while (++v7 < v42);
-        }
+    if (!target)
+    {
+        tagPOINT p;
+        p.x = toX;
+        p.y = toY;
+        tagSIZE z;
+        z.cx = width;
+        z.cy = height;
+        CRect r(p, z);
+        InvalidateRect(hwnd, &r, 1);
+        UpdateWindow(hwnd);
     }
-L00412436:
-    if (this->f2464 == 0) {
-        loc16.f8 = this->f2478 + this->f2470;
-        loc16.f0 = this->f2470;
-        loc16.fc = this->f247c + this->f2474;
-        InvalidateRect(this->f1c, &loc16, 1);
-        UpdateWindow(this->f1c);
-    }
-    g_00430b28 = v5 = (S4 *)((int)g_00430b28 + 1);
-    if ((int)v5 >= v8) {
-        (v5 = g_00430af4->fd4)->f1044 = -1;
+    if (++g_00430b28 >= total)
+    {
+        g_00430af4->fd4->scene = -1;
         g_00430b28 = 0;
-        this->f24f4 = 0;
+        active = 0;
     }
-    return v5;
 }

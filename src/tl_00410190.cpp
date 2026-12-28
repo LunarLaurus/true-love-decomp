@@ -1,6 +1,6 @@
 // 0x00410190 OPEN flags=/O2 /GX size=791
 // OPEN: does not match yet.
-// DISTANCE order=117 size=42 slots=0 regs_local=106 regs_eval=3 bytes=695
+// DISTANCE order=117 size=42 slots=3 regs_local=106 regs_eval=3 bytes=695
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: hand rewrite, then Reddington search with --keep-meaning.
 struct S;

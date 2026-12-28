@@ -1,7 +1,7 @@
 // 0x004108b0 OPEN flags=/O2 size=225
 // SYMBOL: ?fn_004108b0@View@@QAEXHPAUSurface@@HHHHH@Z
 // OPEN: the first loads are in another order: the original reads y early and keeps
-// DISTANCE order=12 size=0 slots=0 regs_local=0 regs_eval=2 bytes=33
+// DISTANCE order=6 size=0 slots=4 regs_local=1 regs_eval=4 bytes=33
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: hand-written spellings; search with the count-down rewrite came nearer.
 // GATE: size differs: the object's function "?fn_004108b0@View@@QAEX; DISTANCE order=48 size=17 slots=0 regs_local=11 regs_eval=14 bytes=188

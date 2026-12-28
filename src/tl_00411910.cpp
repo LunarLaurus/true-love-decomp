@@ -1,8 +1,8 @@
 // 0x00411910 OPEN flags=/O2 size=527
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=19 size=1 slots=0 regs_local=16 regs_eval=16 bytes=426
+// DISTANCE order=15 size=1 slots=6 regs_local=16 regs_eval=15 bytes=426
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// GATE: size differs: the object's function "?fn_00411910@S4@@QAEXXZ; DISTANCE order=19 size=1 slots=0 regs_local=16 regs_eval=16 bytes=426
+// GATE: size differs: the object's function "?fn_00411910@S4@@QAEXXZ; DISTANCE order=15 size=1 slots=6 regs_local=16 regs_eval=15 bytes=426
 struct tagPOINT { long x, y; };
 struct tagSIZE { long cx, cy; };
 struct tagRECT { long left, top, right, bottom; };

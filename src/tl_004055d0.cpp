@@ -1,8 +1,8 @@
 // 0x004055d0 OPEN flags=/O2 size=667
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=116 size=27 slots=0 regs_local=19 regs_eval=30 bytes=542
+// DISTANCE order=94 size=27 slots=22 regs_local=20 regs_eval=35 bytes=542
 // Tried: Reddington search with --keep-meaning from a hand-written draft.
-// GATE: size differs: the object's function "?fn_004055d0@S5@@QAEXPA; DISTANCE order=116 size=27 slots=0 regs_local=19 regs_eval=30 bytes=542
+// GATE: size differs: the object's function "?fn_004055d0@S5@@QAEXPA; DISTANCE order=94 size=27 slots=22 regs_local=20 regs_eval=35 bytes=542
 struct UShort { unsigned short i; };
 typedef struct S1 S1;
 typedef struct S2 S2;

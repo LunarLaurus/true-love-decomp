@@ -1,6 +1,6 @@
 // 0x00412a90 OPEN flags=/O2 size=564
 // OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=122 size=42 slots=8 regs_local=45 regs_eval=5 bytes=423
+// DISTANCE order=108 size=42 slots=21 regs_local=47 regs_eval=7 bytes=423
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // GATE: size differs: the object's function "?fn_00412a90@S4@@QAEXDH; DISTANCE order=128 size=36 slots=8 regs_local=45 regs_eval=5 bytes=429
 #include <string.h>

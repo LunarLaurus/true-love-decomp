@@ -1,6 +1,6 @@
 // 0x00402960 OPEN flags=/O2 size=460
 // OPEN: does not match yet.
-// DISTANCE order=51 size=18 slots=0 regs_local=2 regs_eval=20 bytes=289
+// DISTANCE order=43 size=18 slots=8 regs_local=2 regs_eval=20 bytes=289
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 void __cdecl operator delete(void*);
 struct Size { long cx; int cy; };

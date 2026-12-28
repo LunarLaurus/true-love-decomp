@@ -2,7 +2,7 @@
 // SYMBOL: ?fn_00401370@S@@QAEHXZ
 // OPEN: first difference: byte 70 (0x004013b6), the target compares the RegOpenKeyExA result with a zero register; `type` and `path` also take each other's stack slots.
 // Tried: declaration orders, local names, spellings of the test, all Reddington drafts, Reddington search (375 spellings, none nearer).
-// DISTANCE order=30 size=0 slots=0 regs_local=0 regs_eval=0 bytes=11
+// DISTANCE order=8 size=0 slots=18 regs_local=0 regs_eval=0 bytes=11
 // 0x00426f1b MATCH flags=/O2 /GX size=11
 // SYMBOL: ?fn_00401370@S@@QAEHXZ|cleanup:1
 // 0x00426f26 MATCH flags=/O2 /GX size=11

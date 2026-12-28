@@ -2,7 +2,7 @@
 // SYMBOL: ?fn_00402fc0@S2@@QAEXPAUtagPOINT@@PAUS1@@PAUtagRECT@@@Z
 // OPEN: first difference: byte 7 (address 0x00402fc7) differs
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=38 size=0 slots=0 regs_local=12 regs_eval=18 bytes=173
+// DISTANCE order=26 size=0 slots=8 regs_local=13 regs_eval=20 bytes=173
 struct tagPOINT { long x, y; };
 struct tagRECT { long left, top, right, bottom; };
 extern "C" __declspec(dllimport) int __stdcall IntersectRect(tagRECT*, const tagRECT*, const tagRECT*);

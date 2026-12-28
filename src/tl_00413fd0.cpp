@@ -1,7 +1,7 @@
 // 0x00413fd0 OPEN flags=/O2 /GX size=1964
 // SYMBOL: ?fn_00413fd0@Script@@QAEPAUImage@@PBDPAUSize@@PAULogPalette@@H@Z
 // OPEN: first difference: the target has one exit sequence, shared by every return; this source gets copies of it (and is 44 bytes short).
-// DISTANCE order=107 size=59 slots=39 regs_local=39 regs_eval=80 bytes=1587
+// DISTANCE order=107 size=59 slots=39 regs_local=38 regs_eval=81 bytes=1587
 // Tried: nested and early returns, goto exits, result variables, flag sets, read-operator spellings, width/height spellings.
 // Names of the types and members are guesses from how the bytes are used.
 // 0x00427580 MATCH flags=/O2 /GX size=8
@@ -133,11 +133,11 @@ Image* Script::fn_00413fd0(const char* name, Size* origin, LogPalette* palette, 
     fn_00405130();
     return 0;
     }
-    Size size;
     Image* image = new Image;
     CDC* dc = CDC::FromHandle(GetDC(g_00430af4->view->m_hWnd));
-    int high = height;
+    Size size;
     int wide = width;
+    int high = height;
     size.cx = wide;
     size.cy = high;
     if (!image->fn_00402d60(dc, &size))

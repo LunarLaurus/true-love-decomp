@@ -1,7 +1,7 @@
 // 0x004124d0 OPEN flags=/O2 size=731
 // SYMBOL: ?fn_004124d0@S@@QAEXXZ
 // OPEN: first difference: size differs: the object's function "?fn_004124d0@S@@QAEXXZ" is 688 bytes, declared 731.
-// DISTANCE order=87 size=55 slots=27 regs_local=26 regs_eval=38 bytes=612
+// DISTANCE order=76 size=48 slots=28 regs_local=16 regs_eval=37 bytes=619
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 struct POINT { long x, y; };
 struct SIZE { long cx, cy; };
@@ -63,8 +63,8 @@ void S::fn_004124d0()
         {
             if (n < half)
             {
-                unsigned char* b = src + (edge - n - 1) * pitch;
                 unsigned char* a = src + n * pitch;
+                unsigned char* b = src + (edge - n - 1) * pitch;
                 for (int y = 0; y < size.cx; y++, a++, b++)
                 {
                         unsigned char c = a[0];

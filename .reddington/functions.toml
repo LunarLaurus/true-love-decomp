@@ -2943,6 +2943,14 @@ flags = "/O1"
 symbol = "fn_00414b20"
 
 [[function]]
+name = "tl_00414b40"
+source = "src/tl_00414b40.cpp"
+address = "0x00414b40"
+size = 109
+flags = "/O2"
+symbol = "fn_00414b40"
+
+[[function]]
 name = "tl_00414bb0"
 source = "src/tl_00414bb0.cpp"
 address = "0x00414bb0"

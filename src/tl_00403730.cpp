@@ -1,7 +1,7 @@
 // 0x00403730 OPEN flags=/O2 size=427
 // SYMBOL: ?fn_00403730@S4@@QAEXPAE@Z
-// OPEN: the row position and the counter are not in the original stack slots.
-// DISTANCE order=16 size=1 slots=2 regs_local=1 regs_eval=15 bytes=151
+// OPEN: first difference: byte 36 (address 0x00403754) differs
+// DISTANCE order=14 size=0 slots=6 regs_local=1 regs_eval=3 bytes=56
 // The exact-size spelling (the loop counter and row both declared in the for) has 56 wrong bytes but order=22.
 // Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
 extern "C" unsigned int strlen(const char*);
@@ -37,7 +37,7 @@ struct S4
     int count;
     unsigned short values[20];
     int f7c;
-    int pad80[3];
+    unsigned int pad80[3];
     int f8c;
     int f90;
     int f94;
@@ -55,9 +55,9 @@ void S4::fn_00403730(unsigned char* p)
     if (!f7c)
     {
         Surface* surface = g_00430af4->fd0->fbd8;
-        int i = 0;
         int line = y + 12;
-        for (; i < count; i++) {
+        for (int i = 0; i < count; i++, line += lineHeight + 4)
+        {
             p += 2;
             unsigned char id = *p++;
             unsigned short v = *(unsigned short*)p;
@@ -68,7 +68,6 @@ void S4::fn_00403730(unsigned char* p)
             int length = strlen(s);
             tagSIZE size = fn_004025d0(s, length);
             fn_00402590(surface, x + (width - size.cx) / 2, line, s, length);
-            line += lineHeight + 4;
         }
     }
     f90 = 0;

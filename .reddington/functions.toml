@@ -3239,6 +3239,14 @@ flags = "/O1"
 symbol = "fn_0041542e"
 
 [[function]]
+name = "tl_0041544a"
+source = "src/tl_0041544a.cpp"
+address = "0x0041544a"
+size = 44
+flags = "/O1 /GX"
+symbol = "??1CArchiveException@@UAE@XZ"
+
+[[function]]
 name = "tl_00415dcc"
 source = "src/tl_00415dcc.cpp"
 address = "0x00415dcc"
@@ -4491,6 +4499,14 @@ address = "0x0041ef41"
 size = 32
 flags = "/O1"
 symbol = "?fn_0041ef41@S@@QAEXHPAUP@@@Z"
+
+[[function]]
+name = "tl_0041ef61"
+source = "src/tl_0041ef61.cpp"
+address = "0x0041ef61"
+size = 43
+flags = "/O1"
+symbol = "?OnCharToItem@CWnd@@IAEHIPAVCListBox@@I@Z"
 
 [[function]]
 name = "tl_0041ef8c"
@@ -9543,3 +9559,19 @@ address = "0x00427c00"
 size = 10
 flags = "/O1 /GX"
 symbol = "?fn_004229aa@@YGXHPBD@Z|cleanup:3"
+
+[[function]]
+name = "tl_0041544a_00427c0c"
+source = "src/tl_0041544a.cpp"
+address = "0x00427c0c"
+size = 8
+flags = "/O1 /GX"
+symbol = "??1CArchiveException@@UAE@XZ|cleanup:0"
+
+[[function]]
+name = "tl_0041544a_00427c14"
+source = "src/tl_0041544a.cpp"
+address = "0x00427c14"
+size = 10
+flags = "/O1 /GX"
+symbol = "??1CArchiveException@@UAE@XZ|cleanup:1"

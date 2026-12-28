@@ -511,3 +511,9 @@ Reported by work on other decompilations.
   half was used.
 
 None of the three changes how many True Love functions can be drafted.
+
+## Open: one stack slot more than the target (0x4108b0, 0x412290, 0x413110)
+
+Each has a draft of exact size whose only known difference is a frame 4 bytes larger. The target keeps a spilled pitch
+in the first slot of a rectangle that is declared later. Tried without effect: compiler switches that the gate allows,
+braces, inline copy helpers and members, temporaries and four ways of building the rectangle.

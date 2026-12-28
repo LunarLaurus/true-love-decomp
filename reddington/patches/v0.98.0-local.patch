@@ -1324,10 +1324,10 @@ index 0000000..cf662ad
 +}
 diff --git a/cmd/reddington-x86gate/score.go b/cmd/reddington-x86gate/score.go
 new file mode 100644
-index 0000000..06fdf31
+index 0000000..c9dab1f
 --- /dev/null
 +++ b/cmd/reddington-x86gate/score.go
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,121 @@
 +package main
 +
 +import (
@@ -1398,11 +1398,7 @@ index 0000000..06fdf31
 +		case v.Same && v.Masked == 0:
 +			r.rank, r.line = 0, r.line+"SAME"
 +		case v.Distance != nil:
-+			r.rank, r.at, r.line = 1, *v.Distance, r.line+"DIFFERENT; DISTANCE "+v.Distance.String()
-+			// Nothing left to measure means the instructions agree and a reference does not, so say which.
-+			if *v.Distance == (gate.Distance{}) {
-+				r.line += " (" + oneLine(v.Reason) + retargetHint(v.Reason) + ")"
-+			}
++			r.rank, r.at, r.line = 1, *v.Distance, r.line+scoreLine(*v.Distance, v.Reason)
 +		default:
 +			r.line += "DIFFERENT " + oneLine(v.Reason)
 +		}
@@ -1421,6 +1417,16 @@ index 0000000..06fdf31
 +	}
 +	_, _ = fmt.Fprintf(stdout, "%d open: %d now SAME, %d measured, %d not measured\n", len(rows), count[0], count[1], count[2])
 +	return 0
++}
++
++// scoreLine is what a measured draft's line ends with. No byte left to measure means the code agrees and a reference or
++// the exception data does not, so the reason is given: the other counts can stay above zero from the reference itself.
++func scoreLine(d gate.Distance, reason string) string {
++	line := "DIFFERENT; DISTANCE " + d.String()
++	if d.Bytes == 0 {
++		line += " (" + oneLine(reason) + retargetHint(reason) + ")"
++	}
++	return line
 +}
 +
 +// wrongData reads the gate's fault for a data reference whose name carries the address it was guessed to sit at.
@@ -1445,16 +1451,18 @@ index 0000000..06fdf31
 +}
 diff --git a/cmd/reddington-x86gate/score_test.go b/cmd/reddington-x86gate/score_test.go
 new file mode 100644
-index 0000000..8b244f8
+index 0000000..97823f0
 --- /dev/null
 +++ b/cmd/reddington-x86gate/score_test.go
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,46 @@
 +package main
 +
 +import (
 +	"bytes"
 +	"strings"
 +	"testing"
++
++	"reddington/internal/adapters/x86/gate"
 +)
 +
 +func TestScoreReportsEveryOpenSourceAndLeavesMatchesOut(t *testing.T) {
@@ -1470,6 +1478,17 @@ index 0000000..8b244f8
 +	if got != 0 || len(lines) != 2 || !strings.HasPrefix(lines[0], "src/f.cpp 0x00401000 10 DIFFERENT; DISTANCE order=") ||
 +		lines[1] != "1 open: 0 now SAME, 1 measured, 0 not measured" {
 +		t.Fatalf("exit %d, stdout %q, stderr %q", got, out.String(), errb.String())
++	}
++}
++
++func TestScoreSaysWhyADraftWithEqualBytesStillDiffers(t *testing.T) {
++	d := gate.Distance{Order: 2}
++	if got := scoreLine(d, "a fixup differs"); got != "DIFFERENT; DISTANCE "+d.String()+" (a fixup differs)" {
++		t.Fatalf("line %q", got)
++	}
++	d.Bytes = 4
++	if got := scoreLine(d, "byte 3 differs"); strings.Contains(got, "(") {
++		t.Fatalf("line %q", got)
 +	}
 +}
 +

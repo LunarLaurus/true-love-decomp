@@ -1,0 +1,79 @@
+From af44b37abb89aa0710725182a339799e9bcab404 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 10:38:22 +0000
+Subject: [PATCH] x86gate score: say why a draft whose bytes agree still
+ differs
+
+---
+ cmd/reddington-x86gate/score.go      | 16 +++++++++++-----
+ cmd/reddington-x86gate/score_test.go | 13 +++++++++++++
+ 2 files changed, 24 insertions(+), 5 deletions(-)
+
+diff --git a/cmd/reddington-x86gate/score.go b/cmd/reddington-x86gate/score.go
+index 06fdf31..c9dab1f 100644
+--- a/cmd/reddington-x86gate/score.go
++++ b/cmd/reddington-x86gate/score.go
+@@ -68,11 +68,7 @@ func runScore(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 		case v.Same && v.Masked == 0:
+ 			r.rank, r.line = 0, r.line+"SAME"
+ 		case v.Distance != nil:
+-			r.rank, r.at, r.line = 1, *v.Distance, r.line+"DIFFERENT; DISTANCE "+v.Distance.String()
+-			// Nothing left to measure means the instructions agree and a reference does not, so say which.
+-			if *v.Distance == (gate.Distance{}) {
+-				r.line += " (" + oneLine(v.Reason) + retargetHint(v.Reason) + ")"
+-			}
++			r.rank, r.at, r.line = 1, *v.Distance, r.line+scoreLine(*v.Distance, v.Reason)
+ 		default:
+ 			r.line += "DIFFERENT " + oneLine(v.Reason)
+ 		}
+@@ -93,6 +89,16 @@ func runScore(args []string, stdout, stderr io.Writer, runner gate.Runner) int {
+ 	return 0
+ }
+ 
++// scoreLine is what a measured draft's line ends with. No byte left to measure means the code agrees and a reference or
++// the exception data does not, so the reason is given: the other counts can stay above zero from the reference itself.
++func scoreLine(d gate.Distance, reason string) string {
++	line := "DIFFERENT; DISTANCE " + d.String()
++	if d.Bytes == 0 {
++		line += " (" + oneLine(reason) + retargetHint(reason) + ")"
++	}
++	return line
++}
++
+ // wrongData reads the gate's fault for a data reference whose name carries the address it was guessed to sit at.
+ var wrongData = regexp.MustCompile(`to "_?(g_|DAT_)([0-9a-fA-F]{8})": expected address 0x([0-9a-f]{8}), the target \w+ address 0x([0-9a-f]{8})`)
+ 
+diff --git a/cmd/reddington-x86gate/score_test.go b/cmd/reddington-x86gate/score_test.go
+index 8b244f8..97823f0 100644
+--- a/cmd/reddington-x86gate/score_test.go
++++ b/cmd/reddington-x86gate/score_test.go
+@@ -4,6 +4,8 @@ import (
+ 	"bytes"
+ 	"strings"
+ 	"testing"
++
++	"reddington/internal/adapters/x86/gate"
+ )
+ 
+ func TestScoreReportsEveryOpenSourceAndLeavesMatchesOut(t *testing.T) {
+@@ -22,6 +24,17 @@ func TestScoreReportsEveryOpenSourceAndLeavesMatchesOut(t *testing.T) {
+ 	}
+ }
+ 
++func TestScoreSaysWhyADraftWithEqualBytesStillDiffers(t *testing.T) {
++	d := gate.Distance{Order: 2}
++	if got := scoreLine(d, "a fixup differs"); got != "DIFFERENT; DISTANCE "+d.String()+" (a fixup differs)" {
++		t.Fatalf("line %q", got)
++	}
++	d.Bytes = 4
++	if got := scoreLine(d, "byte 3 differs"); strings.Contains(got, "(") {
++		t.Fatalf("line %q", got)
++	}
++}
++
+ func TestRetargetHintMovesTheNameByTheGap(t *testing.T) {
+ 	got := retargetHint(`fixup at 0x00401003 to "_g_00500000": expected address 0x004ffff0, the target calls address 0x00500000`)
+ 	if got != "; try g_00500010" {
+-- 
+2.43.0
+

@@ -562,3 +562,8 @@ A draft sizes a local structure from the room in the frame and can put one field
 
 Still wanted, seen the same day: `map` could read the catch tables, so that a catch block is not listed as a function of
 its own (`0x41f0f8`, `0x426582`), and `draft` could write the `try`/`catch` around it.
+
+## `score` hid why a byte-equal draft failed (patch 0053)
+
+`0x425530` scored `order=2 size=0 ... bytes=0` with no reason; the cause was a call to the wrong routine, which only
+`regress` named. `reddington/patches/0053` prints the reason whenever no byte differs.

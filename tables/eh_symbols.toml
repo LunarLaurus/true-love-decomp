@@ -1106,3 +1106,15 @@ address = "0x00429f40"
 [[symbol]]
 name = "??_C@_04CLNG@?4INI?$AA@"
 address = "0x00429f38"
+
+[[symbol]]
+name = "??_C@_0BF@CELH@InitCommonControlsEx?$AA@"
+address = "0x00429230"
+
+[[symbol]]
+name = "??_C@_0N@BMKC@COMCTL32?4DLL?$AA@"
+address = "0x00429248"
+
+[[symbol]]
+name = "__imp__InitCommonControls@0"
+address = "0x00428018"

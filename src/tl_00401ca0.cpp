@@ -1,6 +1,6 @@
 // 0x00401ca0 OPEN flags=/O2 size=1231
-// OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=153 size=58 slots=17 regs_local=2 regs_eval=91 bytes=1014
+// OPEN: does not match yet.
+// DISTANCE order=153 size=58 slots=15 regs_local=2 regs_eval=91 bytes=1014
 // This attempt was made by a generator (decompiler or lifter draft); earlier hand-written ones are in git history.
 // Tried: Reddington search with --keep-meaning from a hand-written draft.
 struct Short { short i; };
@@ -35,9 +35,11 @@ extern "C" __declspec(dllimport) S3 *__stdcall GlobalLock(int);
 extern "C" __declspec(dllimport) int __stdcall GlobalUnlock(int);
 extern "C" __declspec(dllimport) int __stdcall InvalidateRect(int, S10 *, int);
 extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
+struct Locals0 { S3 *v12; unsigned char v29; };
 
 S3 *S5::fn_00401ca0(S2 *p1)
 {
+    Locals0 v6;
     int v3;
     int v0;
     int v7;
@@ -45,12 +47,10 @@ S3 *S5::fn_00401ca0(S2 *p1)
     int v8;
     S7 loc48;
     S3 *v14;
-    S3 *v12;
     S9 loc32;
     int v1;
     int v41;
     int v4;
-    unsigned char v29;
     int v16;
     int v34;
     int v20;
@@ -79,10 +79,10 @@ S3 *S5::fn_00401ca0(S2 *p1)
             goto L00401cfb;
         }
     }
-    v12 = 0;
+    v6.v12 = 0;
     goto out;
 L00401cfb:
-    if ((v12 = GlobalLock(this->f30)) == 0) {
+    if ((v6.v12 = GlobalLock(this->f30)) == 0) {
         return 0;
     }
     this->f2c = 1;
@@ -95,7 +95,7 @@ L00401cfb:
             p1 = 0;
             if (this->f20 > 0) {
                 for (v9 = (S1 *)((this->f1c + (int)(S2 *)v16) * v4 + this->f18 + v8); 1; v9 = (S1 *)((int)v9 + 4)) {
-                    (v12 = (S3 *)((int)v12 + 4))->f0 = v9->f0;
+                    (v6.v12 = (S3 *)((int)v6.v12 + 4))->f0 = v9->f0;
                     p1 = v2 = (S2 *)((int)p1 + 4);
                     if ((int)v2 >= this->f20) {
                         break;
@@ -138,7 +138,7 @@ L00401db3:
     if (loc48.f4 < (this->f1c - (int)p1 + this->f24)) {
         do {
             this->fn_00402440(v8, v4, v5, &loc40, &loc48, &loc32);
-            loc48.f4 = (v29 = loc48.f4) + (int)(S2 *)v16;
+            loc48.f4 = (v6.v29 = loc48.f4) + (int)(S2 *)v16;
         } while (v30 < (this->f1c - (int)p1 + this->f24));
         p1 = p1;
     }
@@ -184,7 +184,7 @@ L00401db3:
     loc16.fc = this->f24 + v43;
     UpdateWindow(g_00430af4->fd0->f1c);
     ((S4 *)((int)g_00430af4->fd0 + 0x3c))->fn_00402b30();
-    v12 = (S3 *)1;
+    v6.v12 = (S3 *)1;
 out:
-    return v12;
+    return v6.v12;
 }

@@ -1,6 +1,6 @@
 // 0x00411b20 OPEN flags=/O2 size=540
-// OPEN: 544 bytes against 540; the stack frame and register choice differ.
-// DISTANCE order=19 size=1 slots=6 regs_local=24 regs_eval=23 bytes=356
+// OPEN: does not match yet.
+// DISTANCE order=15 size=1 slots=6 regs_local=24 regs_eval=23 bytes=356
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // GATE: size differs: the object's function "?fn_00411b20@S4@@QAEXXZ; DISTANCE order=58 size=4 slots=0 regs_local=23 regs_eval=16 bytes=445
 // Built from the draft of 0x00411910, which shares long stretches of code with this one. Names and types are guesses.
@@ -23,17 +23,19 @@ struct S4 { char pad_0000[0x1c]; void *hwnd; char pad_0020[0xbb8]; Surface *surf
         while (timeGetTime() < end)
             ;
     }; void fn_00411b20(); };
+struct Locals0 { int pitch; unsigned char c; };
 
 void S4::fn_00411b20(void)
 {
+    Locals0 v0;
     int count = (from.x + size.cx) / lines;
     int right = from.x + size.cx;
     int steps = (lines + step - 1) / step;
 
     if ((g_00430b18 < steps) && step) {
-        int pitch = (*(surfaces + 0))->info->biWidth;
-        unsigned char *src = surfaces[source]->bits + from.y * pitch + from.x;
-        unsigned char *dst = surfaces[target]->bits + to.y * pitch + to.x;
+        v0.pitch = (*surfaces)->info->biWidth;
+        unsigned char *src = surfaces[source]->bits + from.y * v0.pitch + from.x;
+        unsigned char *dst = surfaces[target]->bits + to.y * v0.pitch + to.x;
         Wait(speed * lines * 17);
         int v1 = step * g_00430b18;
         int last = count + step;
@@ -43,12 +45,12 @@ void S4::fn_00411b20(void)
                     unsigned char *from_ = src + right - x - 1;
                     unsigned char *to_ = dst + right - x - 1;
                     for (int row = 0; row < size.cy; row++) {
-                        unsigned char c = *from_;
-                        if (c != (unsigned char)key || key == 0xff) {
-                            *to_ = c;
+                        v0.c = *from_;
+                        if ((v0.c != (unsigned char)key) || (key == 0xff)) {
+                            *to_ = v0.c;
                         }
-                        to_ += pitch;
-                        from_ += pitch;
+                        to_ += v0.pitch;
+                        from_ += v0.pitch;
                     }
                 }
             }

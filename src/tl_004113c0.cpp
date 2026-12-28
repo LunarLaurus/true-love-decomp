@@ -1,6 +1,6 @@
 // 0x004113c0 OPEN flags=/O2 size=688
-// OPEN: closest spelling Reddington search found (patches 0007 and 0008)
-// DISTANCE order=108 size=47 slots=0 regs_local=30 regs_eval=28 bytes=532
+// OPEN: does not match yet.
+// DISTANCE order=104 size=47 slots=0 regs_local=30 regs_eval=28 bytes=532
 // Tried: hand rewrite of the generated draft, with declaration and pointer variants.
 // GATE: size differs: the object's function "?fn_004113c0@S6@@QAEPAU; DISTANCE order=123 size=32 slots=0 regs_local=30 regs_eval=28 bytes=547
 typedef struct S1 S1;
@@ -94,8 +94,8 @@ S5 *S6::fn_004113c0(void)
             v33 = v61;
             goto L004115bd;
         }
-        for (v42 = v5 - v13, (v58 = v13 - v5, (v50 = (S2 *)((v4 - v61 - 1) * v65 + v13), v48 = (S3 *)(v65 * v61 + v5))); 1; v16 = (S3 *)((int)v48 + v65), v9 = (S2 *)((int)v50 + 0)) {
-            if ((v0 / 2) <= (unsigned char)v61) {
+        for (v42 = v5 - v13, (v58 = v13 - v5, (v50 = (S2 *)((v4 - v61 - 1) * v65 + v13), v48 = (S3 *)(v65 * v61 + v5))); 1; v16 = (S3 *)((int)v48 + v65), v9 = (S2 *)(int)v50) {
+            if ((unsigned char)v61 >= (v0 / 2)) {
                 goto L00411598;
             }
             v49 = (S4 *)(v42 + (int)v50);
@@ -122,7 +122,7 @@ L00411552:
 L00411594:
             v65 = loc16.f0;
 L00411598:
-            if (v11 < ++v61) {
+            if (++v61 > v11) {
                 break;
             }
         }

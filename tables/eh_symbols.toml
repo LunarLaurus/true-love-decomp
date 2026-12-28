@@ -1174,3 +1174,31 @@ address = "0x0041d961"
 [[symbol]]
 name = "?OsErrorToException@CFileException@@SGHJ@Z"
 address = "0x004219d6"
+
+[[symbol]]
+name = "?AfxGetMainWnd@@YGPAUCWnd@@XZ"
+address = "0x00414d20"
+
+[[symbol]]
+name = "?FromHandle@CWnd@@SGPAU1@PAUHWND__@@@Z"
+address = "0x0041e52b"
+
+[[symbol]]
+name = "?GetData@CThreadLocalObject@@QAEPAUThreadState@@P6GPAXXZ@Z"
+address = "0x004264a2"
+
+[[symbol]]
+name = "?GetTopLevelFrame@CWnd@@QBEPAUCFrameWnd@@XZ"
+address = "0x0041fabe"
+
+[[symbol]]
+name = "?IsHelpKey@@YGHPAUtagMSG@@@Z"
+address = "0x0041d043"
+
+[[symbol]]
+name = "?IsTracking@CFrameWnd@@QBEHXZ"
+address = "0x00420987"
+
+[[symbol]]
+name = "?_afxThreadState@@3UCThreadLocalObject@@A"
+address = "0x00430be8"

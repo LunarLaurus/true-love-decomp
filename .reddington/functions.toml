@@ -3749,6 +3749,14 @@ flags = "/O1"
 symbol = "fn_0041d043"
 
 [[function]]
+name = "tl_0041d08e"
+source = "src/tl_0041d08e.cpp"
+address = "0x0041d08e"
+size = 330
+flags = "/O1 /GX"
+symbol = "?ProcessMessageFilter@CWinThread@@UAEHHPAUtagMSG@@@Z"
+
+[[function]]
 name = "tl_0041d1d8"
 source = "src/tl_0041d1d8.cpp"
 address = "0x0041d1d8"

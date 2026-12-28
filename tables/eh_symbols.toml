@@ -1134,3 +1134,23 @@ address = "0x00429c8c"
 [[symbol]]
 name = "??0CTime@@QAE@ABU_FILETIME@@H@Z"
 address = "0x0041c61e"
+
+[[symbol]]
+name = "??_C@_09GBLF@AfxWnd42s?$AA@"
+address = "0x0042904c"
+
+[[symbol]]
+name = "??_C@_0BB@EKIC@AfxControlBar42s?$AA@"
+address = "0x00429058"
+
+[[symbol]]
+name = "??_C@_0BB@FFHF@AfxOleControl42s?$AA@"
+address = "0x00429090"
+
+[[symbol]]
+name = "??_C@_0BC@KIKN@AfxFrameOrView42s?$AA@"
+address = "0x0042907c"
+
+[[symbol]]
+name = "??_C@_0P@CCFB@AfxMDIFrame42s?$AA@"
+address = "0x0042906c"

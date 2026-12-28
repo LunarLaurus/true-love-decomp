@@ -4933,6 +4933,14 @@ flags = "/O1 /GX"
 symbol = "?fn_00420659@@YGJPAXJ@Z"
 
 [[function]]
+name = "tl_004206d0"
+source = "src/tl_004206d0.cpp"
+address = "0x004206d0"
+size = 695
+flags = "/O1 /GX"
+symbol = "?fn_004206d0@@YGHJ@Z"
+
+[[function]]
 name = "tl_00420987"
 source = "src/tl_00420987.cpp"
 address = "0x00420987"

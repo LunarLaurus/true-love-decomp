@@ -606,6 +606,12 @@ The draft of `0x00411910`, put onto its twin `0x00411b20`, took the first distan
 such candidates for every open function; `keep` judges them. A nearer graft can still be wrong in meaning: one turned a
 bottom-up loop into a top-down one and was taken as nearer until the direction was put back by hand.
 
+## search refused functions that keep a hand-assembly block (patch 0060)
+
+The gate accepts an `__asm` block backed by a `// HAND-ASSEMBLY:` line, but `search` answered `REFUSED` for the three
+functions that have one, and, once they parsed, dropped that line from its drafts so none compiled. `reddington/patches/0060`
+reads the block as one opaque statement and keeps the line. None of the three matches yet.
+
 ## Open observations (no patch yet)
 
 - `0x00413110`: the target keeps a spilled local and a later `CRect` in one stack slot. No source shape tried (scoped blocks, inline helpers, parameter passing) makes the compiler overlap them, and `search` has no rewrite that changes slot sharing.

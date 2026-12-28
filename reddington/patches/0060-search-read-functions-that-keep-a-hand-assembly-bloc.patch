@@ -1,0 +1,222 @@
+From e296bc020da59817577dabf734cf6be13906376d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 13:22:53 +0000
+Subject: [PATCH] search: read functions that keep a hand-assembly block
+
+The gate accepts a block backed by a HAND-ASSEMBLY line, but search refused the
+whole source. The block is now one opaque statement: a call naming what it reads,
+with an address for what it writes, printed as written. The HAND-ASSEMBLY line is
+kept in the drafts search writes.
+---
+ cmd/reddington-x86gate/search.go      |  2 +-
+ internal/adapters/x86/gate/handasm.go | 15 ++++++++
+ internal/csrc/asm_test.go             | 25 ++++++++++++++
+ internal/csrc/csrc.go                 |  6 ++++
+ internal/csrc/parse.go                | 49 ++++++++++++++++++++++++++-
+ internal/permute/function.go          |  3 +-
+ 6 files changed, 97 insertions(+), 3 deletions(-)
+ create mode 100644 internal/csrc/asm_test.go
+
+diff --git a/cmd/reddington-x86gate/search.go b/cmd/reddington-x86gate/search.go
+index 022c13a..6daaa00 100644
+--- a/cmd/reddington-x86gate/search.go
++++ b/cmd/reddington-x86gate/search.go
+@@ -286,7 +286,7 @@ func (w *drafts) files() []*csrc.File {
+ 			w.faults = append(w.faults, err.Error())
+ 			continue
+ 		}
+-		f.Lead = nil // the header and the notes are written again
++		f.Lead = gate.HandAssemblyNotes(f.Lead) // the header and the other notes are written again
+ 		out = append(out, f)
+ 		// A draft with gotos also starts from its spelling without them, which does the same.
+ 		if g := permute.Unjump(f); permute.Jumps(g) < permute.Jumps(f) {
+diff --git a/internal/adapters/x86/gate/handasm.go b/internal/adapters/x86/gate/handasm.go
+index 778fd82..97df742 100644
+--- a/internal/adapters/x86/gate/handasm.go
++++ b/internal/adapters/x86/gate/handasm.go
+@@ -19,6 +19,21 @@ var (
+ 	placesData = regexp.MustCompile(`(?im)(^|:|\n)[ \t]*(_emit|__emit__|db|dw|dd|align|even)\b`)
+ )
+ 
++// WithoutHandAssembly is src without the assembly blocks the gate lets stay, so that a rewriter can apply the same rule.
++func WithoutHandAssembly(src string) string { return withoutHandAssembly(src) }
++
++// HandAssemblyNotes are the lines that let a source keep its assembly blocks. A rewriter that writes a header of its own
++// has to keep them, or the gate refuses what it wrote.
++func HandAssemblyNotes(lines []string) []string {
++	var out []string
++	for _, l := range lines {
++		if handAsmNote.MatchString(l) {
++			out = append(out, l)
++		}
++	}
++	return out
++}
++
+ // withoutHandAssembly is src without the blocks that may stay, for the scan of everything else.
+ func withoutHandAssembly(src string) string {
+ 	if !handAsmNote.MatchString(src) {
+diff --git a/internal/csrc/asm_test.go b/internal/csrc/asm_test.go
+new file mode 100644
+index 0000000..a058530
+--- /dev/null
++++ b/internal/csrc/asm_test.go
+@@ -0,0 +1,25 @@
++package csrc
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestAssemblyBlockIsOpaqueAndKeepsItsNames(t *testing.T) {
++	src := "// HAND-ASSEMBLY: loop\nvoid f(char *a, int n)\n{\n    int m = n;\n    __asm\n    {\n        mov esi, a   ; source\n    next:\n        lodsb\n        loop next\n    }\n    m = 0;\n}\n"
++	f, err := Parse(src)
++	if err != nil {
++		t.Fatal(err)
++	}
++	out := f.String()
++	if !strings.Contains(out, "        mov esi, a   ; source\n    next:\n        lodsb\n") {
++		t.Fatalf("block changed:\n%s", out)
++	}
++	s := f.Func.Body[1]
++	if s.Asm == "" || !strings.Contains(s.E.String(), "a") || strings.Contains(s.E.String(), "&a") || strings.Contains(s.E.String(), "source") {
++		t.Fatalf("names: %q", s.E.String())
++	}
++	if _, err := Parse(out); err != nil {
++		t.Fatal(err)
++	}
++}
+diff --git a/internal/csrc/csrc.go b/internal/csrc/csrc.go
+index b2b0662..05c9794 100644
+--- a/internal/csrc/csrc.go
++++ b/internal/csrc/csrc.go
+@@ -54,6 +54,7 @@ const (
+ 	Decl                     // Type, Label (the name), Suffix (an array's bounds), E (the first value or nil)
+ 	Block                    // Body
+ 	Empty                    // nothing
++	// An assembly block is a Simple statement whose E stands for what the block may touch and whose Asm is the block.
+ )
+ 
+ // Stmt is one statement.
+@@ -65,6 +66,7 @@ type Stmt struct {
+ 	Label      string
+ 	Type       string
+ 	Suffix     string
++	Asm        string // "__asm { ... }" as written, printed instead of E
+ }
+ 
+ // Var is a parameter, a member of a structure or a global.
+@@ -469,6 +471,10 @@ func (s *Stmt) write(b *page, depth int) {
+ 	}
+ 	switch s.Kind {
+ 	case Simple:
++		if s.Asm != "" {
++			b.WriteString(in + s.Asm + "\n")
++			return
++		}
+ 		b.WriteString(in + s.E.String() + ";\n")
+ 	case Decl:
+ 		b.WriteString(in + Var{Type: s.Type, Name: s.Label, Suffix: s.Suffix}.String())
+diff --git a/internal/csrc/parse.go b/internal/csrc/parse.go
+index ff997fb..2a0e865 100644
+--- a/internal/csrc/parse.go
++++ b/internal/csrc/parse.go
+@@ -9,11 +9,45 @@ import (
+ type token struct {
+ 	text       string
+ 	start, end int
+-	kind       byte // 'n' a name, '0' a literal, 'p' punctuation, 0 the end
++	kind       byte // 'n' a name, '0' a literal, 'p' punctuation, 'a' an assembly block, 0 the end
+ }
+ 
+ var tokenRE = regexp.MustCompile(`^(?:([A-Za-z_]\w*)|(0[xX][0-9a-fA-F]+[uUlL]*|\d+\.\d*(?:[eE][-+]?\d+)?[fFlL]?|\.\d+[fFlL]?|\d+[uUlL]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(<<=|>>=|->\*|\.\.\.|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||[-+*/%&|^]=|::|[-+*/%&|^~!<>=?:;,.(){}\[\]]))`)
+ 
++var asmStartRE = regexp.MustCompile(`^__asm[ \t\r\n]*\{`)
++var wordRE = regexp.MustCompile(`[A-Za-z_]\w*`)
++var asmCommentRE = regexp.MustCompile(`(?m)(;|//).*$`)
++
++func identByte(c byte) bool {
++	return c == '_' || c >= '0' && c <= '9' || c|32 >= 'a' && c|32 <= 'z'
++}
++
++// asmWriteRE is an instruction that changes a name the block gives as its operand.
++var asmWriteRE = regexp.MustCompile(`(?im)(?:^|:)[ \t]*(?:(?:mov|movzx|movsx|add|adc|sub|sbb|and|or|xor|shl|shr|sar|sal|rol|ror|lea|imul|xchg|cmovz|cmovnz)[ \t]+([A-Za-z_]\w*)[ \t]*,|(?:inc|dec|neg|not|pop|fstp|fistp|fst|fist)[ \t]+(?:(?:byte|word|dword|qword)[ \t]+ptr[ \t]+)?([A-Za-z_]\w*)\b)`)
++
++// asmStatement stands an assembly block in the tree as a call with every name the block mentions, so that no rewrite
++// moves a change of one of them across it. A name the block writes is passed by its address.
++func asmStatement(text string) *Stmt {
++	body := asmCommentRE.ReplaceAllString(text[strings.IndexByte(text, '{')+1:len(text)-1], "")
++	call := &Expr{Op: Call, Kids: []*Expr{N("__asm_block")}}
++	written := map[string]bool{}
++	for _, m := range asmWriteRE.FindAllStringSubmatch(body, -1) {
++		written[m[1]+m[2]] = true
++	}
++	seen := map[string]bool{}
++	for _, name := range wordRE.FindAllString(body, -1) {
++		if !seen[name] {
++			seen[name] = true
++			arg := N(name)
++			if written[name] {
++				arg = Un("&", arg)
++			}
++			call.Kids = append(call.Kids, arg)
++		}
++	}
++	return &Stmt{Kind: Simple, E: call, Asm: text}
++}
++
+ // types are the words a type can start with. A file adds the names it declares.
+ var types = map[string]bool{"void": true, "char": true, "short": true, "int": true, "long": true, "float": true, "double": true,
+ 	"unsigned": true, "signed": true, "const": true, "volatile": true, "struct": true, "union": true, "enum": true,
+@@ -105,6 +139,15 @@ func (p *parser) lex() []string {
+ 				end = len(s) - i
+ 			}
+ 			add(strings.TrimRight(s[i:i+end], "\r"), '#')
++		case strings.Contains(s, "// HAND-ASSEMBLY:") && asmStartRE.MatchString(s[i:]) && (i == 0 || !identByte(s[i-1])):
++			// The block is one token: its instructions are not C, and a ';' in it starts a comment.
++			end := strings.IndexByte(s[i:], '}')
++			if end < 0 {
++				p.at = len(p.toks)
++				p.toks = append(p.toks, token{"", i, i, 0})
++				p.fail("an assembly block without an end")
++			}
++			add(s[i:i+end+1], 'a')
+ 		default:
+ 			m := tokenRE.FindStringSubmatch(s[i:])
+ 			switch {
+@@ -537,6 +580,10 @@ func (p *parser) statement() []*Stmt {
+ 		p.fail("a preprocessor line inside the function")
+ 	}
+ 	switch {
++	case t.kind == 'a':
++		p.at++
++		p.accept(";")
++		return one(asmStatement(t.text))
+ 	case p.accept(";"):
+ 		return one(&Stmt{Kind: Empty})
+ 	case p.accept("{"):
+diff --git a/internal/permute/function.go b/internal/permute/function.go
+index dadbcdd..2b30e24 100644
+--- a/internal/permute/function.go
++++ b/internal/permute/function.go
+@@ -3,6 +3,7 @@ package permute
+ import (
+ 	"fmt"
+ 
++	"reddington/internal/adapters/x86/gate"
+ 	"reddington/internal/csrc"
+ 	"reddington/internal/engine"
+ )
+@@ -87,7 +88,7 @@ func NewFunction(base map[string][]byte, source string) (*Function, error) {
+ 		return nil, fmt.Errorf("permute: the tree holds no %s", source)
+ 	}
+ 	g := &Function{source: source}
+-	if tok := ContainsForbidden(raw); tok != "" {
++	if tok := ContainsForbidden([]byte(gate.WithoutHandAssembly(string(raw)))); tok != "" {
+ 		g.why = fmt.Sprintf("the source has %q, which no candidate may have", tok)
+ 		return g, nil
+ 	}
+-- 
+2.43.0
+

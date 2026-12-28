@@ -4997,7 +4997,7 @@ index 0000000..a058530
 +	}
 +}
 diff --git a/internal/csrc/csrc.go b/internal/csrc/csrc.go
-index b2b0662..05c9794 100644
+index b2b0662..bb7b11d 100644
 --- a/internal/csrc/csrc.go
 +++ b/internal/csrc/csrc.go
 @@ -54,6 +54,7 @@ const (
@@ -5016,7 +5016,34 @@ index b2b0662..05c9794 100644
  }
  
  // Var is a parameter, a member of a structure or a global.
-@@ -469,6 +471,10 @@ func (s *Stmt) write(b *page, depth int) {
+@@ -209,11 +211,13 @@ var precedence = map[string]int{
+ 	",": 1, "=": 2, "+=": 2, "-=": 2, "*=": 2, "/=": 2, "%=": 2, "&=": 2, "|=": 2, "^=": 2, "<<=": 2, ">>=": 2,
+ 	"||": 4, "&&": 5, "|": 6, "^": 7, "&": 8, "==": 9, "!=": 9, "<": 10, ">": 10, "<=": 10, ">=": 10,
+ 	"<<": 11, ">>": 11, "+": 12, "-": 12, "*": 13, "/": 13, "%": 13,
++	"->*": precMember, ".*": precMember,
+ }
+ 
+ const (
+ 	precCond    = 3
+ 	precAssign  = 2
++	precMember  = 14 // the pointer-to-member operators, tighter than any arithmetic
+ 	precUnary   = 14
+ 	precPostfix = 15
+ 	precPrimary = 16
+@@ -294,6 +298,12 @@ func (e *Expr) write(b *strings.Builder) {
+ 		e.sub(b, e.Kids[0], precPostfix)
+ 		b.WriteString(e.Text)
+ 	case Binary:
++		if e.Text == "->*" || e.Text == ".*" {
++			e.sub(b, e.Kids[0], precMember)
++			b.WriteString(e.Text)
++			e.sub(b, e.Kids[1], precPostfix)
++			return
++		}
+ 		p := e.prec()
+ 		l, r := p, p+1
+ 		if p == precAssign {
+@@ -469,6 +479,10 @@ func (s *Stmt) write(b *page, depth int) {
  	}
  	switch s.Kind {
  	case Simple:
@@ -5116,11 +5143,40 @@ index 0000000..6336624
 +		t.Errorf("the declaration is missing from:\n%s", out)
 +	}
 +}
+diff --git a/internal/csrc/membercall_test.go b/internal/csrc/membercall_test.go
+new file mode 100644
+index 0000000..c0b4ef5
+--- /dev/null
++++ b/internal/csrc/membercall_test.go
+@@ -0,0 +1,23 @@
++package csrc
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestPointerToMemberOperatorsAreReadAndWrittenBack(t *testing.T) {
++	src := "struct S { int a; };\nstruct T { int data; int pfn; };\nint f(S *s, T v)\n{\n    return (s->*v.pfn)(1) + (v.*v.data);\n}\n"
++	f, err := Parse(src)
++	if err != nil {
++		t.Fatal(err)
++	}
++	out := f.String()
++	for _, want := range []string{"(s->*v.pfn)(1)", "v.*v.data"} {
++		if !strings.Contains(out, want) {
++			t.Errorf("missing %q in:\n%s", want, out)
++		}
++	}
++	if _, err := Parse(out); err != nil {
++		t.Fatal(err)
++	}
++}
 diff --git a/internal/csrc/parse.go b/internal/csrc/parse.go
-index 8f6c5a8..2a0e865 100644
+index 8f6c5a8..d7d804e 100644
 --- a/internal/csrc/parse.go
 +++ b/internal/csrc/parse.go
-@@ -9,11 +9,45 @@ import (
+@@ -9,10 +9,44 @@ import (
  type token struct {
  	text       string
  	start, end int
@@ -5128,8 +5184,9 @@ index 8f6c5a8..2a0e865 100644
 +	kind       byte // 'n' a name, '0' a literal, 'p' punctuation, 'a' an assembly block, 0 the end
  }
  
- var tokenRE = regexp.MustCompile(`^(?:([A-Za-z_]\w*)|(0[xX][0-9a-fA-F]+[uUlL]*|\d+\.\d*(?:[eE][-+]?\d+)?[fFlL]?|\.\d+[fFlL]?|\d+[uUlL]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(<<=|>>=|->\*|\.\.\.|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||[-+*/%&|^]=|::|[-+*/%&|^~!<>=?:;,.(){}\[\]]))`)
- 
+-var tokenRE = regexp.MustCompile(`^(?:([A-Za-z_]\w*)|(0[xX][0-9a-fA-F]+[uUlL]*|\d+\.\d*(?:[eE][-+]?\d+)?[fFlL]?|\.\d+[fFlL]?|\d+[uUlL]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(<<=|>>=|->\*|\.\.\.|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||[-+*/%&|^]=|::|[-+*/%&|^~!<>=?:;,.(){}\[\]]))`)
++var tokenRE = regexp.MustCompile(`^(?:([A-Za-z_]\w*)|(0[xX][0-9a-fA-F]+[uUlL]*|\d+\.\d*(?:[eE][-+]?\d+)?[fFlL]?|\.\d+[fFlL]?|\d+[uUlL]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(<<=|>>=|->\*|\.\*|\.\.\.|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||[-+*/%&|^]=|::|[-+*/%&|^~!<>=?:;,.(){}\[\]]))`)
++
 +var asmStartRE = regexp.MustCompile(`^__asm[ \t\r\n]*\{`)
 +var wordRE = regexp.MustCompile(`[A-Za-z_]\w*`)
 +var asmCommentRE = regexp.MustCompile(`(?m)(;|//).*$`)
@@ -5163,10 +5220,9 @@ index 8f6c5a8..2a0e865 100644
 +	}
 +	return &Stmt{Kind: Simple, E: call, Asm: text}
 +}
-+
+ 
  // types are the words a type can start with. A file adds the names it declares.
  var types = map[string]bool{"void": true, "char": true, "short": true, "int": true, "long": true, "float": true, "double": true,
- 	"unsigned": true, "signed": true, "const": true, "volatile": true, "struct": true, "union": true, "enum": true,
 @@ -25,10 +59,12 @@ var conventions = map[string]bool{"__cdecl": true, "__stdcall": true, "__fastcal
  var storage = map[string]bool{"extern": true, "static": true, "inline": true, "__inline": true, "__forceinline": true, "virtual": true}
  

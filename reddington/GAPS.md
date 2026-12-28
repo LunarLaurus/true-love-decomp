@@ -630,3 +630,9 @@ measures against size plus `behind` whatever the candidate's length. On the two 
 
 Still open: the function table's size stops before the byte table, and `draft` does not write `behind=N` for it. Declare it
 by hand on the header line.
+
+## search refused member-pointer calls (patch 0062)
+
+A function that calls through a pointer to member, such as `(this->*handler)(x)`, was refused with `"->*" where ")"
+belongs`, so search, and every rewrite behind it, never ran on it. The tokenizer knew `->*` but the expression parser
+did not. Patch 0062 reads and writes `->*` and `.*`, with a test on made-up source.

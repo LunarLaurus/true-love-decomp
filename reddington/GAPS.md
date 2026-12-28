@@ -429,6 +429,9 @@ two things were changed together:
 
 Search rewrites the function under test only, so the first change is out of its reach. A rewrite that names a repeated field
 read inside the inline functions of the same file, or `search` running its rewrites over those bodies too, would cover it.
+The local patch now covers this: `search` applies meaning-keeping rewrites to
+inline functions and class members in the same file (`helper <name>`).
+
 Scoring hand-made variants with `score` is cheap (a few hundred in under a minute) and is what found it.
 
 ## A wrong data name reads as distance zero

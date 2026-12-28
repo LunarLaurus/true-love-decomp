@@ -1,6 +1,6 @@
-// 0x0040b070 OPEN flags=/O2 size=2256
+// 0x0040b070 OPEN flags=/O2 size=2256 behind=48
 // OPEN: first difference: byte 2 (address 0x0040b072) differs.
-// DISTANCE order=91 size=45 slots=0 regs_local=0 regs_eval=0 bytes=1216
+// DISTANCE order=86 size=3 slots=0 regs_local=0 regs_eval=0 bytes=1245
 // Tried: hand-written spellings, then reddington-x86gate unjump.
 typedef struct S1 S1;
 typedef struct S2 S2;

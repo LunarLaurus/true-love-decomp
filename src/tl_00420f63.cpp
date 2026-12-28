@@ -1,8 +1,6 @@
-// 0x00420f63 OPEN flags=/O1 size=198
+// 0x00420f63 MATCH flags=/O1 size=198
 // SYMBOL: ?fn_00420f63@@YGXPBDAAVCString@@@Z
-// OPEN: first difference: size differs: the object's function "?fn_00420f63@@YGXPBDAAVCString@@@Z" is 200 bytes, declared 198
-// Tried: hand-written spellings; Reddington search with --keep-meaning came no nearer.
-// DISTANCE order=21 size=2 slots=0 regs_local=0 regs_eval=0 bytes=50
+// AfxGetRoot, as tables/mfc_functions.csv names it. Each branch cuts the path itself.
 extern "C" __declspec(dllimport) char* __stdcall lstrcpynA(char*, const char*, int);
 extern "C" void* __cdecl memset(void*, int, unsigned int);
 extern "C" unsigned char* __cdecl fn_004164af(const unsigned char*);
@@ -38,14 +36,16 @@ void __stdcall fn_00420f63(const char* path, CString& root)
             p = Next(p);
         while (*p != 0 && !IsDirSep(*p))
             p = Next(p);
+        if (*p != 0)
+            p[1] = 0;
     }
     else
     {
         p = buffer;
         while (*p != 0 && !IsDirSep(*p))
             p = Next(p);
+        if (*p != 0)
+            p[1] = 0;
     }
-    if (*p != 0)
-        p[1] = 0;
     root.ReleaseBuffer(-1);
 }

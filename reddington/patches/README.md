@@ -63,6 +63,7 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0056 | `search --add-symbols`: add the names a nearest spelling lacks, and accept it on `SAME` |
 | 0057 | `search` ranking: `fs:[__except_list]` in the object is `fs:[0]`, not a wrong address |
 | 0058 | `similar --runs N`: stretches of instructions that open functions share with other functions |
+| 0059 | `similar --graft DIR`: donors' sources under each open function's name, for `keep` to judge |
 
 0028 onwards apply in order on upstream v0.98.0 with 0001 to 0027 merged into it, one patch per gap.
 

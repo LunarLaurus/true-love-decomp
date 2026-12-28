@@ -598,3 +598,10 @@ as 0. The gate's `DISTANCE` lines did not change (all open drafts were measured 
 `similar --runs N`: for each open function, the stretches of N or more instructions that another function with the same
 switches has, with registers and stack offsets (`exact`) or without (`loose`). The first run on this program showed
 that the open functions `0x410f70` to `0x412d30` are largely the same code, up to 272 bytes in one stretch.
+
+## Shared code had to be carried over by hand (patch 0059)
+
+The draft of `0x00411910`, put onto its twin `0x00411b20`, took the first distance measure from 49 to 24; the draft of
+`0x00411190` took `0x00410f70` from 51 to 37. `reddington/patches/0059` adds `similar --runs N --graft DIR`, which writes
+such candidates for every open function; `keep` judges them. A nearer graft can still be wrong in meaning: one turned a
+bottom-up loop into a top-down one and was taken as nearer until the direction was put back by hand.

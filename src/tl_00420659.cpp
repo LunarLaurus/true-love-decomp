@@ -2,8 +2,6 @@
 // SYMBOL: ?fn_00420659@@YGJPAXJ@Z
 // MFC _AfxInitCommonControls. Names and types are guesses.
 // The gate needs --symbols tables/eh_symbols.toml for this file.
-// MFC _AfxInitCommonControls. Names and types are guesses.
-// The gate needs --symbols tables/eh_symbols.toml for this file.
 struct HINSTANCE__;
 typedef int (__stdcall *Proc)(void);
 extern "C" __declspec(dllimport) int __stdcall FreeLibrary(HINSTANCE__ *);

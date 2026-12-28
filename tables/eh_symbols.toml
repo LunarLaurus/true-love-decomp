@@ -1118,3 +1118,15 @@ address = "0x00429248"
 [[symbol]]
 name = "__imp__InitCommonControls@0"
 address = "0x00428018"
+
+[[symbol]]
+name = "??_C@_07LGIJ@DISPLAY?$AA@"
+address = "0x0042911c"
+
+[[symbol]]
+name = "??_C@_03DMDD@?5?9?5?$AA@"
+address = "0x00429c88"
+
+[[symbol]]
+name = "??_C@_03JDAJ@?3?$CFd?$AA@"
+address = "0x00429c8c"

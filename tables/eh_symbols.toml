@@ -1086,3 +1086,15 @@ address = "0x00432420"
 [[symbol]]
 name = "?DestroyWindow@CWnd@@UAEHXZ"
 address = "0x0041ed5b"
+
+[[symbol]]
+name = "??2NoTrack@@SGPAXI@Z"
+address = "0x00426070"
+
+[[symbol]]
+name = "??_7ThreadData@@6B@"
+address = "0x00429d24"
+
+[[symbol]]
+name = "??_7NoTrack@@6B@"
+address = "0x00429d24"

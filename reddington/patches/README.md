@@ -54,6 +54,7 @@ Local changes made while matching, waiting to go upstream. Apply in number order
 | 0047 | `draft`: handing the object to an imported member makes a method |
 | 0048 | `draft`: `sar`/`jns`/`adc` is a signed division by two |
 | 0049 | `draft`: a one-operand multiply whose low half is used is a plain multiply |
+| 0050 | `search`: move the statement behind a `switch` into every case and back (`sink-case-tail`, `lift-case-tail`) |
 
 0028 onwards apply in order on upstream v0.98.0 with 0001 to 0027 merged into it, one patch per gap.
 

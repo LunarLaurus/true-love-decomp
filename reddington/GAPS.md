@@ -517,3 +517,18 @@ None of the three changes how many True Love functions can be drafted.
 Each has a draft of exact size whose only known difference is a frame 4 bytes larger. The target keeps a spilled pitch
 in the first slot of a rectangle that is declared later. Tried without effect: compiler switches that the gate allows,
 braces, inline copy helpers and members, temporaries and four ways of building the rectangle.
+
+## A statement behind a `switch` could not be said in each case (patch 0050)
+
+0x409c00 decodes with a `switch` inside a loop. The pointers step inside each case in the target, and the drafts stepped
+one of them behind the `switch`. Writing it in each case by hand took the draft from 202 to 68 wrong bytes. No rewrite did
+that, so `search` could not.
+
+Patch 0050 adds `sink-case-tail` and `lift-case-tail`. Both keep the meaning, so they run under `--keep-meaning`: they need
+a `default`, and every case must end by itself. When the moved statement and the last one of a case each step a local of
+their own, that case may take them in either order. On the old draft, `search --keep-meaning` now finds the same step:
+`DISTANCE order=9 size=14 slots=0 regs_local=0 regs_eval=4 bytes=68` (was `order=9 size=20 ... bytes=202`).
+
+Still by hand: the length read as `(unsigned char)(len >> 8) + ((unsigned char)len << 8)`, which took it to
+`order=2 size=0 slots=0 regs_local=0 regs_eval=0 bytes=9`. A rewrite for byte order spellings is the next candidate.
+

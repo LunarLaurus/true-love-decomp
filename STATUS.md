@@ -30,7 +30,7 @@ library of Visual C++ 6.0 (`NAFXCW.LIB`, sha256 `f87458e19ee65901b99ab6d355d8e57
 `reddington-x86gate libmatch --target orig/T_LOVE95.EXE --table tables/functions.csv --label MFC --callees
 --write tables/mfc_functions.csv NAFXCW.LIB`. `--callees` also names a function below the 8-byte floor when a library function
 the tool kept calls it by name, the call lands on a start of the table and the bytes there equal the library function (23 of
-the 401). `tools/progress.py` moves a function the table lists from the program's own code to
+the 401). `reddington tools progress` moves a function the table lists from the program's own code to
 MFC and counts a `MATCH` header on it with MFC: 172 of the 427 matched functions (6,026 bytes) are MFC, so the program's own
 matched figure is 255 functions, 10,648 bytes. The main line above still holds MFC, by design. A further 78 functions of
 `tables/candidates.csv` match `NAFXCW.LIB` too; they stay uncounted until the map confirms them. The tool leaves out a function
@@ -58,7 +58,7 @@ against the original and no byte masked.
   Held back as run-time library code, though the gate printed `SAME` (header state `OPEN`, so they are in neither
   figure): 0x0041ade0, 0x0041adfc, 0x0041b267 and 0x0041b2b9 (126 bytes). They lie inside the library's range 0x00415476
   to 0x0041c3ef of `tables/rtl_symbols.csv`, between named library functions; the last two call 0x00417e5c, which the table
-  names `__lock`. `tools/progress.py` takes a `MATCH` header on a function of the table's library kind as a problem, so
+  names `__lock`. `reddington tools progress` takes a `MATCH` header on a function of the table's library kind as a problem, so
   holding them back is the repo's own way; `tables/functions.csv` still lists them as the program's own.
   The statically linked MFC functions are named by their bytes in `tables/mfc_functions.csv` (the `GetWindowLongA`,
   `ShowWindow` and `EnableWindow` getters, the per-thread state at 0x00425c01 and others); small ones that match at

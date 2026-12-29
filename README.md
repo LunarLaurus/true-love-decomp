@@ -22,7 +22,7 @@ gate checks each such reference against the original.
 | `ghidra_functions.txt` | every function start Ghidra finds in `T_LOVE95.EXE`; progress is counted against it |
 | `docs/TOOLCHAIN.md` | the compiler, and how it was identified |
 | `orig/` | put `T_LOVE95.EXE` here; it is never committed |
-| `site/`, `tools/progress.py` | the progress page |
+| `site/` | the progress page, its figures made by `reddington tools progress` |
 
 ## Checking a function
 
@@ -45,5 +45,5 @@ Work is handed in as Reddington's [working on a project][guide] describes.
 ## Progress
 
 ```sh
-python3 -I tools/progress.py --status STATUS.md --output site/progress.json
+reddington tools progress --status STATUS.md --output site/progress.json
 ```
